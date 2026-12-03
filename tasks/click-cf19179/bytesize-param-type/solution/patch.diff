@@ -1,5 +1,5 @@
 diff --git a/CHANGES.md b/CHANGES.md
-index 9fdc700..4fdd8ff 100644
+index 9fdc700..569235c 100644
 --- a/CHANGES.md
 +++ b/CHANGES.md
 @@ -1,3 +1,9 @@
@@ -7,37 +7,39 @@ index 9fdc700..4fdd8ff 100644
 +
 +Unreleased
 +
-+- Add {class}`ByteSize` parameter type that parses human-readable sizes such as `10KB`, `1.5MiB` or `2g` into an integer number of bytes, with optional `min`, `max` and `binary` arguments.
++- Add {class}`ByteSize`, a parameter type that converts sizes such as `10KB` or `1.5MiB` to an integer number of bytes, with optional `min`, `max` and `binary` settings.
 +
  ## Version 8.5.1
  
  Released 2026-11-09
 diff --git a/docs/parameter-types.md b/docs/parameter-types.md
-index 470eb07..ea19b1f 100644
+index 470eb07..cb20df3 100644
 --- a/docs/parameter-types.md
 +++ b/docs/parameter-types.md
-@@ -106,6 +106,20 @@ can only be enabled if both bounds are *closed* (the default).
-     invoke(repeat, args=['--count=6', '--digit=12'])
- ```
+@@ -17,6 +17,22 @@ local: true
  
-+### Byte Sizes
+ ## Built-in Types Examples
+ 
++(bytesize-opts)=
 +
-+The {class}`ByteSize` type parses human-readable sizes such as `10KB`, `1.5MiB` or `2g` into an integer number of
-+bytes. `KB`, `MB`, `GB` and `TB` are powers of 1000, `KiB`, `MiB`, `GiB` and `TiB` are powers of 1024. The bare letters
-+`K`, `M`, `G` and `T` are powers of 1000, or of 1024 if `binary=True`. Fractions are truncated toward zero. `min` and
-+`max` are inclusive bounds in bytes.
++### ByteSize
++
++The {class}`ByteSize` type converts a human-readable size such as `10KB`, `1.5MiB` or `2g` into an integer number of
++bytes. `KB`, `MB`, `GB` and `TB` are powers of 1000, `KiB`, `MiB`, `GiB` and `TiB` are powers of 1024, and units are
++case-insensitive. A bare `K`, `M`, `G` or `T` uses powers of 1000 unless `binary=True` is given. `min` and `max` are
++inclusive byte counts.
 +
 +```python
 +@click.command()
-+@click.option("--size", type=click.ByteSize(min=1, max=10 * 1024**2, binary=True))
++@click.option("--size", type=click.ByteSize(max=10**9))
 +def upload(size):
 +    click.echo(size)
 +```
 +
- ## Built-in Types Listing
+ (choice-opts)=
  
- The supported parameter {ref}`click-api-types` are
-@@ -123,6 +137,11 @@ The supported parameter {ref}`click-api-types` are
+ ### Choice
+@@ -123,6 +139,11 @@ The supported parameter {ref}`click-api-types` are
  - {data}`click.UUID`: A parameter that accepts UUID values. This is not automatically guessed but represented as
    {class}`uuid.UUID`.
  
@@ -62,11 +64,11 @@ index a34ab02..2399bb3 100644
  from .types import DateTime as DateTime
  from .types import File as File
 diff --git a/src/click/types.py b/src/click/types.py
-index b6e98a9..8d14d59 100644
+index b6e98a9..4cc55af 100644
 --- a/src/click/types.py
 +++ b/src/click/types.py
-@@ -885,6 +885,123 @@ class BoolParamType(ParamType[bool]):
-         return "BOOL"
+@@ -590,6 +590,128 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
  
  
 +class ByteSizeInfoDict(ParamTypeInfoDict):
@@ -76,23 +78,26 @@ index b6e98a9..8d14d59 100644
 +
 +
 +class ByteSize(ParamType[int]):
-+    """Parses a human-readable size such as ``10KB``, ``1.5MiB`` or
-+    ``2g`` into an integer number of bytes.
++    """Converts a human-readable size such as ``10KB`` or ``1.5MiB`` to
++    an integer number of bytes.
 +
-+    ``KB``, ``MB``, ``GB`` and ``TB`` are always powers of 1000, and
-+    ``KiB``, ``MiB``, ``GiB`` and ``TiB`` are always powers of 1024. The
-+    bare letters ``K``, ``M``, ``G`` and ``T`` are powers of 1000, or of
-+    1024 if ``binary`` is enabled. Fractions are truncated toward zero.
++    The number may have a fractional part and may be followed by an
++    optional unit: ``B``, ``K``, ``KB``, ``M``, ``MB``, ``G``, ``GB``,
++    ``T``, ``TB`` (powers of 1000), or ``KiB``, ``MiB``, ``GiB``,
++    ``TiB`` (powers of 1024). Units are case-insensitive. A bare ``K``,
++    ``M``, ``G`` or ``T`` uses powers of 1024 if ``binary`` is true,
++    otherwise powers of 1000. The result is computed exactly and
++    truncated toward zero. An ``int`` value is passed through.
 +
-+    :param min: Minimum accepted number of bytes, inclusive.
-+    :param max: Maximum accepted number of bytes, inclusive.
-+    :param binary: Interpret bare ``K``, ``M``, ``G``, ``T`` as powers
-+        of 1024.
++    :param min: Minimum number of bytes, inclusive.
++    :param max: Maximum number of bytes, inclusive.
++    :param binary: Interpret bare ``K``, ``M``, ``G`` and ``T`` as
++        powers of 1024.
 +
 +    .. versionadded:: 8.6.0
 +    """
 +
-+    name = "bytesize"
++    name: str = "bytesize"
 +
 +    min: int | None
 +    max: int | None
@@ -122,70 +127,72 @@ index b6e98a9..8d14d59 100644
 +    def convert(
 +        self, value: t.Any, param: Parameter | None, ctx: Context | None
 +    ) -> int:
-+        import re
-+        from fractions import Fraction
-+
-+        if isinstance(value, bool) or not isinstance(value, (str, int)):
++        if isinstance(value, int):
++            rv = value
++        elif isinstance(value, str):
++            rv = self._parse(value, param, ctx)
++        else:
 +            self.fail(
 +                _("'{value}' is not a valid byte size.").format(value=value),
 +                param,
 +                ctx,
 +            )
 +
-+        if isinstance(value, int):
-+            n = value
++        if self.min is not None and rv < self.min:
++            self.fail(
++                _("{bytes} bytes is less than the minimum of {min} bytes.").format(
++                    bytes=rv, min=self.min
++                ),
++                param,
++                ctx,
++            )
++
++        if self.max is not None and rv > self.max:
++            self.fail(
++                _("{bytes} bytes is greater than the maximum of {max} bytes.").format(
++                    bytes=rv, max=self.max
++                ),
++                param,
++                ctx,
++            )
++
++        return rv
++
++    def _parse(self, value: str, param: Parameter | None, ctx: Context | None) -> int:
++        import re
++
++        match = re.fullmatch(
++            r"\s*([0-9]+)(?:\.([0-9]+))?\s*(|b|kb|kib|mb|mib|gb|gib|tb|tib|k|m|g|t)\s*",
++            value,
++            re.IGNORECASE,
++        )
++
++        if match is None:
++            self.fail(
++                _("'{value}' is not a valid byte size.").format(value=value),
++                param,
++                ctx,
++            )
++
++        whole, frac, unit = match.groups()
++        unit = unit.lower()
++        base = 1024 if self.binary else 1000
++        powers = {"k": 1, "m": 2, "g": 3, "t": 4}
++
++        if unit in ("", "b"):
++            multiplier = 1
++        elif unit.endswith("ib"):
++            multiplier = 1024 ** powers[unit[0]]
++        elif unit.endswith("b"):
++            multiplier = 1000 ** powers[unit[0]]
 +        else:
-+            match = re.match(
-+                r"^\s*(\d+(?:\.\d+)?)\s*([A-Za-z]*)\s*$", value, re.ASCII
-+            )
-+            base = 1024 if self.binary else 1000
-+            units = {
-+                "": 1,
-+                "b": 1,
-+                "kb": 1000,
-+                "mb": 1000**2,
-+                "gb": 1000**3,
-+                "tb": 1000**4,
-+                "kib": 1024,
-+                "mib": 1024**2,
-+                "gib": 1024**3,
-+                "tib": 1024**4,
-+                "k": base,
-+                "m": base**2,
-+                "g": base**3,
-+                "t": base**4,
-+            }
-+            unit = match.group(2).lower() if match else None
-+            if match is None or unit not in units:
-+                self.fail(
-+                    _("'{value}' is not a valid byte size.").format(value=value),
-+                    param,
-+                    ctx,
-+                )
-+            n = int(Fraction(match.group(1)) * units[unit])
++            multiplier = base ** powers[unit]
 +
-+        if self.min is not None and n < self.min:
-+            self.fail(
-+                _("{n} bytes is less than the minimum of {min} bytes.").format(
-+                    n=n, min=self.min
-+                ),
-+                param,
-+                ctx,
-+            )
-+        if self.max is not None and n > self.max:
-+            self.fail(
-+                _("{n} bytes is greater than the maximum of {max} bytes.").format(
-+                    n=n, max=self.max
-+                ),
-+                param,
-+                ctx,
-+            )
-+        return n
-+
-+    def __repr__(self) -> str:
-+        return f"ByteSize(min={self.min!r}, max={self.max!r}, binary={self.binary!r})"
++        frac = frac or ""
++        numerator = int(whole + frac)
++        return numerator * multiplier // 10 ** len(frac)
 +
 +
- class UUIDParameterType(ParamType[uuid.UUID]):
-     name = "uuid"
- 
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

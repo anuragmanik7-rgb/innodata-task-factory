@@ -2,122 +2,169 @@
 
 ## 1. New public names
 
-| Name | Location | Notes |
-|---|---|---|
-| `ByteSize` | defined in `src/click/types.py`, re-exported in `src/click/__init__.py` as `from .types import ByteSize as ByteSize` | the only new public name |
-| `ByteSizeInfoDict` | `src/click/types.py` only (a `TypedDict` subclassing `ParamTypeInfoDict`), NOT exported from `click` | typing helper for `to_info_dict`. It is not a public name for tests. |
+### `click.types.ByteSize`, re-exported as `click.ByteSize`
 
 ```python
 class ByteSize(ParamType[int]):
-    name = "bytesize"
+    name: str = "bytesize"          # class attribute
     min: int | None
     max: int | None
     binary: bool
 
     def __init__(self, min: int | None = None, max: int | None = None, binary: bool = False) -> None: ...
-    def to_info_dict(self) -> ByteSizeInfoDict: ...
-    def get_metavar(self, param: Parameter, ctx: Context) -> str: ...
-    def convert(self, value: t.Any, param: Parameter | None, ctx: Context | None) -> int: ...
-    def __repr__(self) -> str: ...
+    def to_info_dict(self) -> dict  # ParamTypeInfoDict plus min, max, binary
+    def get_metavar(self, param: Parameter, ctx: Context) -> str   # returns "SIZE"
+    def convert(self, value: Any, param: Parameter | None, ctx: Context | None) -> int
 ```
 
-- `min`, `max` and `binary` are stored unchanged as public instance attributes of the same names. `ByteSize(1, 2, True)` (positional) and the keyword form are both valid.
-- No `BYTESIZE` singleton is added. `convert_type` is not changed, so no Python type or default value infers `ByteSize`. It must be passed explicitly, e.g. `type=click.ByteSize()`.
-- `__init__` performs no validation. `min > max`, negative bounds and similar are accepted silently. They simply make some or all values fail the bound checks below.
+- The parameters are `min`, `max` and `binary`, in that order. They may be passed positionally or by keyword.
+- The constructor stores them unchanged as the attributes `min`, `max` and `binary`.
+- The constructor does no validation. It does not check `min <= max` and does not check types.
+- `min` and `max` are integer byte counts. They are not size strings.
+- `click.ByteSize` must be importable and listed in `src/click/__init__.py` as `from .types import ByteSize as ByteSize`.
+- No `BYTESIZE` singleton is added.
+- `ByteSize` is never inferred by `convert_type` from a default or a Python type.
+- Using it from a command looks like `@click.option("--size", type=click.ByteSize())`.
 
-## 2. Parsing rules (string input)
+## 2. Normal behaviour of `convert`
 
-For a `str` value the grammar is, applied with `re.ASCII`:
+### Accepted string grammar
 
-```
-^\s*(\d+(?:\.\d+)?)\s*([A-Za-z]*)\s*$
-```
+The whole string must match all of the following, otherwise it is invalid (section 3).
 
-- Group 1 is the number. Digits only, with an optional fractional part. Both an integer part and, if a `.` is present, a fractional part are required. So `5`, `5.0` and `0.5` are valid, while `.5`, `5.`, `+5`, `-5`, `1e3`, `1,000`, `1_000`, non-ASCII digits and a non-breaking space are invalid.
-- Group 2 is the unit, possibly empty, and is matched case-insensitively (lower-case it before lookup). Leading and trailing ASCII whitespace is ignored. Zero or more ASCII whitespace characters may separate number and unit.
-- Unit table (key = lower-cased unit, value = multiplier):
-  - `""`, `b` -> 1
-  - `kb` -> 1000, `mb` -> 1000**2, `gb` -> 1000**3, `tb` -> 1000**4. These are always decimal, even when `binary=True`.
-  - `kib` -> 1024, `mib` -> 1024**2, `gib` -> 1024**3, `tib` -> 1024**4. These are always binary.
-  - `k`, `m`, `g`, `t` (bare single letters) -> powers of 1000 when `binary=False`, powers of 1024 when `binary=True`.
-  - Any other unit (e.g. `XB`, `Ki`, `bytes`, `KIBB`, `PB`) is invalid.
-- The result is computed exactly (no binary floating point): `int(fractions.Fraction(number_text) * multiplier)`. This truncates toward zero. So `1.5MB` -> `1500000`, `0.5` -> `0`, `1.9` -> `1`, `0.1KB` -> `100`, `1.0000001KB` -> `1000`.
-- Examples (`binary=False` unless stated):
-  - `'10'` -> `10`
-  - `'10KB'` -> `10000`
-  - `'10KiB'` -> `10240`
-  - `'1.5MB'` -> `1500000`
-  - `'2gib'` -> `2147483648`
-  - `'5 MB'` -> `5000000`
-  - `'  7  k  '` -> `7000`
-  - `'2g'` -> `2000000000`
-  - `'K'`: invalid, because a number is required. `'1K'` -> `1000`; with `binary=True` it is `1024`.
-  - `'1KB'` with `binary=True` -> `1000`
-  - `'1B'` -> `1`
-  - `'0'` -> `0`
+1. Optional leading whitespace.
+2. A number: one or more ASCII digits `0-9`, optionally followed by `.` and one or more ASCII digits.
+   - Leading zeros are allowed, so `"010"` is 10.
+   - There is no sign, exponent, underscore, thousands separator or non-ASCII digit.
+   - `".5"`, `"5."`, `"1e3"`, `"+5"` and `"1_000"` are invalid.
+3. Optional whitespace between the number and the unit. This is any run of whitespace characters (space, tab, newline, CR, VT, FF), including a run of several.
+4. Optional unit, matched case-insensitively. Allowed units: `B`, `K`, `KB`, `M`, `MB`, `G`, `GB`, `T`, `TB`, `KiB`, `MiB`, `GiB`, `TiB`.
+5. Optional trailing whitespace.
 
-## 3. Non-string input
+Whitespace inside the number is not allowed. `"1 .5"` is invalid.
 
-- A value that is an `int` and not a `bool` is returned unchanged as the converted value (no unit parsing), but it is still subject to the min/max checks below. A negative `int` is therefore accepted unless `min` rejects it.
-- Any other non-`str` value (`float`, `bool`, `bytes`, `list`, ...) fails with the invalid message, using `str(value)` for `{value}`.
-- `None` is never passed to `convert` (the base `__call__` handles it).
-- `ByteSize()` may be called directly: `ByteSize()("10KB")` -> `10000`. With `ctx=None, param=None` it works the same, so it works with prompts.
+An empty string or a whitespace-only string is invalid.
 
-## 4. Errors
+### Multipliers
 
-All failures are raised via `self.fail(...)`, i.e. `click.BadParameter` (a `UsageError`, exit code 2). Messages are passed through `gettext` (`_`) with `str.format`.
+| unit (any case) | multiplier |
+|---|---|
+| none, `B` | 1 |
+| `KB`, `MB`, `GB`, `TB` | 1000, 1000^2, 1000^3, 1000^4 (always, regardless of `binary`) |
+| `KiB`, `MiB`, `GiB`, `TiB` | 1024, 1024^2, 1024^3, 1024^4 (always, regardless of `binary`) |
+| bare `K`, `M`, `G`, `T` | powers of 1024 if `binary=True`, otherwise powers of 1000 |
 
-1. Invalid text, or negative number, or bad unit, or empty/whitespace-only string, or an unsupported non-str type:
-   `'{value}' is not a valid byte size.`
-   where `{value}` is the original input, un-stripped, wrapped in literal single quotes (not `repr`). Example: `'abc' is not a valid byte size.`, `'-5KB' is not a valid byte size.`, `'5XB' is not a valid byte size.`, `'' is not a valid byte size.`.
-2. After a successful parse (or after receiving an `int`), with `n` the resulting integer count, the minimum is checked first, then the maximum. Bounds are inclusive, so `n == min` and `n == max` are accepted.
-   - If `min is not None and n < min`: `{n} bytes is less than the minimum of {min} bytes.` Example with `min=1000`, input `'999'`: `999 bytes is less than the minimum of 1000 bytes.`
-   - Else if `max is not None and n > max`: `{n} bytes is greater than the maximum of {max} bytes.` Example with `max=2000`, input `'3KB'`: `3000 bytes is greater than the maximum of 2000 bytes.`
-   - No pluralization logic. `1 bytes` is the literal output.
-   - The bound check uses the truncated integer.
+### Result
 
-Through a command, the output is the standard click form, with exit code 2:
-```
-Usage: cli [OPTIONS]
-Try 'cli --help' for help.
+- The result is an `int` equal to number x multiplier, truncated toward zero.
+- It is computed exactly, with no floating-point error. For example `"1.15KB"` gives `1150`, `"0.1KB"` gives `100`, and `"9007199254740993"` gives `9007199254740993`.
+- There is no upper limit on the size of the result.
+- Fractional bytes are truncated: `"1.5B"` gives `1`, `"0.9"` gives `0`, and `"2.9999999"` gives `2`.
 
-Error: Invalid value for '--size': 'abc' is not a valid byte size.
-```
-For an argument the part is `Invalid value for 'SIZE':` (argument name in upper case, per click's existing behaviour).
+### Examples (default `ByteSize()` unless noted)
 
-## 5. Metadata
+| input | result |
+|---|---|
+| `"10"` | `10` |
+| `"0"` | `0` |
+| `"10KB"` | `10000` |
+| `"10KiB"` | `10240` |
+| `"1.5MB"` | `1500000` |
+| `"2gib"` | `2147483648` |
+| `"5 MB"` | `5000000` |
+| `"  5\tMB  "` | `5000000` |
+| `"2g"` | `2000000000` |
+| `"2g"` with `binary=True` | `2147483648` |
+| `"K"`-style bare letter: `"1k"` | `1000` (with `binary=True`: `1024`) |
+| `"1kb"` with `binary=True` | `1000` |
+| `"1Kb"`, `"1kB"`, `"1KB"` | all `1000` |
+| `"5b"` | `5` |
+| `"1TiB"` | `1099511627776` |
 
-- `get_metavar(param, ctx)` returns exactly `"SIZE"` for options and arguments, regardless of `required`. Help therefore shows e.g. `--size SIZE`.
-- `to_info_dict()` returns exactly `{"param_type": "ByteSize", "name": "bytesize", "min": <min>, "max": <max>, "binary": <binary>}` (dict equality, key order irrelevant). The `min`/`max` values are the stored ones, `None` if unset.
-- `repr(ByteSize(min=1, max=None, binary=True))` is `ByteSize(min=1, max=None, binary=True)`, i.e. `f"ByteSize(min={self.min!r}, max={self.max!r}, binary={self.binary!r})"`.
+### Non-string input
 
-## 6. Interaction with existing features
+- An `int` passed directly is returned unchanged, as the same value. It is never reinterpreted.
+- Bounds (below) still apply to it.
+- No "invalid" check applies to it, so a negative `int` is returned unchanged unless a bound rejects it.
+- Any other non-`str`, non-`int` value (for example `float`, `bytes`, `list`) fails as invalid, using `str(value)` in the message.
+- `None` is handled by `ParamType.__call__` and returns `None`, as for every type.
 
-- `default`: a default is converted by the same path. `default="1MiB"` gives `1048576`. `default=4096` (int) is returned as-is after bound checking. A string default that violates the bounds fails when processed, like any invalid value.
-- `required=True`, a missing value, `multiple=True` and `nargs`: no special handling. `multiple=True` gives a tuple of ints, e.g. `--size 1KB --size 2KB` -> `(1000, 2000)`. `nargs=2` converts each element independently.
-- Environment variables: the value is taken as a string and converted normally. `envvar_list_splitter` is the base default (`None`, split on whitespace), so with `multiple=True` an env value `"1KB 2MB"` gives `(1000, 2000000)`. Note that a single value containing a space, such as `"5 MB"` from an env var, is parsed whole when `multiple=False`.
-- Shell completion: no completions are produced (inherits `ParamType.shell_complete`, returning `[]`).
-- `show_default`: help shows the raw default value as for any other type. Nothing is formatted back into units.
-- `Context.to_info_dict()` nests the dict from section 5 under the parameter's `type`.
-- The class is not a `CompositeParamType`, so `arity` is `1` and `is_composite` is `False`.
+### Bounds
 
-## 7. Non-goals
+- Bounds are inclusive and are checked on the final integer result, after truncation.
+- A `None` bound means unbounded in that direction.
+- The minimum is checked first, then the maximum.
 
-- No `BYTESIZE` singleton, no type inference in `convert_type`, no new decorator or flag.
-- No formatting of byte counts back to human-readable text. No pluralization.
-- No units beyond `B/K/KB/M/MB/G/GB/T/TB/KiB/MiB/GiB/TiB` and the single letters. No `PB`, `EB`, `Ki`, `bits`, `bytes`.
-- No scientific notation, signs, thousands separators, locale handling or a `clamp` option.
-- No validation of `min`/`max`/`binary` arguments at construction time.
-- No custom shell completion.
+### `convert` with no param or ctx
 
-## 8. Backwards compatibility
+`convert(value, None, None)` must work, with the same results and failures. This covers the prompt case.
 
-- No existing function, class, message, help text, repr or `to_info_dict()` output changes for code that does not use `ByteSize`. All existing tests must keep passing unchanged.
-- The only change to `click/__init__.py` is the added re-export of `ByteSize`.
-- `ByteSizeInfoDict` is not added to `click.__init__`.
-- Importing `click` emits no warnings.
+### Metavar and `to_info_dict`
 
-## 9. Docs and changelog
+- `get_metavar(param, ctx)` always returns the string `"SIZE"`. It does not return `None` and does not depend on bounds or `binary`.
+- Consequently `--help` shows `--size SIZE` for an option using this type.
+- `ByteSize(min=1, max=2, binary=True).to_info_dict()` returns exactly `{"param_type": "ByteSize", "name": "bytesize", "min": 1, "max": 2, "binary": True}`.
+- With defaults, `min` and `max` are `None` and `binary` is `False`.
 
-- `docs/parameter-types.md`: add a `### Byte Sizes` subsection under "Built-in Types Examples" (with a short example, `binary` and the min/max bounds explained), and add an `autoclass:: ByteSize` entry (with `:noindex:`) in the "Built-in Types Listing" in alphabetical position (before `Choice`). The class docstring carries `.. versionadded:: 8.6.0`.
-- `CHANGES.md`: add a new top section `## Version 8.6.0` with the line `Unreleased`, and a bullet: "Add {class}`ByteSize` parameter type that parses human-readable sizes such as `10KB`, `1.5MiB` or `2g` into an integer number of bytes, with optional `min`, `max` and `binary` arguments."
+## 3. Error messages, exception type and exit code
+
+All failures call `ParamType.fail`, which raises `click.BadParameter`.
+
+- **Invalid text:** `'{value}' is not a valid byte size.`
+  - `{value}` is the original input, `str(value)`, unstripped and unmodified.
+  - It is wrapped in literal single quotes. It is not `repr`, so no escaping happens.
+  - `"abc"` gives `'abc' is not a valid byte size.`
+  - `"5XB"` gives `'5XB' is not a valid byte size.`
+  - `"-5KB"` gives `'-5KB' is not a valid byte size.`
+  - `"  abc "` gives `'  abc ' is not a valid byte size.`
+- **Below the minimum:** `{bytes} bytes is less than the minimum of {min} bytes.`
+  - With `min=1000`, `"999"` gives `999 bytes is less than the minimum of 1000 bytes.`
+  - The word `bytes` is always plural, even for 1.
+- **Above the maximum:** `{bytes} bytes is greater than the maximum of {max} bytes.`
+  - With `max=2000`, `"3KB"` gives `3000 bytes is greater than the maximum of 2000 bytes.`
+- `{bytes}`, `{min}` and `{max}` are decimal integers.
+
+Through a command run via `CliRunner`, the output contains `Error: Invalid value for '--size': <message>` after the usage lines, and the exit code is 2. For example: `Error: Invalid value for '--size': 'abc' is not a valid byte size.`
+
+The message strings should be wrapped with the same gettext helper that other messages in `types.py` use. This is invisible in English.
+
+## 4. Edge cases and interactions
+
+- **Case:** units are case-insensitive. Bare `b` means bytes.
+- **Units that are invalid:** `"KB"` alone (no number), `"5 K B"`, `"5KBB"`, `"5Ki"`, `"5ib"`, `"5PB"`, `"5XB"`, `"abc"`, `""` and `"   "`.
+- **Negative:** `"-5"` and `"-5KB"` are invalid text and get the invalid message. Bounds are not consulted.
+- **Bound after truncation:** with `min=1`, `"0.5"` gives `0 bytes is less than the minimum of 1 bytes.`
+- **Default values:** `default="10KB"` is converted like command-line text, so the command receives `10000`. `default=4096` (an int) is passed through, and bounds apply to it.
+- **Environment variables:** an `envvar` string is converted like command-line text. With `multiple=True` or `nargs>1`, the value is split by the default whitespace splitter. So `"5 MB"` in an envvar for such a parameter becomes two items, `"5"` and `"MB"`, and `"MB"` is invalid. `envvar_list_splitter` is not overridden.
+- **`multiple=True` and `nargs`:** each item is converted independently. The first failing item raises the error.
+- **`required=True`:** unchanged. A missing value gives the normal missing-parameter message. The type's `get_missing_message` is not overridden and returns `None`.
+- **Shell completion:** no completions. `shell_complete` inherits the base behaviour and returns `[]`.
+- **Bounds with `binary`:** `binary` only changes bare `K`/`M`/`G`/`T`. Bounds are plain byte integers.
+- No warnings of any kind may be emitted by creating or using the type. The test environment turns warnings into errors.
+
+## 5. Non-goals
+
+- No `BYTESIZE` singleton and no auto-inference from `default` or from a Python type.
+- No formatting of byte counts back to human-readable text (no inverse function).
+- No support for `P`/`E`/`PB`/`PiB` units, bits (`Mb` means megabytes), signs, exponents, thousands separators or locale decimal commas.
+- No `clamp`, `min_open` or `max_open` options.
+- No parsing of size strings in `min` or `max`.
+- No custom `__repr__` or `__eq__` is required. Tests do not assert on `repr`.
+- No change to how help text shows defaults.
+- No shell completion.
+- No new module-level import of any standard-library module in `types.py` (existing import-time checks must keep passing).
+
+## 6. Backwards compatibility
+
+- Every existing public name, `to_info_dict()` output, help text, repr and error message is unchanged for code that does not use `ByteSize`.
+- `ParamType.to_info_dict` and `convert_type` behave as before.
+- Existing tests must continue to pass unmodified.
+- The only additions are `ByteSize`, its export from `click`, its docs entry and a changelog entry.
+
+## 7. Documentation and changelog
+
+- `docs/parameter-types.md`:
+  - Add a short "ByteSize" example section.
+  - Add an `autoclass:: ByteSize` entry to the built-in types listing, alphabetically between `Choice` and `DateTime`.
+- The class docstring contains `.. versionadded:: 8.6.0`.
+- `CHANGES.md`: add a new unreleased section above `## Version 8.5.1`, titled `## Version 8.6.0` with `Unreleased` beneath it. It contains one bullet that begins `Add {class}`ByteSize`` and describes the type.

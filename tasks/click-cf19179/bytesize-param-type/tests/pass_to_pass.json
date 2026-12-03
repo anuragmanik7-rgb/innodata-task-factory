@@ -232,7 +232,7 @@
  "tests/test_basic.py::test_version_option_ambiguous_import_name_errors",
  "tests/test_basic.py::test_version_option_resolves_import_name_to_distribution",
  "tests/test_basic.py::test_version_option_unknown_package_errors",
- "tests/test_bytesize_param_type.py::test_no_inference_and_unchanged",
+ "tests/test_bytesize_param_type.py::test_guard_int_range_unchanged",
  "tests/test_chain.py::test_args_and_chain",
  "tests/test_chain.py::test_basic_chaining",
  "tests/test_chain.py::test_chaining_help[args0-COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]...]",

@@ -63,6 +63,8 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
     (stage_dir / "ranked-queue.json").write_text(json.dumps([c["id"] for c in queue], indent=1), encoding="utf-8")
     for stale in run_dir.glob("failure-*.txt"):  # tracebacks from earlier runs would be misleading
         stale.unlink()
+    for cand in mined["accepted"]:  # evidence of earlier attempts at these candidates would be mistaken for this run's
+        shutil.rmtree(config.ROOT / "evidence" / cand["id"], ignore_errors=True)
 
     accepted: list[dict] = []
     built: list[dict] = []

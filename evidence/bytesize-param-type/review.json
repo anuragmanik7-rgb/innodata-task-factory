@@ -3,29 +3,39 @@
   "verdict": "revise",
   "gaps": [
    {
-    "test": "test_unsupported_types",
-    "asserts": "For value True, the message is exactly \"'True' is not a valid byte size.\". The test calls `.convert(value, None, None)` directly. For b\"10\" the message uses str(value), which gives \"'b'10'' is not a valid byte size.\".",
-    "missing_or_conflicting": "The description does pin str(value) for non-str values, so these cases are covered. This is only a minor note: the b\"10\" text with embedded quotes is an odd edge case, but it follows from the stated rule."
+    "test": "test_required_missing",
+    "asserts": "click.ByteSize().get_missing_message(None, None) is None",
+    "missing_or_conflicting": "The description says missing-value messages are unchanged from the base class, but does not say the base returns None. Passing None for the param may also be an unspecified call shape.",
+    "resolution": "drop",
+    "suggestion": "Remove the direct get_missing_message assertion. Keep only the CLI check for 'Missing option' output."
    },
    {
-    "test": "test_invalid_strings",
-    "asserts": "The message for the whitespace-only string \"   \" and for \"\\u0665\" uses the raw input.",
-    "missing_or_conflicting": "Pinned by the description. No gap."
+    "test": "test_other_types_invalid",
+    "asserts": "message == f\"'{value}' is not a valid byte size.\" for 1.5, b\"5\", [1]",
+    "missing_or_conflicting": "The description does say to use str(value), so this is pinned. However, the bytes case str(b'5') yields \"b'5'\", which is a subtle point but still follows from the description.",
+    "resolution": "drop",
+    "suggestion": "No change needed. Optionally drop the bytes case to reduce subtlety."
    },
    {
-    "test": "test_envvar",
-    "asserts": "With env SZ='5 MB' and MANY='1KB 2MB', the output is '5000000 (1000, 2000000)\\n'.",
-    "missing_or_conflicting": "Pinned by the description. The test contains an odd .replace expression, but the expected result still matches the spec."
+    "test": "test_min_checked_first_and_negative_text_ignores_bounds",
+    "asserts": "ByteSize(min=10, max=1) on '5' reports the minimum error",
+    "missing_or_conflicting": "The description states that min is checked first, so this is pinned. The inconsistent min > max case is an unusual extra scenario that merely restates that rule.",
+    "resolution": "drop",
+    "suggestion": "Optional: keep. It is covered by the 'minimum first' rule."
    },
    {
-    "test": "test_argument_error_and_metavar",
-    "asserts": "The usage line is 'Usage: cli [OPTIONS] SIZE'.",
-    "missing_or_conflicting": "The description says the metavar is SIZE for arguments. The usage line format 'cli [OPTIONS] SIZE' follows from click's standard behaviour, not from anything the description states. The description does not say how the usage line is rendered for an argument, and the command in the test has no options other than --help. This is standard click behaviour, so the gap is minor."
+    "test": "test_shell_complete_empty",
+    "asserts": "shell_complete(None, None, '1') == []",
+    "missing_or_conflicting": "The description says there are no completions, which implies an empty list. Passing None for param and ctx is an unspecified call shape, though the base implementation returns [] without using them.",
+    "resolution": "drop",
+    "suggestion": "No change needed beyond possibly using a real param/ctx, or accept as is."
    },
    {
-    "test": "test_prompt_uses_type",
-    "asserts": "The prompt output contains '3000'.",
-    "missing_or_conflicting": "Pinned by the description. No gap."
+    "test": "test_guard_int_range_unchanged",
+    "asserts": "click.INT.to_info_dict()['param_type'] == 'Int'",
+    "missing_or_conflicting": "Existing behaviour, covered by the 'unchanged' constraint. No gap.",
+    "resolution": "drop",
+    "suggestion": "No change needed."
    }
   ]
  },

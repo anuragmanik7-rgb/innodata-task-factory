@@ -13,6 +13,13 @@ if [ -s /tmp/agent.patch ]; then
     fi
 fi
 
+# The agent's change must not be able to alter how the tests are collected or judged:
+# the existing tests, every conftest.py and the pytest configuration are restored from the base commit.
+git checkout -q HEAD -- tests 2>/dev/null || true
+git ls-files | grep -E '(^|/)(conftest\.py|pytest\.ini|tox\.ini|setup\.cfg|pyproject\.toml)$' \
+    | xargs -r git checkout -q HEAD -- 2>/dev/null || true
+git clean -fdq -- tests 2>/dev/null || true
+
 # Feature tests are added only at verification time.
 cp -r /tests/feature/. /app/
 

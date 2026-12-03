@@ -8,6 +8,8 @@ The contract (markdown) must state:
 5. What the feature deliberately does NOT do (non-goals), so nobody over-builds.
 6. Which existing behaviour must stay unchanged (backwards compatibility). The repository's existing tests are kept as they are and must keep passing, so the feature must not change what any existing public function, `to_info_dict()`, help text, repr or error message returns for code that does not use the new feature; if the feature needs new data in such an output, state that the new key or text appears only when the feature is in use.
 
+Describe required behaviour, not implementation. Do not prescribe helper structure, regular expressions, import placement, data layout or which library function computes a result; where an observable difference depends on it, state the observable requirement instead (for example "computed exactly, without floating-point error, and truncated toward zero" rather than naming a function). The repository's existing tests are kept and include import-time checks, so never require a new module-level import of a standard-library module.
+
 Keep the feature small enough to implement in roughly 40-250 changed lines of library code. Do not change the idea of the candidate; make it precise. Do not choose names that already exist in the source files below. If the candidate as proposed is ambiguous or unsound, resolve it in the simplest consistent way.
 
 Output a single JSON object, no prose:
