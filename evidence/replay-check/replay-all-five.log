@@ -1,0 +1,103 @@
+commit: 32152671d991f43c2b42b5c0406778cc524274b5
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: C:\Users\AnuragManik7\replay-check\tf\.venv\Scripts\python.exe -m pip install --upgrade pip
+  "license": "BSD-3-Clause",
+  "committed": "2026-11-05T22:25:43-08:00",
+  "image": "tfactory-click-cf19179:verifier"
+}
+baseline: {"runs": 3, "stable_passing": 2434, "skipped": 25}
+ "malformed": [],
+ "spent_usd": 18.27089
+}
+=== build bytesize-param-type
+{
+ "id": "bytesize-param-type",
+ "axis": "parameter-type",
+ "task_dir": "tasks\\click-cf19179\\bytesize-param-type",
+ "lists": {
+  "task": "bytesize-param-type",
+  "fail_to_pass": 76,
+  "pass_to_pass": 2435,
+  "runs_each": 3
+ },
+ "nop": 0.0,
+ "oracle": 1.0,
+ "mutation_score": 1.0,
+ "llm_cost_usd": 0.0,
+ "seconds": 302
+}
+=== build option-requires-if
+[replay] request for 'solve-option-requires-if-r2' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-option-requires-if-r3' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+{
+ "id": "option-requires-if",
+ "axis": "option-rules",
+ "task_dir": "tasks\\click-cf19179\\option-requires-if",
+ "lists": {
+  "task": "option-requires-if",
+  "fail_to_pass": 34,
+  "pass_to_pass": 2435,
+  "runs_each": 3
+ },
+ "nop": 0.0,
+ "oracle": 1.0,
+ "mutation_score": 0.926,
+ "llm_cost_usd": 0.0,
+ "seconds": 274
+}
+=== build commands-help-sections
+{
+ "id": "commands-help-sections",
+ "axis": "group-behavior",
+ "task_dir": "tasks\\click-cf19179\\commands-help-sections",
+ "lists": {
+  "task": "commands-help-sections",
+  "fail_to_pass": 26,
+  "pass_to_pass": 2435,
+  "runs_each": 3
+ },
+ "nop": 0.0,
+ "oracle": 1.0,
+ "mutation_score": 1.0,
+ "llm_cost_usd": 0.0,
+ "seconds": 239
+}
+=== build echo-table
+{
+ "id": "echo-table",
+ "axis": "output-utils",
+ "task_dir": "tasks\\click-cf19179\\echo-table",
+ "lists": {
+  "task": "echo-table",
+  "fail_to_pass": 29,
+  "pass_to_pass": 2435,
+  "runs_each": 3
+ },
+ "nop": 0.0,
+ "oracle": 1.0,
+ "mutation_score": 0.882,
+ "llm_cost_usd": 0.0,
+ "seconds": 242
+}
+=== build help-option-groups
+[replay] request for 'solve-help-option-groups-r2' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-help-option-groups-r3' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-help-option-groups-r4' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-help-option-groups-r5' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+{
+ "id": "help-option-groups",
+ "axis": "help-rendering",
+ "task_dir": "tasks\\click-cf19179\\help-option-groups",
+ "lists": {
+  "task": "help-option-groups",
+  "fail_to_pass": 23,
+  "pass_to_pass": 2436,
+  "runs_each": 3
+ },
+ "nop": 0.0,
+ "oracle": 1.0,
+ "mutation_score": 1.0,
+ "llm_cost_usd": 0.0,
+ "seconds": 232
+}
+REPLAY-DONE

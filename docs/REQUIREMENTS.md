@@ -14,7 +14,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | A5 | Start at real commit where build + all existing tests pass | `prepare` runs the existing suite three times in Docker and aborts on any failure | done |
 | A6 | 40-char hash in `task.toml` `base_commit` | package stage (under `[metadata]`, as Harbor 0.25.0 requires) | done |
 | A7 | Feature must not exist upstream | `mine` novelty filter: base tree, `origin/main`, `git log -S` over the later commits | done |
-| A8 | 5 distinct tasks (behaviour/rules/interactions differ) | `select` diversity gate; 5 distinct areas, max file overlap 0.5, max vocabulary similarity 0.16 | done |
+| A8 | 5 distinct tasks (behaviour/rules/interactions differ) | `select` diversity gate; 5 distinct areas, max file overlap 0.5, max vocabulary similarity 0.3 (gate limit 0.35) | done |
 | A9 | Tasks run with repo's own language, deps, test runner (`pip install -e .`, `pytest`) | task Dockerfile + `tests/test.sh` | done |
 | A10 | Harbor 0.25.x; Docker; Git; keys in env vars | Harbor 0.25.0, Docker Desktop (WSL2), key only in `.env`/environment (`README.md`) | done |
 | A11 | Folder: `instruction.md`, `solution/`, `tests/` (+`fail_to_pass.json`, `pass_to_pass.json`), `environment/Dockerfile`, `task.toml` (repo details, base commit, licensing) | package stage (`harbor lint`, our own extra check, is also clean for all five) | done |
@@ -29,10 +29,10 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 
 | # | Deliverable | Status |
 |---|---|---|
-| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one task replayed from a fresh clone without a key (`evidence/replay-check/`) |
+| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); all five tasks replayed from a fresh clone without a key, identical output (`evidence/replay-check/`) |
 | B2 | Sample task packages tagged to starting commit(s) | `tasks/click-cf19179/` (five tasks); git tag `tasks-click-8.5.1` |
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`) |
-| B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done (`evidence/<task>/mutation.json`; 16 to 40 mutants per task, capped at 40, 95 to 100 percent killed; surviving mutants not yet classified) |
+| B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done (`evidence/<task>/mutation.json`; 9 to 35 mutants per task (cap 40, not reached), 88 to 100 percent killed; the six survivors are discussed in `docs/TECHNICAL.md` section 9, classified by reading, not proven) |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
 | B6 | Walkthrough video of pipeline end-to-end | todo (screen recordings exist; script in `docs/DEMO_SCRIPT.md`) |
 

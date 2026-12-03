@@ -51,17 +51,27 @@ A candidate that fails at any point is discarded and the next candidate in the q
    quoted message texts, exit codes, edge cases, non-goals and what must stay unchanged. This is the single source of truth.
 2. **Tests from the contract only.** A separate call writes the pytest file from the contract and an example of the
    repository's test style, without seeing any implementation. Tests refer to new names by attribute access inside test bodies so
-   the module still collects on the base commit and each test fails on its own.
+   the module still collects on the base commit and each test fails on its own. A static check rejects assertions that can never fail
+   (for example `assert x is None or x is not None`), and a file with fewer than eight feature tests is rejected.
 3. **Reference solution.** A third call writes the change as exact-text edit blocks. The pipeline applies them to the base files in a
    scratch git repository and takes `git diff` as the solution patch, so the patch always applies with `git apply`. The patch is run
    in the verifier image: the feature tests must pass, then the entire existing suite must still pass. Failures are fed back to the
-   solver (up to five rounds). A maintainer-style review call then rejects a patch that contains workarounds written only to keep existing tests passing
-   (for example an overridden `__eq__`); the objection goes back to the solver. If the solver reports that a failing test contradicts the contract, the tests are regenerated with that
-   objection. Edits are restricted to `src/`, `docs/` and `CHANGES.md`; `tests/` can never be touched by the solution.
-4. **Instruction.** The task description is written from the contract and the final tests, then checked: it must not contain test file or
-   function names or a diff.
-5. **Fairness review.** A reviewer call lists every assertion in the tests that the description does not pin down. If there are gaps the
-   description is rewritten (up to two rounds); a task whose description still leaves test assertions open is rejected.
+   solver (up to five rounds). A maintainer-style review call then rejects a patch that contains workarounds written only to keep existing
+   tests passing (for example an overridden `__eq__`); the objection goes back to the solver. If the solver reports that a failing test contradicts the contract, the
+   tests are regenerated with that objection. Edits are restricted to `src/`, `docs/` and `CHANGES.md`; `tests/` can never be touched by the solution.
+4. **Mutation-guided test strengthening (one round).** The reference solution is broken one added line at a time (section 5). Every change that no test
+   notices points at behaviour the tests do not pin, for example a unit that is listed but never exercised. The test writer is shown the surviving mutants and
+   adds tests for them. The stronger tests are kept only if they still pass with the reference patch and the existing suite still passes; otherwise the original tests
+   are kept and the log says so (`evidence/<task>/synthesis.json`, key `strengthening`).
+5. **Instruction written from the contract alone.** The description is a feature request, not a transcript of the tests: a title, the problem, a requirements list,
+   one or two usage examples and constraints, about 4,500 characters (hard limit 6,500). The writer never sees the tests. The text is checked: no test file or
+   function names, no diff, ASCII only.
+6. **Fairness review.** A reviewer call goes through every hidden test and lists each assertion the description does not pin down. Each gap is resolved one of two ways:
+   *describe* (a public name, signature, default, user-facing message or interaction rule that a real user would care about: one sentence is added to the description) or *drop*
+   (an incidental detail such as a regular expression, the wording of an unquoted message, ordering of unrelated output or an internal type: the test is loosened or removed, and
+   the change is kept only if the tests still pass with the reference patch). Up to two revision rounds; a task whose description still leaves assertions open is rejected.
+   The dropped assertions are listed in `evidence/<task>/synthesis.json` (`assertions_dropped_as_unpinned`). This keeps the description short without adding tests that
+   an agent could not satisfy from the description.
 
 ## 4. Test integrity and the reward
 
@@ -79,8 +89,9 @@ A candidate that fails at any point is discarded and the next candidate in the q
 
 For each task the pipeline mutates, one change at a time, the Python lines that the reference solution adds (comparison swaps, `and`/`or`,
 dropped `not`, flipped booleans and integers, `return None`, negated `if`, `+`/`-`) and reruns the feature tests, up to a cap of 40 mutants per task
-(`MAX_MUTANTS` in `tfactory/stages/mutate.py`). `bytesize-param-type` reached that cap, so its score is a sample of the possible mutants, not all of them. A mutant counts as killed if any
-test fails or the run times out. The score and the surviving mutants are stored in `evidence/<task>/mutation.json` and shown in the report. Surviving
+(`max_mutants` in `tfactory/stages/mutate.py`; `mutation.json` records how many were eligible and whether the cap applied; in the final run no task reached it).
+A mutant counts as killed if any test fails or the run times out. The same machinery is used twice: once during synthesis to strengthen the tests (section 3, step 4),
+and once at the end as evidence. The score and the surviving mutants are stored in `evidence/<task>/mutation.json` and shown in the report. Surviving
 mutants can be equivalent mutants, so the score is evidence of how tightly the tests pin the behaviour, not a pass/fail gate.
 
 ## 6. Variation strategy
@@ -94,9 +105,10 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
 
 * All model calls pass one client (`tfactory/llm.py`): a ledger of every call, a hard cap of 50 USD enforced before each call by adding the call's
   worst-case cost to the ledger total, and a record/replay cache so a judge can re-run the pipeline from `llm_cache/` without a key. Repair prompts quote pytest output
-  whose timings and set orderings change between runs; replay then falls back to the response recorded for the same step and says so. We replayed one task
-  (`bytesize-param-type`) end to end from a fresh clone with no key: the regenerated task folder, test lists, mutation and offline results were identical
-  to the committed ones (`evidence/replay-check/`). The other four tasks were not replayed.
+  whose timings and set orderings change between runs; replay then falls back to the response recorded for the same step and says so (the fallback is by step name,
+  so it is more lenient than an exact-request cache). We replayed all five tasks end to end from a fresh clone with no key: for each, the regenerated task folder (12 files),
+  test lists, mutation and offline results were identical to the committed ones and nop/oracle came out 0.0/1.0 again (`evidence/replay-check/`; the log shows six
+  steps that used the fallback).
 * Docker images pin the base image tag and pytest; the task image clones click at the exact 40-character commit and verifies `HEAD`.
 
 ## 8. Assumptions and limits (stated plainly)
@@ -114,22 +126,29 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
 
 `tfactory run --count 5` built these five tasks. Every figure is read from `evidence/` (see `evidence/run-summary.json` and `report/index.html`).
 
-| Task | Feature area | fail_to_pass | pass_to_pass | nop / oracle | Mutants killed | Solver rounds |
-|---|---|---|---|---|---|---|
-| bytesize-param-type | parameter types | 66 | 2435 | 0.0 / 1.0 | 38 of 40 | 2 |
-| option-requires-if | option rules | 29 | 2436 | 0.0 / 1.0 | 31 of 32 | 1 |
-| group-default-command | group behaviour | 42 | 2435 | 0.0 / 1.0 | 33 of 34 | 4 |
-| prompt-max-attempts | prompting | 26 | 2436 | 0.0 / 1.0 | 18 of 18 | 3 |
-| pass-parent-obj | context lifecycle | 26 | 2435 | 0.0 / 1.0 | 16 of 16 | 3 |
+| Task | Feature area | fail_to_pass | pass_to_pass | nop / oracle | Mutants killed | Solver rounds | Description (chars) | Assertions dropped as unpinned |
+|---|---|---|---|---|---|---|---|---|
+| bytesize-param-type | parameter types | 76 | 2435 | 0.0 / 1.0 | 35 of 35 | 2 | 5,164 | 5 |
+| option-requires-if | option rules | 34 | 2435 | 0.0 / 1.0 | 25 of 27 | 3 | 5,297 | 0 |
+| commands-help-sections | group behaviour | 26 | 2435 | 0.0 / 1.0 | 13 of 13 | 1 | 4,849 | 4 |
+| echo-table | output utilities | 29 | 2435 | 0.0 / 1.0 | 30 of 34 | 1 | 3,930 | 0 |
+| help-option-groups | help rendering | 23 | 2436 | 0.0 / 1.0 | 9 of 9 | 5 | 4,875 | 3 |
 
-* Surviving mutants worth knowing about: in `bytesize-param-type` both mutants of the `gb` multiplier (`1000**3`) survive, i.e. no test covers the GB unit even though the
-  description specifies it. The survivors of the other tasks are listed in `evidence/<task>/mutation.json` and in the report; we have not classified them as equivalent or not.
+* The task descriptions are 3,900 to 5,300 characters. The previous task set (git commit `a147f74`) had descriptions of 7,900 to 11,700 characters that read more like a list of test
+  cases; the generator was changed (sections 3.4 to 3.6) and all five tasks were regenerated.
+* Surviving mutants: `option-requires-if` has two and `echo-table` has four; the others have none. For `option-requires-if` both survivors are in the helper that builds the quoted option hint in
+  messages. Negating the `--` prefix test survives because no test declares an option with both a short and a long flag (such as `-u/--user`): a real gap in the tests. Replacing the
+  `human_readable_name` fallback with `None` survives because that line is only reached for an option with no flag names, which click does not allow, so it is effectively unreachable.
+  For `echo-table` three survivors only change how many empty padding cells are created beyond the column count (or the column-count floor for empty input), which never shows in the
+  output, so they look equivalent; the fourth (a minimum column width of 1 instead of 0) would show for a column whose cells are all empty and is probably a test gap. This classification was made
+  by reading the code, not by proof. In both tasks the strengthening round found these survivors, but the extra tests it wrote did not pass with the reference patch, so the pipeline kept the original tests
+  (see `strengthening` in `evidence/<task>/synthesis.json`).
 * `harbor lint` is clean for all five (lint is our own extra check; the guide's validation matrix is nop = 0.0 and oracle = 1.0); all feature tests also pass with the network disabled (`evidence/<task>/offline.json`).
-* Variation: five different feature areas; the largest pairwise overlap of changed source files is 0.5 and the largest interface-vocabulary similarity is 0.16.
-* Discarded candidates in this run (replaced automatically, listed with reasons in `evidence/run-summary.json`): `default-map-from-json-file` and
-  `help-option-groups` (reference solution did not converge in five rounds), `echo-table` (description still left test assertions unpinned after revisions),
-  and three candidates skipped by the diversity gate because their feature area was already taken.
-* Model usage across the whole development (mining, two full runs, repair loops): 153 calls to `claude-sonnet-5-5`, 3.79 M input and 0.44 M output tokens,
-  11.99 USD of the 50 USD cap (`evidence/llm_ledger.jsonl`). Building one task takes about six to eight minutes of wall-clock time.
-* An earlier run produced a different set of tasks; it exposed two defects that were fixed in the pipeline before this run (a reference patch that used an
-  overridden `__eq__` to keep existing tests passing, and a model reply format the parser rejected). The task folders of that run were replaced by this run's; the earlier run's evidence stays in git history (commit `7dd792e`).
+* Variation: five different feature areas; the largest pairwise overlap of changed source files is 0.5 and the largest interface-vocabulary similarity is 0.3 (the gate limit is 0.35).
+* Discarded candidates in this run (replaced automatically, failure traces kept in `evidence/<candidate>/failure.txt`): `group-default-command` (the reference solution did not converge in five rounds; the last
+  dispute was about the exact value of `ctx.command_path`) and `default-map-from-json-file` (the description still left test assertions unpinned after the allowed revisions).
+* Model usage across the whole development (mining, several full runs, repair loops): 240 calls to `claude-sonnet-5-5`, 5.72 M input and 0.68 M output tokens,
+  18.27 USD of the 50 USD cap (`evidence/llm_ledger.jsonl`). Building one task takes about four to eight minutes of wall-clock time (`seconds` in `evidence/run-summary.json`).
+* Earlier runs produced different task sets. They exposed defects that were fixed in the pipeline: a reference patch that used an overridden `__eq__` to keep existing tests passing,
+  a model reply format the parser rejected, over-long descriptions, and tests that did not pin behaviour the description specified (for example a unit multiplier that no test covered). Each set was replaced by the next
+  run's; earlier sets and their evidence stay in git history (for example `7dd792e`, `a147f74`).
