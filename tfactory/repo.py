@@ -34,13 +34,14 @@ class RepoView:
         return path in self.files()
 
     def read(self, path: str) -> str | None:
-        proc = subprocess.run(
-            ["git", "-C", str(self.repo), "show", f"{self.commit}:{path}"],
-            capture_output=True,
-        )
-        if proc.returncode != 0:
-            return None
-        return proc.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+        cache = self.__dict__.setdefault("_read_cache", {})
+        if path not in cache:
+            proc = subprocess.run(
+                ["git", "-C", str(self.repo), "show", f"{self.commit}:{path}"],
+                capture_output=True,
+            )
+            cache[path] = None if proc.returncode != 0 else proc.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+        return cache[path]
 
     def read_many(self, paths: list[str], limit_chars: int = 140_000) -> dict[str, str]:
         out: dict[str, str] = {}
@@ -54,6 +55,73 @@ class RepoView:
             out[p] = text
             used += len(text)
         return out
+
+    # ------------------------------------------------------------------ project facts
+    # Everything the prompts need to know about the project (package, changelog, version, test style) is read from the
+    # repository at the commit, so no prompt has to name the library or its version.
+    _CHANGELOGS = ("CHANGES.md", "CHANGES.rst", "CHANGELOG.md", "CHANGELOG.rst", "HISTORY.md", "HISTORY.rst", "NEWS.md")
+
+    def package_init(self) -> str | None:
+        """The top-level package's __init__.py (src layout first), e.g. src/pkg/__init__.py."""
+        inits = [f for f in self.files() if f.endswith("/__init__.py") and f.count("/") == (2 if f.startswith("src/") else 1)]
+        inits.sort(key=lambda f: (not f.startswith("src/"), f))
+        return inits[0] if inits else None
+
+    def package_name(self) -> str:
+        init = self.package_init()
+        return init.split("/")[-2] if init else "package"
+
+    def changelog(self) -> str | None:
+        return next((f for f in self._CHANGELOGS if self.exists(f)), None)
+
+    def version(self, tag: str | None = None) -> str | None:
+        """Released version at the commit: the tag if it looks like a version, else pyproject, else the changelog head."""
+        for text in (tag or "", ):
+            m = re.fullmatch(r"v?(\d+(?:\.\d+)+)", text.strip())
+            if m:
+                return m.group(1)
+        pyproject = self.read("pyproject.toml") or ""
+        m = re.search(r'^version\s*=\s*"(\d+(?:\.\d+)+)', pyproject, re.M)
+        if m:
+            return m.group(1)
+        head = self.changelog_head()
+        m = re.search(r"(\d+(?:\.\d+)+)", head or "")
+        return m.group(1) if m else None
+
+    def next_version(self, tag: str | None = None) -> str:
+        """The version a new feature would ship in: the next minor release (1.4.2 -> 1.5.0)."""
+        current = self.version(tag)
+        if not current:
+            return "next"
+        parts = [int(p) for p in current.split(".")] + [0, 0]
+        return f"{parts[0]}.{parts[1] + 1}.0"
+
+    def changelog_head(self) -> str | None:
+        """First release heading of the changelog, e.g. '## Version 1.4.2' (the anchor a new entry goes above)."""
+        name = self.changelog()
+        text = self.read(name) if name else None
+        if not text:
+            return None
+        for line in text.splitlines():
+            if re.match(r"^(#+\s|Version\s)", line) and re.search(r"\d+\.\d+", line):
+                return line.rstrip()
+        return None
+
+    def style_example(self, affected: list[str], max_lines: int = 80) -> tuple[str, str]:
+        """A test module of the repository to imitate: the one named after the first affected source module, else the largest."""
+        tests = [f for f in self.files() if re.search(r"(^|/)tests?/(.+/)?test_\w+\.py$", f)]
+        if not tests:
+            return "", ""
+        stems = [Path(f).stem for f in affected if f.endswith(".py") and not f.endswith("__init__.py")]
+        chosen = None
+        for stem in stems:
+            chosen = next((t for t in sorted(tests) if Path(t).stem == f"test_{stem}"), None) or next(
+                (t for t in sorted(tests) if stem in t), None)
+            if chosen:
+                break
+        chosen = chosen or max(sorted(tests), key=self.line_count)
+        text = self.read(chosen) or ""
+        return chosen, "\n".join(text.splitlines()[:max_lines])
 
     # ------------------------------------------------------------------ map
     def outline(self, path: str) -> str:
@@ -101,18 +169,59 @@ class RepoView:
             if f.endswith("__init__.py") or f.endswith("py.typed"):
                 continue
             parts.append(f"\n### {f} ({self.line_count(f)} lines)\n{self.outline(f)}")
-        init = next((f for f in src if f.endswith("click/__init__.py")), None)
+        init = self.package_init()
         if init:
             parts.append(f"\n### {init} (public re-exports)\n{self.read(init)}")
         tests = sorted(f for f in files if f.startswith("tests/") and f.endswith(".py"))
         parts.append("\n## Test modules\n" + "\n".join(f"{t} ({self.line_count(t)} lines)" for t in tests))
         docs = sorted(f for f in files if f.startswith("docs/") and f.endswith((".md", ".rst")))
         parts.append("\n## Documentation files\n" + "\n".join(docs))
-        changes = self.read("CHANGES.md")
+        changelog = self.changelog()
+        changes = self.read(changelog) if changelog else None
         if changes:
-            parts.append("\n## CHANGES.md (head)\n" + "\n".join(changes.splitlines()[:25]))
+            parts.append(f"\n## {changelog} (head)\n" + "\n".join(changes.splitlines()[:25]))
         text = "\n".join(parts)
         return text[:MAX_MAP_CHARS]
+
+    # ------------------------------------------------------------------ behaviour-level novelty evidence
+    _STOP = frozenset(
+        "about above after again against before being below between both called could default doing during each every "
+        "exactly existing feature following other should their there these those through under until value values where "
+        "which while would given string strings returns return raise raises option options command commands param params "
+        "parameter parameters argument arguments behaviour behavior equal first second error message output".split()
+    )
+
+    def related_text(self, text: str, max_chars: int = 14_000) -> list[dict]:
+        """Paragraphs of the docs, the changelog and the source docstrings that share the most words with `text`.
+
+        A cheap, deterministic retrieval step: it lets a reviewer check whether a proposed behaviour already exists
+        under another name, which a search for the proposal's own (invented) identifiers cannot find."""
+        words = {w for w in re.findall(r"[a-z_]{5,}", text.lower()) if w not in self._STOP}
+        if not words:
+            return []
+        changelog = self.changelog()
+        sources = [f for f in self.files() if f.startswith("docs/") and f.endswith((".md", ".rst"))]
+        sources += [changelog] if changelog else []
+        sources += [f for f in self.files() if f.startswith(("src/",)) and f.endswith(".py")]
+        scored = []
+        for path in sorted(sources):
+            body = self.read(path) or ""
+            # changelog entries are bullets; everything else is split into paragraphs
+            chunks = re.split(r"\n(?=\s{0,3}[-*] )|\n\s*\n", body) if path == changelog else re.split(r"\n\s*\n", body)
+            for i, chunk in enumerate(chunks):
+                if len(chunk) < 40:
+                    continue
+                found = words & set(re.findall(r"[a-z_]{5,}", chunk.lower()))
+                if len(found) >= 3:
+                    scored.append((-len(found), path, i, chunk.strip()[:1500]))
+        scored.sort()
+        out, used = [], 0
+        for neg, path, i, chunk in scored:
+            if used + len(chunk) > max_chars:
+                break
+            out.append({"file": path, "paragraph": i, "shared_words": -neg, "text": chunk})
+            used += len(chunk)
+        return out
 
     # ------------------------------------------------------------------ upstream novelty
     def _upstream_ref(self) -> str | None:
@@ -155,3 +264,21 @@ class RepoView:
         results = [self.upstream_hits(t) for t in terms]
         clashes = [r for r in results if r["base"] or r["main"] or r["later_commits"]]
         return {"terms": terms, "novel": not clashes, "clashes": clashes, "upstream_ref": results[0]["upstream_ref"] if results else None}
+
+
+def project_facts(view: RepoView, state: dict) -> dict[str, str]:
+    tag = state.get("tag")
+    init = view.package_init() or ""
+    changelog = view.changelog() or "the changelog"
+    editable = ["docs/"] + (["src/"] if init.startswith("src/") else [init.rsplit("/", 2)[0] + "/"] if init else [])
+    repo = state.get("repo_web", "").removeprefix("https://github.com/") or state.get("repo_name", "the repository")
+    return {
+        "PROJECT": f"{repo} (Python package `{view.package_name()}`, version {view.version(tag) or state['commit'][:7]})",
+        "PACKAGE": view.package_name(),
+        "PACKAGE_INIT": init,
+        "CHANGELOG": changelog,
+        "CHANGELOG_HEAD": view.changelog_head() or "",
+        "NEXT_VERSION": view.next_version(tag),
+        "EDITABLE_DIRS": " or ".join(editable),
+        "TAG": tag or state["commit"][:7],
+    }

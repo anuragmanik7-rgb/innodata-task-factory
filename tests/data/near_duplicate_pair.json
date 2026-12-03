@@ -1,0 +1,203 @@
+{
+ "source": "evidence/stages/mining.json at git commit 2a3170d (the task set the judges reviewed)",
+ "candidates": [
+  {
+   "id": "help-option-groups",
+   "title": "Named help sections for options",
+   "axis": "help-rendering",
+   "kind": "feature",
+   "summary": "Options can be assigned to a named help section so the help page splits the Options block into several headed sections. This organises large CLIs.",
+   "interface": "Option.__init__ gains `help_section: str | None = None`. Command.format_options renders options with help_section None under 'Options:' first, then one section per distinct section name in order of first appearance, with heading equal to the name plus ':' (e.g. 'Network options:'). Hidden options are skipped. The help option itself stays in 'Options:'. Arguments are unaffected. Group.format_options keeps commands section after all option sections.",
+   "behaviors": [
+    "options without help_section appear under 'Options:' as before",
+    "an option with help_section='Network options' appears under heading 'Network options:'",
+    "sections ordered by first appearance in parameter declaration order",
+    "within a section options keep declaration order",
+    "a section whose options are all hidden is omitted",
+    "--help is listed under 'Options:' even when other options are sectioned",
+    "if every option is sectioned, 'Options:' still appears containing only --help",
+    "column widths are computed per section independently",
+    "to_info_dict of Option includes 'help_section'",
+    "the same section name used by non-adjacent options merges them in one section",
+    "empty-string help_section raises ValueError(\"help_section must not be empty.\")",
+    "Group help lists commands after sectioned options"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/documentation.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "help_section",
+    "must not be empty."
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "id": "commands-help-sections",
+   "title": "Grouped command listing in Group help",
+   "axis": "group-behavior",
+   "kind": "feature",
+   "summary": "Groups can place subcommands into named categories that are shown as separate headed sections in group help.",
+   "interface": "Command.__init__ gains `category: str | None = None` (kwarg also via @command(category=...)). Group.format_commands renders uncategorised commands under 'Commands:' first, then one section per category in order of first appearance, headed '<category>:'. Hidden commands skipped, deprecated marking unchanged. Limit for short help same as before. Command.to_info_dict includes 'category'.",
+   "behaviors": [
+    "no categories gives output identical to before",
+    "category='Admin' yields heading 'Admin:'",
+    "uncategorised commands stay under 'Commands:' and come first",
+    "categories ordered by first appearance in list_commands order",
+    "hidden commands omitted",
+    "section omitted if all its commands hidden",
+    "each section aligns its own column",
+    "CommandCollection honours categories from sources",
+    "empty string category raises ValueError(\"category must not be empty.\")",
+    "to_info_dict reports category (None default)",
+    "deprecated commands keep '(DEPRECATED)' text in its section",
+    "commands help line wrap uses same limit"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/commands-and-groups.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "Command category",
+    "category must not be empty."
+   ],
+   "difficulty": "medium"
+  }
+ ],
+ "different": [
+  {
+   "id": "bytesize-param-type",
+   "title": "ByteSize parameter type for human-readable sizes",
+   "axis": "parameter-type",
+   "kind": "feature",
+   "summary": "Adds a ByteSize ParamType that parses strings like '10KB', '1.5MiB' or '2g' into an integer number of bytes, with optional min/max bounds. Users no longer need custom callbacks for size options.",
+   "interface": "class click.ByteSize(ParamType[int]) with __init__(self, min: int | None = None, max: int | None = None, binary: bool = False); name = 'bytesize'. Re-exported as click.ByteSize and click.BYTESIZE singleton is NOT added. Parsing: optional whitespace, a number (int or decimal), optional unit (case-insensitive) in B, K, KB, M, MB, G, GB, T, TB, KiB, MiB, GiB, TiB (also single letters k/m/g/t). Decimal units (KB, MB...) are powers of 1000 and KiB/MiB... powers of 1024; a bare single letter K/M/G/T uses 1024 when binary=True else 1000. No unit means bytes. Result is int (fractional bytes are truncated via int()). Failure message: \"'{value}' is not a valid byte size.\" Bound failure: \"{bytes} bytes is not in the range ...\" see behaviors.",
+   "behaviors": [
+    "'10' converts to 10",
+    "'10KB' converts to 10000 and '10KiB' converts to 10240",
+    "'1.5MB' converts to 1500000",
+    "unit matching is case-insensitive: '2gib' == 2147483648",
+    "whitespace between number and unit is allowed ('5 MB')",
+    "bare 'K' is 1000 with binary=False and 1024 with binary=True",
+    "an int value passed directly is returned unchanged",
+    "invalid text like 'abc' or '5XB' fails with \"'abc' is not a valid byte size.\"",
+    "negative numbers such as '-5KB' fail with the same invalid message",
+    "min=1000: '999' fails with message \"999 bytes is less than the minimum of 1000 bytes.\"",
+    "max=2000: '3KB' fails with message \"3000 bytes is greater than the maximum of 2000 bytes.\"",
+    "get_metavar returns 'SIZE' and to_info_dict includes min, max, binary"
+   ],
+   "affected_files": [
+    "src/click/types.py",
+    "src/click/__init__.py",
+    "docs/parameter-types.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "ByteSize",
+    "bytesize"
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "id": "option-requires-if",
+   "title": "requires_if / forbids conditional option rules",
+   "axis": "option-rules",
+   "kind": "feature",
+   "summary": "Lets an Option declare other options it requires when it is given, and options it conflicts with. This removes hand-written validation callbacks for dependent options.",
+   "interface": "Option.__init__ gains keyword arguments `needs_options: Sequence[str] | None = None` and `conflicts_with_options: Sequence[str] | None = None`, holding parameter names (the Python identifiers). Rules are checked in Command.parse_args after all parameters are processed, only for options whose value source is COMMANDLINE (or ENVIRONMENT). Errors are UsageError. needs message: \"Option '--a' requires '--b'.\" conflict message: \"Option '--a' cannot be used together with '--b'.\" Option hints use get_error_hint-like first long name.",
+   "behaviors": [
+    "if --a needs_options=['b'] and --a is given without --b, exits code 2 with \"Option '--a' requires '--b'.\"",
+    "if both given, command runs normally",
+    "if --a is not given, requirement is not checked",
+    "a default value on --a does not trigger the rule (only COMMANDLINE/ENVIRONMENT sources)",
+    "a value for --b from its default does not satisfy the requirement; it must come from COMMANDLINE or ENVIRONMENT",
+    "conflicts_with_options=['b'] errors when both given with \"Option '--a' cannot be used together with '--b'.\"",
+    "conflict is reported once even when both options declare each other",
+    "unknown names in either list raise TypeError at command construction time on first get_params/parse: \"Option '--a' refers to unknown parameter 'zzz'.\"",
+    "multiple missing requirements are reported in declaration order, only the first is raised",
+    "to_info_dict of the option includes needs_options and conflicts_with_options as lists",
+    "the rule is not enforced when resilient_parsing is True",
+    "help output is unchanged"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/options.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "needs_options",
+    "conflicts_with_options"
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "id": "echo-table",
+   "title": "click.echo_table for aligned tabular output",
+   "axis": "output-utils",
+   "kind": "feature",
+   "summary": "Adds a helper that prints rows as an aligned, ANSI-aware table, with optional headers and per-column alignment.",
+   "interface": "click.echo_table(rows: Iterable[Sequence[Any]], headers: Sequence[str] | None = None, align: Sequence[str] | None = None, sep: str = '  ', file: IO | None = None, err: bool = False, color: bool | None = None) -> None in termui.py, re-exported. Cells converted with str(). Column width = max visible width (term_len, ANSI ignored) over headers and cells. align entries 'left' (default), 'right', 'center'; invalid raises ValueError(\"Invalid alignment 'x'.\"). With headers, a header line then a rule line of '-' repeated per column width joined by sep is printed. Trailing whitespace of each line is stripped. Rows of unequal length are padded with empty cells to the widest row; a row longer than headers is allowed. Output via click.echo.",
+   "behaviors": [
+    "simple rows are padded to equal column widths with two-space separator",
+    "headers produce a header line plus a dashes line",
+    "right alignment pads on the left",
+    "center alignment puts extra space on the right when odd",
+    "ANSI styled cells are measured by visible width",
+    "trailing whitespace removed from every line",
+    "short rows are padded with empty cells",
+    "non-string cells (ints, None) use str(); None prints 'None'",
+    "custom sep is used between columns",
+    "invalid align value raises ValueError with exact message",
+    "align shorter than column count defaults remaining columns to left",
+    "empty rows with no headers prints nothing",
+    "err=True writes to stderr",
+    "color=False strips ANSI from output"
+   ],
+   "affected_files": [
+    "src/click/termui.py",
+    "src/click/__init__.py",
+    "docs/utils.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "echo_table",
+    "Invalid alignment"
+   ],
+   "difficulty": "medium"
+  },
+  {
+   "id": "option-deprecated-alias",
+   "title": "Deprecated option name aliases",
+   "axis": "option-rules",
+   "kind": "feature",
+   "summary": "Allows renaming an option while keeping the old spelling working with a warning on stderr, without deprecating the whole option.",
+   "interface": "Option.__init__ gains `deprecated_names: Sequence[str] | None = None`. Names like '--old-name' are added as hidden parse aliases but excluded from help and usage. When the user supplies one on the command line, click echoes to stderr \"DeprecationWarning: The option '--old-name' is deprecated, use '--new-name' instead.\" (new-name is the first long declared name) before invoking the callback. No Python warnings module use. Names must start with '-' else ValueError(\"Deprecated name 'x' must start with '-'.\").",
+   "behaviors": [
+    "old name sets the same parameter value as the new name",
+    "stderr contains the exact deprecation line once per occurrence",
+    "new name produces no message",
+    "old name is absent from --help",
+    "old name absent from usage text and get_error_hint",
+    "short deprecated name '-o' works too and is reported",
+    "repeating the old name twice prints message twice",
+    "a name not starting with '-' raises ValueError at construction",
+    "flag options work with deprecated names (bool flag --old/--no-old pairs are not supported: ValueError for secondary names)",
+    "NoSuchOption suggestions do not include deprecated names",
+    "to_info_dict includes 'deprecated_names' list",
+    "environment variable use is not affected"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/options.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "deprecated_names",
+    "Deprecated name '"
+   ],
+   "difficulty": "hard"
+  }
+ ]
+}
