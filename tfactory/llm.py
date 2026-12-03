@@ -232,17 +232,27 @@ def complete(
 
 
 def extract_json(text: str):
-    """Parse the first JSON object/array in a model reply (tolerates code fences and prose)."""
+    """Parse the JSON answer in a model reply that may also contain prose, code fences and code.
+
+    Every top-level JSON value in the text is decoded (values nested in an earlier one are skipped). Prose that quotes
+    code can contain small JSON-looking fragments such as `x or []` or a quoted `{"key": 1}`, so the answer is the longest
+    JSON object if there is one, otherwise the longest array.
+    """
     decoder = json.JSONDecoder()
-    fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
-    # Try the whole reply first: JSON string values may themselves contain ``` fences.
-    for candidate in (text, fenced.group(1) if fenced else ""):
-        start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
-        if start == -1:
-            continue
-        try:
-            value, _ = decoder.raw_decode(candidate[start:])
-            return value
-        except json.JSONDecodeError:
-            continue
+    found: list[tuple[object, int]] = []
+    i = 0
+    while i < len(text):
+        if text[i] in "{[":
+            try:
+                value, end = decoder.raw_decode(text, i)
+            except json.JSONDecodeError:
+                i += 1
+                continue
+            found.append((value, end - i))
+            i = end
+        else:
+            i += 1
+    objects = [f for f in found if isinstance(f[0], dict)]
+    if objects or found:
+        return max(objects or found, key=lambda f: f[1])[0]
     raise ValueError("no JSON found in model reply")

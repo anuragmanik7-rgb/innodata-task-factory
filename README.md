@@ -13,12 +13,13 @@ pipeline with Claude Sonnet 5.5, then checked mechanically (see `docs/TECHNICAL.
 | Git | any recent | reads the starter repository |
 | Docker | engine running | the task environments and every test run happen in containers |
 | Harbor | 0.25.x (installed by `pip install -e .`) | `harbor lint`, `harbor run` validation matrix |
-| Anthropic API key | environment variable `ANTHROPIC_API_KEY` | only for live model calls (not needed in replay mode) |
+| Anthropic API key | environment variable `ANTHROPIC_API_KEY` | only for live model calls (not needed to reproduce the committed run) |
 
 ## Setup
 
+Clone or unpack the submission into a folder (here `innodata-task-factory`), and put the click clone next to it as `click-src`:
+
 ```powershell
-git clone <this repository> innodata-task-factory
 cd innodata-task-factory
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e .          # Linux/macOS: .venv/bin/python -m pip install -e .
@@ -27,11 +28,27 @@ python -m venv .venv
 git clone https://github.com/pallets/click ..\click-src
 git -C ..\click-src checkout 8.5.1                      # commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
 
-# key: either export it, or put it in a gitignored .env file in this folder
+# key (only for live runs): export it, or put it in a gitignored .env file in this folder
 #   ANTHROPIC_API_KEY=...
 #   TFACTORY_MODEL=claude-sonnet-5-5
 #   TFACTORY_BUDGET_USD=50
 ```
+
+## Check that the committed run reproduces (no key needed)
+
+One command clones the repository's committed HEAD into a temporary folder, re-runs the whole pipeline in strict replay mode
+(every model request must match a recorded one exactly; no API key) and checks that the five task folders come out
+byte-identical, with nop 0.0 / oracle 1.0, zero live calls and zero replay fallbacks:
+
+```powershell
+scripts\verify-fresh-clone.ps1                      # native venv;  -Docker: the pipeline in its container
+```
+
+```bash
+scripts/verify-fresh-clone.sh                       # native venv;  --docker: the pipeline in its container
+```
+
+It takes 45 to 60 minutes (mostly Docker test runs) and prints PASS or FAIL. Our own results are in `evidence/replay-check/`.
 
 ## Run
 
@@ -39,7 +56,8 @@ git -C ..\click-src checkout 8.5.1                      # commit cf19179e8e2fd54
 # 1. verify the starting commit and baseline the existing test suite in Docker (3 runs)
 .venv\Scripts\tfactory.exe prepare --repo ..\click-src --commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
 
-# 2. mine -> select -> synthesize -> package -> validate (lint, nop = 0.0, oracle = 1.0) -> mutation test, until 5 tasks pass
+# 2. mine -> select (gate) -> synthesize -> package -> validate (lint, nop = 0.0, oracle = 1.0, offline) -> mutation test,
+#    until 5 tasks pass. Progress lines go to stderr; the summary goes to stdout and evidence/run-summary.json.
 .venv\Scripts\tfactory.exe run --repo ..\click-src --count 5
 
 # 3. static HTML evidence report
@@ -47,54 +65,51 @@ git -C ..\click-src checkout 8.5.1                      # commit cf19179e8e2fd54
 ```
 
 Outputs: `tasks/click-cf19179/<task-id>/` (the Harbor task folders), `evidence/<task-id>/` (logs, rewards, test lists,
-mutation results, `failure.txt` for discarded candidates), `evidence/stages/` (mined candidates and ranked queue),
-`evidence/run-summary.json`, `evidence/llm_ledger.jsonl`, `report/index.html`.
+mutation results with survivor classification, `failure.txt` for discarded candidates), `evidence/stages/` (mined
+candidates, ranked queue, selection-gate decisions, the sequence of model requests), `evidence/run-summary.json`,
+`evidence/llm_ledger.jsonl`, `report/index.html`.
 
-Individual stages can be run on their own: `prepare`, `mine`, `build --id <candidate>`, `validate --task <dir>`, `report`.
+Individual stages can be run on their own: `prepare`, `mine`, `build --id <candidate>`, `validate --task <dir>`, `report`,
+and `agent-run --task <dir>` (runs a real coding agent on a finished task through Harbor; see `evidence/agent-runs/`).
+
+## Model modes and replay
+
+Every model response is stored in `llm_cache/`, keyed by a hash of the full request (model, prompts, token limit, effort).
+`TFACTORY_LLM_MODE` selects how the client uses it:
+
+* `replay`: strict. Only stored responses are used and the API is never called. A request that does not match a stored
+  one exactly stops the run with an error naming the step.
+* `auto` (default): the stored response when the request matches exactly, otherwise a live call.
+* `live`: always call the model (used for the committed run, so every ledger line belongs to it).
+
+`--replay-fallback` (or `TFACTORY_REPLAY_FALLBACK=1`) is an explicit opt-in for replay mode: an unmatched request then
+reuses the response recorded for the same step, prints a `[replay] FALLBACK` line and is counted in
+`evidence/run-summary.json` (`llm_this_run.replay_fallbacks`). The checks above require zero fallbacks.
+Pytest output quoted in repair prompts is normalised (timings, memory addresses, temporary paths) and the tests run with a
+fixed hash seed, so a re-run produces the same requests.
 
 ## Running the pipeline in its container
 
-The pipeline also runs inside a container (`Dockerfile`: Python 3.12 slim, the Docker CLI and the project's pinned dependencies). It starts the task
-and test containers on the host's Docker daemon through the mounted socket, so the repository and the click clone are mounted at the same absolute
-path inside and outside. The two scripts do this:
+The pipeline also runs inside a container (`Dockerfile`: Python 3.12 slim, the Docker CLI and the project's pinned
+dependencies). It starts the task and test containers on the host's Docker daemon through the mounted socket, so the
+repository and the click clone are mounted at the same absolute path inside and outside. The two scripts do this:
 
 ```powershell
 $env:ANTHROPIC_API_KEY = "..."                     # or TFACTORY_LLM_MODE=replay (no key; recorded responses)
 scripts\docker-run.ps1 all                          # prepare + run --count 5 + report at the pinned click commit
-scripts\docker-run.ps1 build --repo <click clone> --id echo-table       # any other tfactory command is passed through
+scripts\docker-run.ps1 build --repo <click clone> --id <candidate>     # any other tfactory command is passed through
 ```
 
 ```bash
-scripts/docker-run.sh all                           # Linux, macOS, WSL, Git Bash
+scripts/docker-run.sh all                           # bash (Linux, macOS, WSL, Git Bash)
 ```
 
-`CLICK_SRC` names the click clone (default `../click-src`). On Linux the container runs as root, so files it writes into the checkout are owned by root.
-Checked: `scripts\docker-run.ps1 all` in replay mode, from a fresh clone, reproduced all five committed tasks exactly in about 26 minutes
-(`evidence/container-check/`). The host was Windows 11 with Docker Desktop; a native Linux or macOS host has not been tried, and `docker-run.sh` is untested.
-The image pins the Python base image by digest and the direct dependencies by version (`pyproject.toml`); `requirements-tested.txt` lists every package
-version of the environment the committed run used. The apt packages in the image and the transitive dependencies are not pinned.
-
-## Re-running without an API key (replay)
-
-Every model response is stored in `llm_cache/`, keyed by the full request. `TFACTORY_LLM_MODE=replay` makes the pipeline
-use only those stored responses and never call the API, so the whole run can be reproduced offline (Docker and Harbor
-are still needed). `auto` (default) uses the cache when it can and calls the model otherwise; `live` always calls.
-
-Repair-loop prompts quote raw pytest output (timings, set orderings), so a fresh run can produce a slightly different request than the
-recorded one. In replay mode the pipeline then uses the response the ledger records for the same step and prints a `[replay]` warning.
-On a fresh clone run `prepare` and `mine` first (they replay too), then build the tasks:
-
-```powershell
-$env:TFACTORY_LLM_MODE = "replay"
-.venv\Scripts\tfactory.exe prepare --repo ..\click-src --commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
-.venv\Scripts\tfactory.exe mine --repo ..\click-src
-foreach ($id in "bytesize-param-type","option-requires-if","commands-help-sections","echo-table","help-option-groups") {
-    .venv\Scripts\tfactory.exe build --repo ..\click-src --id $id
-}
-```
-
-Checked on a fresh clone with no key: for all five tasks this sequence regenerated task folders identical to the committed ones, with nop 0.0,
-oracle 1.0 and 0 USD spent (`evidence/replay-check/`, about 25 minutes in total, including the installation).
+`CLICK_SRC` names the click clone (default `../click-src`). On Linux the container runs as root, so files it writes into
+the checkout are owned by root. What was actually tried, and on which host, is listed in `docs/TECHNICAL.md` (section 7).
+The image pins the Python base image by digest and the direct dependencies by version (`pyproject.toml`);
+`requirements-tested.txt` lists every package version of the environment the committed run used (FastAPI appears there
+only as a transitive dependency of Harbor; nothing in this repository uses it). The apt packages in the image and the
+transitive dependencies are not pinned.
 
 ## Cost control
 
@@ -109,4 +124,24 @@ harbor run -p tasks/click-cf19179/<task-id> -a nop    -k 1 -o out/nop    --no-de
 harbor run -p tasks/click-cf19179/<task-id> -a oracle -k 1 -o out/oracle --no-delete -y   # expect reward 1.0
 ```
 
-See `docs/TECHNICAL.md` for design decisions and `docs/REQUIREMENTS.md` for the line-by-line mapping to the organizer guide.
+## Pipeline unit tests
+
+`pip install -e .[dev]` then `python -m pytest` runs the pipeline's own tests (`tests/`): the instruction and test lints,
+strict replay, output normalisation, the selection gate (including a regression check with a recorded model answer) and
+a scan that the prompts and code hold no click-specific constants.
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| `tfactory/` | the pipeline (stages in `tfactory/stages/`, prompts in `tfactory/prompts/`) |
+| `tasks/click-cf19179/` | the five generated Harbor tasks (git tag `tasks-click-8.5.1-r2`) |
+| `evidence/` | everything the committed run wrote: logs, rewards, mutation results, gate decisions, model ledger, agent runs |
+| `llm_cache/` | recorded model responses for replay |
+| `docs/TECHNICAL.md` | design, models and tools, variation strategy, results, limits |
+| `docs/REQUIREMENTS.md` | the organizer guide mapped to the code |
+| `docs/MANUAL_FIXES.md` | manual interventions (none on task files) |
+| `golden/click-duration/` | a hand-built probe task used only to learn the Harbor format before the generator existed; not a submitted task |
+| `demo-video/` | the walkthrough video, its captions and the scripts that recorded it |
+| `CLAUDE.md` | working rules for the coding assistant used to build this repository |
+| `docs/internal/` | planning notes; not a description of the submission |
