@@ -100,13 +100,13 @@ def main() -> None:
     for i, (a, b, sp) in enumerate(segs):
         parts.append(f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=(PTS-STARTPTS)/{sp:g}[s{i}]")
     concat = "".join(f"[s{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[cat]"
-    style = "FontName=Arial,FontSize=14,PrimaryColour=&H00FFFFFF&,OutlineColour=&H00000000&,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=14"
-    tail = (f"[cat]fps=15,scale=1280:640:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:0:black,"
+    style = "FontName=Arial,FontSize=12,PrimaryColour=&H00FFFFFF&,OutlineColour=&H00000000&,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=8"
+    tail = (f"[cat]fps=15,scale=1280:624:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:0:black,"
             f"subtitles=tfactory-walkthrough.srt:force_style='{style}'[v]")
     graph = ";".join(parts + [concat, tail])
     script = FINAL / "filter.txt"
     script.write_text(graph, encoding="ascii")
-    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw), "-filter_complex_script", "filter.txt",
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw), "-/filter_complex", "filter.txt",
            "-map", "[v]", "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
            "tfactory-walkthrough.mp4"]
     proc = subprocess.run(cmd, cwd=FINAL, capture_output=True, text=True)

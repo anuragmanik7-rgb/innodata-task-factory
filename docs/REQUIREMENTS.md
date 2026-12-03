@@ -34,7 +34,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`) |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done (`evidence/<task>/mutation.json`; 9 to 35 mutants per task (cap 40, not reached), 88 to 100 percent killed; the six survivors are discussed in `docs/TECHNICAL.md` section 9, classified by reading, not proven) |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
-| B6 | Walkthrough video of pipeline end-to-end | todo (screen recordings exist; script in `docs/DEMO_SCRIPT.md`) |
+| B6 | Walkthrough video of pipeline end-to-end | done: `demo-video/final/tfactory-walkthrough.mp4` (7.4 min, captions in the `.srt`; recorded from a scripted session by `demo-video/tools/record-demo.ps1`, long commands time-lapsed; shot list in `docs/DEMO_SCRIPT.md`) |
 
 ## C. Judging criteria -> what we show
 

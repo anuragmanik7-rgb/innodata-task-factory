@@ -1,0 +1,47 @@
+1
+00:00:00,100 --> 00:00:18,800
+A pipeline, not hand-written tasks: it reads pallets/click 8.5.1 and builds five Harbor feature tasks, checked by the organizers' own commands.
+
+2
+00:00:18,800 --> 00:00:49,183
+prepare: the commit is pinned to its 40-character hash and the existing suite runs three times in Docker; flaky tests are dropped. (Time-lapse.)
+
+3
+00:00:49,183 --> 00:01:39,483
+mine: one model call proposes features; any whose new names already exist upstream are dropped.
+
+4
+00:01:39,483 --> 00:02:08,783
+select: candidates are ranked, then a diversity gate keeps five different feature areas with low file and vocabulary overlap.
+
+5
+00:02:08,783 --> 00:02:42,283
+synthesize: contract first, tests from the contract alone, then a reference patch that is a real git diff, repaired in the container.
+
+6
+00:02:42,283 --> 00:03:51,650
+build one task end to end (time-lapse): mutation-guided test strengthening, description from the contract, fairness review.
+
+7
+00:03:51,650 --> 00:04:29,250
+validate with the judges' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)
+
+8
+00:04:29,250 --> 00:05:11,550
+The feature tests also pass with the network off. Mutation testing breaks the solution line by line; survivors are listed, not hidden.
+
+9
+00:05:11,550 --> 00:05:59,150
+Five tasks, nop 0.0 and oracle 1.0 for all; spend is read from the ledger.
+
+10
+00:05:59,150 --> 00:06:28,350
+Failed candidates are replaced automatically, never hand-fixed; the reason is kept.
+
+11
+00:06:28,350 --> 00:06:46,250
+No API key needed to reproduce: all five tasks rebuilt from a fresh clone, identical, 0 dollars.
+
+12
+00:06:46,250 --> 00:07:23,550
+Limits, stated plainly. No task file was edited by hand.

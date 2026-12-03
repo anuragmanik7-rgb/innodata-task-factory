@@ -34,7 +34,7 @@ Clear-Host
 
 function Pause-Reading([double]$s) { Start-Sleep -Milliseconds ([int]($s * 1000 * $Pace)) }
 
-function Say([int]$n, [string]$title, [string]$caption) {
+function Say([int]$n, [string]$title, [string[]]$caption) {
     $script:Step = $n
     Mark $n 1 $title
     Clear-Host
@@ -57,7 +57,8 @@ function Run([string]$cmd, [double]$after = 3, [int]$speed = 1) {
     Write-Host ''
     Pause-Reading 0.5
     if ($speed -ne 1) { Mark $script:Step $speed 'long command (time-lapse)' }
-    Invoke-Expression $cmd 2>&1 | ForEach-Object { "$_" } | Out-Host
+    # native stderr lines become plain text; everything else (including Format-List / Format-Table output) goes through Out-String
+    Invoke-Expression $cmd 2>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { "$_" } else { $_ } } | Out-String -Stream | Out-Host
     if ($speed -ne 1) { Mark $script:Step 1 'normal speed' }
     Pause-Reading $after
 }
