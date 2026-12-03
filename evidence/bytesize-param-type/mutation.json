@@ -2,286 +2,286 @@
  "mutants": [
   {
    "file": "src/click/types.py",
-   "line": 1440,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"\": 1,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1441,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"b\": 1,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1442,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"kb\": 1000,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1446,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"kib\": 1024,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1451,
-   "operator": "int",
-   "status": "killed",
-   "source": "_BYTE_LETTERS: dict[str, int] = {\"k\": 1, \"m\": 2, \"g\": 3, \"t\": 4}"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1451,
-   "operator": "int",
-   "status": "killed",
-   "source": "_BYTE_LETTERS: dict[str, int] = {\"k\": 1, \"m\": 2, \"g\": 3, \"t\": 4}"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1451,
-   "operator": "int",
-   "status": "killed",
-   "source": "_BYTE_LETTERS: dict[str, int] = {\"k\": 1, \"m\": 2, \"g\": 3, \"t\": 4}"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1479,
+   "line": 928,
    "operator": "return None",
    "status": "killed",
    "source": "return {"
   },
   {
    "file": "src/click/types.py",
-   "line": 1487,
+   "line": 936,
    "operator": "return None",
    "status": "killed",
    "source": "return \"SIZE\""
   },
   {
    "file": "src/click/types.py",
-   "line": 1518,
+   "line": 944,
    "operator": "negate if",
    "status": "killed",
-   "source": "if self.min is not None and result < self.min:"
+   "source": "if isinstance(value, bool) or not isinstance(value, (str, int)):"
   },
   {
    "file": "src/click/types.py",
-   "line": 1524,
+   "line": 951,
    "operator": "negate if",
    "status": "killed",
-   "source": "if self.max is not None and result > self.max:"
+   "source": "if isinstance(value, int):"
   },
   {
    "file": "src/click/types.py",
-   "line": 1530,
+   "line": 983,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.min is not None and n < self.min:"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 991,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.max is not None and n > self.max:"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 999,
    "operator": "return None",
    "status": "killed",
-   "source": "return result"
+   "source": "return n"
   },
   {
    "file": "src/click/types.py",
-   "line": 1443,
-   "operator": "int",
+   "line": 1002,
+   "operator": "return None",
    "status": "killed",
-   "source": "\"mb\": 1000**2,"
+   "source": "return f\"ByteSize(min={self.min!r}, max={self.max!r}, binary={self.binary!r})\""
   },
   {
    "file": "src/click/types.py",
-   "line": 1443,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"mb\": 1000**2,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1444,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"gb\": 1000**3,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1445,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"tb\": 1000**4,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1445,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"tb\": 1000**4,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1447,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"mib\": 1024**2,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1448,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"gib\": 1024**3,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1448,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"gib\": 1024**3,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1449,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"tib\": 1024**4,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1449,
-   "operator": "int",
-   "status": "killed",
-   "source": "\"tib\": 1024**4,"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1472,
+   "line": 921,
    "operator": "bool",
    "status": "killed",
    "source": "binary: bool = False,"
   },
   {
    "file": "src/click/types.py",
-   "line": 1495,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if value < 0:"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1498,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "elif isinstance(value, str):"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1518,
+   "line": 944,
    "operator": "and/or",
    "status": "killed",
-   "source": "if self.min is not None and result < self.min:"
+   "source": "if isinstance(value, bool) or not isinstance(value, (str, int)):"
   },
   {
    "file": "src/click/types.py",
-   "line": 1524,
+   "line": 983,
    "operator": "and/or",
    "status": "killed",
-   "source": "if self.max is not None and result > self.max:"
+   "source": "if self.min is not None and n < self.min:"
   },
   {
    "file": "src/click/types.py",
-   "line": 1495,
+   "line": 991,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if self.max is not None and n > self.max:"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 944,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if isinstance(value, bool) or not isinstance(value, (str, int)):"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 975,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if match is None or unit not in units:"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 983,
    "operator": "compare",
    "status": "killed",
-   "source": "if value < 0:"
+   "source": "if self.min is not None and n < self.min:"
   },
   {
    "file": "src/click/types.py",
-   "line": 1505,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if m is None:"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1508,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if unit in _BYTE_UNITS:"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1518,
+   "line": 983,
    "operator": "compare",
    "status": "killed",
-   "source": "if self.min is not None and result < self.min:"
+   "source": "if self.min is not None and n < self.min:"
   },
   {
    "file": "src/click/types.py",
-   "line": 1518,
+   "line": 991,
    "operator": "compare",
    "status": "killed",
-   "source": "if self.min is not None and result < self.min:"
+   "source": "if self.max is not None and n > self.max:"
   },
   {
    "file": "src/click/types.py",
-   "line": 1524,
+   "line": 991,
    "operator": "compare",
    "status": "killed",
-   "source": "if self.max is not None and result > self.max:"
+   "source": "if self.max is not None and n > self.max:"
   },
   {
    "file": "src/click/types.py",
-   "line": 1495,
+   "line": 957,
    "operator": "int",
    "status": "killed",
-   "source": "if value < 0:"
+   "source": "base = 1024 if self.binary else 1000"
   },
   {
    "file": "src/click/types.py",
-   "line": 1505,
-   "operator": "compare",
-   "status": "killed",
-   "source": "if m is None:"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1508,
-   "operator": "compare",
-   "status": "killed",
-   "source": "if unit in _BYTE_UNITS:"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1510,
-   "operator": "compare",
-   "status": "killed",
-   "source": "elif unit in _BYTE_LETTERS:"
-  },
-  {
-   "file": "src/click/types.py",
-   "line": 1507,
+   "line": 957,
    "operator": "int",
    "status": "killed",
-   "source": "unit = m.group(2).lower()"
+   "source": "base = 1024 if self.binary else 1000"
   },
   {
    "file": "src/click/types.py",
-   "line": 1511,
+   "line": 960,
    "operator": "int",
    "status": "killed",
-   "source": "mult = (1024 if self.binary else 1000) ** _BYTE_LETTERS[unit]"
+   "source": "\"b\": 1,"
   },
   {
    "file": "src/click/types.py",
-   "line": 1511,
+   "line": 961,
    "operator": "int",
    "status": "killed",
-   "source": "mult = (1024 if self.binary else 1000) ** _BYTE_LETTERS[unit]"
+   "source": "\"kb\": 1000,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 965,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"kib\": 1024,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 975,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if match is None or unit not in units:"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 975,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if match is None or unit not in units:"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 962,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"mb\": 1000**2,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 962,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"mb\": 1000**2,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 963,
+   "operator": "int",
+   "status": "survived",
+   "source": "\"gb\": 1000**3,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 963,
+   "operator": "int",
+   "status": "survived",
+   "source": "\"gb\": 1000**3,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 964,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"tb\": 1000**4,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 966,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"mib\": 1024**2,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 966,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"mib\": 1024**2,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 967,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"gib\": 1024**3,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 967,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"gib\": 1024**3,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 968,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"tib\": 1024**4,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 968,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"tib\": 1024**4,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 970,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"m\": base**2,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 971,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"g\": base**3,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 972,
+   "operator": "int",
+   "status": "killed",
+   "source": "\"t\": base**4,"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 974,
+   "operator": "int",
+   "status": "killed",
+   "source": "unit = match.group(2).lower() if match else None"
   }
  ],
  "total": 40,
- "killed": 40,
- "score": 1.0
+ "killed": 38,
+ "score": 0.95
 }

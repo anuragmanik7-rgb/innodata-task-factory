@@ -3,19 +3,29 @@
   "verdict": "revise",
   "gaps": [
    {
+    "test": "test_unsupported_types",
+    "asserts": "For value True, the message is exactly \"'True' is not a valid byte size.\". The test calls `.convert(value, None, None)` directly. For b\"10\" the message uses str(value), which gives \"'b'10'' is not a valid byte size.\".",
+    "missing_or_conflicting": "The description does pin str(value) for non-str values, so these cases are covered. This is only a minor note: the b\"10\" text with embedded quotes is an odd edge case, but it follows from the stated rule."
+   },
+   {
     "test": "test_invalid_strings",
-    "asserts": "For the whitespace-only input \"   \", the message is exactly \"'   ' is not a valid byte size.\" (the unmodified str(value) in quotes).",
-    "missing_or_conflicting": "The description does list whitespace-only strings as invalid and says the message is str(value) in quotes. The message is therefore pinned. This case is not a real gap."
+    "asserts": "The message for the whitespace-only string \"   \" and for \"\\u0665\" uses the raw input.",
+    "missing_or_conflicting": "Pinned by the description. No gap."
    },
    {
-    "test": "test_multiple_nargs_tuple",
-    "asserts": "The option `--p` with type=(click.ByteSize(), str) and nargs=2 parses correctly. The option `--s` with multiple=True is combined in the same command, and the argument `rest` with nargs=2 consumes the final two tokens.",
-    "missing_or_conflicting": "The description says nargs and tuple types work, but it never says that specifying both a tuple type and nargs=2 is valid. Existing click behaviour governs that combination. It is a mild risk but unrelated to the feature."
+    "test": "test_envvar",
+    "asserts": "With env SZ='5 MB' and MANY='1KB 2MB', the output is '5000000 (1000, 2000000)\\n'.",
+    "missing_or_conflicting": "Pinned by the description. The test contains an odd .replace expression, but the expected result still matches the spec."
    },
    {
-    "test": "test_argument_cli",
-    "asserts": "The help output contains 'Usage: cli [OPTIONS] SIZE'.",
-    "missing_or_conflicting": "The description says the usage line shows SIZE. It does not give the exact usage line format. Click's existing behaviour supplies it, so this is pinned indirectly."
+    "test": "test_argument_error_and_metavar",
+    "asserts": "The usage line is 'Usage: cli [OPTIONS] SIZE'.",
+    "missing_or_conflicting": "The description says the metavar is SIZE for arguments. The usage line format 'cli [OPTIONS] SIZE' follows from click's standard behaviour, not from anything the description states. The description does not say how the usage line is rendered for an argument, and the command in the test has no options other than --help. This is standard click behaviour, so the gap is minor."
+   },
+   {
+    "test": "test_prompt_uses_type",
+    "asserts": "The prompt output contains '3000'.",
+    "missing_or_conflicting": "Pinned by the description. No gap."
    }
   ]
  },

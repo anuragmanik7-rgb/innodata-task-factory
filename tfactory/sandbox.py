@@ -49,12 +49,15 @@ def run_script(
     mounts: dict[str, tuple[Path, bool]] | None = None,
     env: dict[str, str] | None = None,
     timeout: int = 1800,
+    network: bool = True,
 ) -> subprocess.CompletedProcess:
     """Run a bash script in a throwaway container.
 
     mounts: container_path -> (host_path, read_only)
     """
     args = [docker_bin(), "run", "--rm", "-i"]
+    if not network:
+        args += ["--network", "none"]
     for target, (source, read_only) in (mounts or {}).items():
         spec = f"type=bind,source={source},target={target}"
         args += ["--mount", spec + (",readonly" if read_only else "")]

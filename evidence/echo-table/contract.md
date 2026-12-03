@@ -2,11 +2,7 @@
 
 ## 1. New public names
 
-Only one new public name is added.
-
-### `click.echo_table`
-
-Defined in `src/click/termui.py` and re-exported in `src/click/__init__.py` as `from .termui import echo_table as echo_table`. The re-export is placed before `echo_via_pager` to keep the list alphabetical.
+Exactly one new public name: `echo_table`, defined in `src/click/termui.py` and re-exported in `src/click/__init__.py` as `from .termui import echo_table as echo_table`. The re-export goes between `confirm` and `echo_via_pager`, which keeps the block alphabetical. No other public name is added. Private helpers are allowed but must start with `_`, must not clash with any existing name in `termui.py`, and must not be exported.
 
 ```python
 def echo_table(
@@ -20,49 +16,55 @@ def echo_table(
 ) -> None:
 ```
 
-- All parameters may be passed positionally in the order above, or by keyword. Tests will use keywords for everything except `rows`.
+- All parameters may be passed positionally in the order above or by keyword.
 - The return value is always `None`.
-- No new class, exception type, command-line flag, decorator or attribute is added. `ValueError` is the only exception raised.
-- The function has a docstring with `:param` entries and a `.. versionadded:: 8.6.0` marker.
+- The docstring carries `.. versionadded:: 8.6.0`.
 
 ## 2. Behaviour
 
-### Algorithm (normative)
+The function runs in this order:
 
-1. **Validate `align`.** If `align` is not `None`, every entry is checked, including entries beyond the column count. An entry is valid only if it is exactly one of the strings `"left"`, `"right"`, `"center"` (case-sensitive; no abbreviations, no surrounding whitespace). The first invalid entry, in order, raises `ValueError(f"Invalid alignment {entry!r}.")`. Examples:
-   - `"Invalid alignment 'x'."`
-   - `"Invalid alignment 'Left'."`
-   - `"Invalid alignment 3."`
+1. **Validate `align`** (see section 3). Validation happens before anything is consumed or written.
+2. **Materialise the rows.** `body = [list(row) for row in rows]`, so generators and any iterable rows work. `rows` is consumed exactly once.
+3. **Build the header cells.** If `headers` is not `None` and `len(headers) > 0`, the header cells are `[str(h) for h in headers]`. Otherwise there is no header line.
+4. **Count the columns.** `ncols = max(len(header cells) if present else 0, max(len(r) for r in body) if body else 0)`.
+5. **Pad with empty cells.** Every row, and the header cells if present, is padded with `""` up to `ncols`.
+6. **Convert cells.** Each body cell is converted with `str(cell)`. `None` becomes `"None"`, and `1` becomes `"1"`.
+7. **Compute column widths.** The width of a column is the maximum of `len(strip_ansi(cell))` over its header cell and body cells. `strip_ansi` is the already-imported `click._compat.strip_ansi`.
+   - Width is the number of code points of the ANSI-stripped text.
+   - East-Asian wide characters are not treated specially.
+   - Newlines or tabs inside cells are not treated specially.
+   - Width is computed from visible text regardless of whether `color` will strip the codes at output time.
+8. **Pad each cell** to its column width, with `pad = width - visible_len(cell)`:
+   - `"left"`: `cell + " " * pad`.
+   - `"right"`: `" " * pad + cell`.
+   - `"center"`: `" " * (pad // 2) + cell + " " * (pad - pad // 2)`. The extra space goes on the right when `pad` is odd.
+   - The alignment of column `i` is `align[i]` if `align is not None and i < len(align)`, else `"left"`.
+   - Entries of `align` beyond `ncols` are ignored but still validated.
+9. **Build the lines.** Each line is `sep.join(padded cells)` followed by `.rstrip()`, a plain `str.rstrip()` with no arguments, applied to the whole line.
+   - Leading whitespace is kept, so right-aligned columns keep their left padding.
+   - Whitespace inside a styled cell that is followed by a reset code is not trailing, so it is kept.
+10. **Emit the lines in order.** Each line is written with `echo(line, file=file, err=err, color=color)`, one `echo` call per line, which appends a newline.
+    - If headers are present, the header line comes first, then the rule line, then the body rows.
+    - The rule line is `sep.join("-" * width for each column)`, then `.rstrip()`. The rule ignores alignment.
+    - A column whose width is 0 contributes an empty string between separators.
 
-   Validation happens before anything is written, even when there is nothing to print. If `align` is a plain `str` it is iterated as a sequence of characters, so `align="right"` raises `"Invalid alignment 'r'."`. This is not special-cased.
-2. **Materialise the input.** Convert `rows` to a list of lists, so a generator is consumed exactly once. Every cell, including header cells, is converted with `str()`. `None` becomes `"None"` and `3` becomes `"3"`. Rows that are `str` are not special-cased; they are iterated as characters.
-3. **Treat empty headers as no headers.** `headers=None` and `headers=[]` both mean "no headers".
-4. **Compute the column count.** `ncols = max(len(headers) if headers else 0, max(len(row) for row in rows) if rows else 0)`. If `ncols == 0`, write nothing and return. This covers `rows=[]` with no headers, and `rows=[[], ()]` with no headers.
-5. **Pad to the column count.** Every row, and the header row if present, is padded on the right with `""` cells up to `ncols`. A row longer than `headers` is allowed, and the header row gets empty header cells for the extra columns.
-6. **Compute column widths.** `width[i]` is the maximum visible width in column `i` over the header cell (if any) and all row cells. Visible width of a string is `len(strip_ansi(s))`, so ANSI escape sequences are ignored. Wide or East-Asian characters count as 1.
-7. **Pad each cell.** `pad = width[i] - visible_width(cell)` is applied per column according to that column's alignment. Alignment for column `i` is `align[i]` if `align` is not `None` and `i < len(align)`, otherwise `"left"`. Entries of `align` beyond `ncols` are ignored after validation.
-   - `left`: `cell + " " * pad`
-   - `right`: `" " * pad + cell`
-   - `center`: `" " * (pad // 2) + cell + " " * (pad - pad // 2)`. When `pad` is odd, the extra space goes on the right.
-   - The original cell string, including its ANSI codes, is kept intact; only spaces are added outside it.
-8. **Build lines.**
-   - Join the padded cells of a row with `sep`, then call `.rstrip()` on the whole line. This removes all trailing whitespace, including padding of the last column and any trailing whitespace characters at the end of the last cell. A line that becomes empty is still emitted as an empty line.
-   - The header line uses the same alignment and padding as data rows.
-   - If headers are present, the header line is followed by a rule line. The rule line is `sep.join("-" * width[i] for i in range(ncols))`, then `.rstrip()` is applied. The rule is not aligned or padded. A column of width 0 contributes an empty string, with no minimum width.
-   - Data rows follow in input order. Rows are never sorted or de-duplicated.
-9. **Write the output.** Every line is written with `echo(line, file=file, err=err, color=color)`, one `echo` call per line, using the default `nl=True`. All lines are built before the first one is written, so a failure cannot leave partial output.
-
-`sep` may be any string, including `""`. Its length is not subject to any validation.
+`file`, `err` and `color` follow `click.echo` semantics exactly, because they are passed straight through:
+- `err=True` writes to stderr.
+- An explicit `file` takes precedence over `err`.
+- `color=False` strips ANSI codes from the output.
+- `color=True` keeps them.
+- `color=None` autodetects, so under `CliRunner` or a pipe the codes are stripped.
 
 ### Examples
 
-`echo_table([["a", "bb"], ["ccc", "d"]])` writes (`.` marks nothing; there is no trailing whitespace):
+`rows=[["a", "bb"], ["ccc", "d"]]` outputs:
 ```
 a    bb
 ccc  d
 ```
 
-`echo_table([["apple", 3], ["fig", 12]], headers=["Name", "Qty"], align=["left", "right"])` writes:
+`rows=[["apple", 3], ["fig", 12]], headers=["Name", "Qty"], align=["left", "right"]` outputs the lines below. Whitespace is exact: the 2nd and 4th lines have 4 spaces between `apple` and `3`, and the 5th has 5 spaces between `fig` and `12`:
 ```
 Name   Qty
 -----  ---
@@ -70,77 +72,68 @@ apple    3
 fig     12
 ```
 
-`echo_table([["a"], ["abcd"]], align=["center"])` writes:
+`rows=[["abcd"], ["a"], ["ab"]], align=["center"]` outputs the lines below. The 2nd line is `" a"` (pad 3, one space left, two right, then stripped). The 3rd line is `" ab"` (pad 2, one space left, one right, then stripped):
 ```
- a
 abcd
-```
-The first line is a space followed by `a`: `pad` is 3, so 1 space goes left and 2 go right, and the right-hand 2 are stripped.
-
-`echo_table([["a", "b", "c"], ["d"]])` writes:
-```
-a  b  c
-d
+ a
+ ab
 ```
 
-`echo_table([["a", "b"], ["c", "d"]], sep=" | ")` writes:
-```
-a | b
-c | d
-```
+`rows=[["a", "b"]], sep=" | "` outputs `a | b`.
 
-`echo_table([["x", None]])` writes `x  None`.
+`rows=[["x"], ["y", "z"]]` pads the short row with an empty cell. The output is `x` and `y  z`, and the first line has no trailing whitespace.
 
-`echo_table([], headers=["A", "BB"])` writes two lines: `A  BB` and `-  --`.
+`rows=[[click.style("ab", fg="red"), "c"], ["abcd", "e"]], color=False` outputs `ab    c` and `abcd  e`. The styled cell is measured as width 2.
 
-`echo_table([[click.style("ab", fg="red"), "x"], ["abcd", "y"]], color=True)` pads the first cell by 2 spaces, not by 2 plus the escape-code length, and keeps the escape codes in the output. With `color=False` the escape codes are removed from the output; the alignment is identical because widths are computed on visible text regardless of `color`. With `color=None`, the normal `echo` auto-detection applies; under `CliRunner` the codes are stripped.
-
-`err=True` sends everything to stderr; `file=` sends it to the given stream, with the same semantics as `echo`.
+`rows=[[None, 1]]` outputs `None  1`.
 
 ## 3. Errors
 
-| Condition | Exception | Message | Exit code |
-|---|---|---|---|
-| Invalid `align` entry | `ValueError` | `Invalid alignment {entry!r}.` (e.g. `Invalid alignment 'x'.`) | n/a (plain exception, not a `ClickException`; inside a command it propagates like any exception) |
-
-No other errors are defined. A non-iterable `rows` or a non-sequence row raises whatever Python raises naturally and is not tested.
+- An invalid alignment raises `ValueError` with message `f"Invalid alignment {value!r}."`. For `align=["left", "x"]` this is `Invalid alignment 'x'.` (exact, including the period).
+- Entries are compared case-sensitively against exactly `"left"`, `"right"` and `"center"`. `"Left"` is therefore invalid and gives `Invalid alignment 'Left'.`.
+- Non-string entries are invalid too. `None` gives `Invalid alignment None.`.
+- The first invalid entry in `align` order is reported.
+- Validation happens before any output is written, so nothing is printed when it fails.
+- The exception is a plain `ValueError`, not a `ClickException`. No exit code is involved.
+- No other errors are introduced. Exceptions from `str(cell)` propagate.
 
 ## 4. Edge cases
 
-- Empty `rows` with no headers prints nothing. Empty `rows` with headers prints the header line and the rule line.
-- Repeated calls are independent; there is no state.
-- A generator for `rows` works.
-- `headers` shorter than the widest row: the missing header cells are empty, the headers are still printed, and the rule covers all columns.
-- `headers` longer than every row: rows are padded with empty cells and the table has `len(headers)` columns.
-- `align` shorter than the column count: the remaining columns are `left`. `align` longer than the column count is allowed, but every entry must still be valid.
-- `align` values are case-sensitive: `"Right"` is invalid.
-- A cell that is an empty string is fine. A row consisting only of empty cells yields an empty line (not skipped).
-- Cells containing newlines or tabs get no special handling; the string is measured with `len(strip_ansi(s))` and emitted as-is. Behaviour with such cells is not tested.
-- Interaction with existing features: the function is standalone. It does not touch parameters, envvars, defaults, `required`, `multiple`, help output, shell completion or `to_info_dict`, and nothing about those changes. It is safe to call inside a command under `CliRunner`.
-- It emits no warnings.
+- `rows` empty and no headers: prints nothing.
+- `rows` empty with non-empty `headers`: prints the header line and the rule line only.
+- `headers=None` or `headers=[]`: no header or rule line.
+- `headers` shorter than the widest row: missing header cells are empty strings, and the rule is still printed for every column.
+- `headers` longer than every row: the rows are padded with empty cells.
+- A row longer than `headers` is allowed. The extra columns have empty header cells.
+- `rows=[[]]` with no headers: `ncols` is 0 and one empty line is printed per empty row (`echo("")` writes `"\n"`).
+- `sep=""` is allowed. `sep` is used as-is, including in the rule line.
+- `align` shorter than `ncols`: remaining columns are `"left"`.
+- `align=None`: all columns are `"left"`.
+- Repeated calls are independent. No state is kept.
+- A `str` passed as a row is iterated by character. It is not special-cased.
+- Cells are never truncated or wrapped, and the terminal width is never consulted.
+- Interaction with existing click features:
+  - It has no connection to params, envvars, `required`, `multiple`, `to_info_dict`, help output or shell completion.
+  - It works inside and outside a click context.
+  - Under `CliRunner` the output is captured like `echo` output.
 
 ## 5. Non-goals
 
-- No borders, box drawing, or column separators other than `sep`.
-- No truncation, wrapping, or terminal-width detection.
-- No East-Asian wide-character width handling.
-- No per-cell styling options.
-- No sorting or row limits.
-- No streaming: rows are fully materialised first.
-- No dict or object rows, and no column-name selection.
-- No numeric formatting.
-- No new `Command`, `Group` or `Context` integration, and no help-formatter changes.
-- No new exceptions.
-- No return value.
+- No box-drawing or borders, and no column wrapping, truncation or `max_width`.
+- No per-column styling and no header styling.
+- No wide-character or emoji width handling.
+- No sorting, no `nl` parameter and no returning the table as a string.
+- No `Command`, `Option` or decorator integration.
+- No locale or gettext of any message, since the error message is not translated.
 
 ## 6. Backwards compatibility
 
-- All existing functions in `termui.py` and all existing exports in `click/__init__.py` are unchanged.
-- `echo`, `style`, `unstyle` and `secho` keep their behaviour.
-- The existing test suite must continue to pass unmodified.
-- The only changes to existing code are the new function in `termui.py` and the added export line.
+- No existing function, class, `to_info_dict()` output, help text, repr or error message changes.
+- The only edits to library code are the new function in `termui.py` and the one re-export line in `__init__.py`.
+- `termui.py` must not change the behaviour of existing functions.
+- All existing tests must keep passing and must not trigger warnings.
 
 ## 7. Docs and changelog
 
-- `docs/utils.md` gets a new section `## Printing Tables`, placed after the ANSI Colors section and before Pager Support. It describes `{func}`echo_table``, shows a short example with headers and `align`, and has a `versionadded` 8.6.0 marker.
-- `CHANGES.md` gets a new top section `## Version 8.6.0` with the line `Unreleased`, followed by the entry: ``- Add {func}`echo_table` to print rows as an aligned, ANSI-aware table with optional headers and per-column alignment.``
+- `docs/utils.md` gets a new section titled `## Printing Tables`, placed after the ANSI Colors section and before Pager Support. It has a `{versionadded} 8.6.0` block, a short example using `click.echo_table` with `headers` and `align`, and an explanation that ANSI codes do not count towards width. It references `{func}`echo_table``.
+- `CHANGES.md` gets a new top section `## Version 8.6.0` with the line `Unreleased` and a bullet: `- Add {func}`echo_table` to print rows as an aligned, ANSI-aware table with optional headers and per-column alignment.`. The existing 8.5.1 section stays below it unchanged.

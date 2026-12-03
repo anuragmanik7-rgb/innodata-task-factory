@@ -1,6 +1,6 @@
 {
  "task": "option-requires-if",
- "fail_to_pass": 33,
- "pass_to_pass": 2435,
+ "fail_to_pass": 29,
+ "pass_to_pass": 2436,
  "runs_each": 3
 }

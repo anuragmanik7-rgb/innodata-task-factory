@@ -2,174 +2,230 @@
  "mutants": [
   {
    "file": "src/click/core.py",
-   "line": 2947,
+   "line": 2260,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(param, Argument):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2263,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not param.opts:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2270,
    "operator": "return None",
    "status": "killed",
-   "source": "return param.opts[0] if param.opts else param.human_readable_name"
+   "source": "return param.opts[0]"
   },
   {
    "file": "src/click/core.py",
-   "line": 1387,
+   "line": 1424,
    "operator": "negate if",
    "status": "killed",
    "source": "if not ctx.resilient_parsing:"
   },
   {
    "file": "src/click/core.py",
-   "line": 2941,
+   "line": 1443,
    "operator": "negate if",
    "status": "killed",
-   "source": "if key in (\"needs_options\", \"conflicts_with_options\"):"
+   "source": "if not ctx.resilient_parsing:"
   },
   {
    "file": "src/click/core.py",
-   "line": 3072,
-   "operator": "negate if",
+   "line": 2261,
+   "operator": "return None",
    "status": "killed",
-   "source": "if isinstance(needs_options, (str, bytes)):"
+   "source": "return param.human_readable_name"
   },
   {
    "file": "src/click/core.py",
-   "line": 3076,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if isinstance(conflicts_with_options, (str, bytes)):"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 3302,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if self.needs_options:"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 3304,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if self.conflicts_with_options:"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 1387,
+   "line": 2263,
    "operator": "drop not",
    "status": "killed",
-   "source": "if not ctx.resilient_parsing:"
+   "source": "if not param.opts:"
   },
   {
    "file": "src/click/core.py",
-   "line": 1408,
+   "line": 2264,
+   "operator": "return None",
+   "status": "survived",
+   "source": "return param.name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2267,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if opt.startswith(\"--\"):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3080,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(needs_options, str):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3085,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(conflicts_with_options, str):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3318,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.needs_options or self.conflicts_with_options:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1375,
    "operator": "negate if",
    "status": "killed",
    "source": "if not isinstance(param, Option):"
   },
   {
    "file": "src/click/core.py",
-   "line": 1420,
+   "line": 1396,
    "operator": "return None",
    "status": "killed",
    "source": "return ctx.get_parameter_source(name) in given_sources"
   },
   {
    "file": "src/click/core.py",
-   "line": 1427,
+   "line": 1403,
    "operator": "negate if",
    "status": "killed",
    "source": "if not isinstance(param, Option) or not is_given(param.name):"
   },
   {
    "file": "src/click/core.py",
-   "line": 2941,
-   "operator": "compare",
+   "line": 1424,
+   "operator": "drop not",
    "status": "killed",
-   "source": "if key in (\"needs_options\", \"conflicts_with_options\"):"
+   "source": "if not ctx.resilient_parsing:"
   },
   {
    "file": "src/click/core.py",
-   "line": 2942,
+   "line": 1443,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not ctx.resilient_parsing:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2268,
    "operator": "return None",
    "status": "killed",
-   "source": "return []"
+   "source": "return opt"
   },
   {
    "file": "src/click/core.py",
-   "line": 1408,
+   "line": 2270,
+   "operator": "int",
+   "status": "killed",
+   "source": "return param.opts[0]"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3318,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if self.needs_options or self.conflicts_with_options:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1375,
    "operator": "drop not",
    "status": "killed",
    "source": "if not isinstance(param, Option):"
   },
   {
    "file": "src/click/core.py",
-   "line": 1411,
+   "line": 1379,
    "operator": "negate if",
    "status": "killed",
-   "source": "if ref not in names:"
+   "source": "if name == param.name:"
   },
   {
    "file": "src/click/core.py",
-   "line": 1420,
+   "line": 1384,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if name not in known:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1396,
    "operator": "compare",
    "status": "killed",
    "source": "return ctx.get_parameter_source(name) in given_sources"
   },
   {
    "file": "src/click/core.py",
-   "line": 1427,
+   "line": 1403,
    "operator": "and/or",
    "status": "killed",
    "source": "if not isinstance(param, Option) or not is_given(param.name):"
   },
   {
    "file": "src/click/core.py",
-   "line": 1430,
+   "line": 1407,
    "operator": "negate if",
    "status": "killed",
-   "source": "if not is_given(ref):"
+   "source": "if not is_given(name):"
   },
   {
    "file": "src/click/core.py",
-   "line": 1437,
+   "line": 1414,
    "operator": "negate if",
    "status": "killed",
-   "source": "if is_given(ref):"
+   "source": "if is_given(name):"
   },
   {
    "file": "src/click/core.py",
-   "line": 2947,
-   "operator": "int",
-   "status": "killed",
-   "source": "return param.opts[0] if param.opts else param.human_readable_name"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 1411,
+   "line": 1379,
    "operator": "compare",
    "status": "killed",
-   "source": "if ref not in names:"
+   "source": "if name == param.name:"
   },
   {
    "file": "src/click/core.py",
-   "line": 1427,
+   "line": 1384,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if name not in known:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1403,
    "operator": "drop not",
    "status": "killed",
    "source": "if not isinstance(param, Option) or not is_given(param.name):"
   },
   {
    "file": "src/click/core.py",
-   "line": 1427,
+   "line": 1403,
    "operator": "drop not",
    "status": "killed",
    "source": "if not isinstance(param, Option) or not is_given(param.name):"
   },
   {
    "file": "src/click/core.py",
-   "line": 1430,
+   "line": 1407,
    "operator": "drop not",
    "status": "killed",
-   "source": "if not is_given(ref):"
+   "source": "if not is_given(name):"
   }
  ],
- "total": 24,
- "killed": 24,
- "score": 1.0
+ "total": 32,
+ "killed": 31,
+ "score": 0.969
 }

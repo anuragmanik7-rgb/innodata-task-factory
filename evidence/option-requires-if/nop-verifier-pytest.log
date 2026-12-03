@@ -6,25 +6,25 @@
 ........................................................................ [ 17%]
 ........................................................................ [ 20%]
 ........................................................................ [ 23%]
-........................................................................ [ 25%]
+........................................................................ [ 26%]
 ........................................................................ [ 28%]
-.......FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF................................ [ 31%]
+.......FFFFF.FFFFFFFFFFFFFFFFFFFFFFFF................................... [ 31%]
 ........................................................................ [ 34%]
 ........................................................................ [ 37%]
 ........................................................................ [ 40%]
 ........................................................................ [ 43%]
 ........................................................................ [ 46%]
 ........................................................................ [ 49%]
-........................................................................ [ 51%]
+........................................................................ [ 52%]
 ........................................................................ [ 54%]
 ........................................................................ [ 57%]
 ........................................................................ [ 60%]
-......................................................................ss [ 63%]
-sssssssssssssssssss..................ss................................. [ 66%]
+...................................................................sssss [ 63%]
+ssssssssssssssss..................ss.................................... [ 66%]
 ........................................................................ [ 69%]
 ........................................................................ [ 72%]
-.........................................s.............................. [ 75%]
-........................................................................ [ 77%]
+......................................s................................. [ 75%]
+........................................................................ [ 78%]
 ........................................................................ [ 80%]
 ........................................................................ [ 83%]
 ........................................................................ [ 86%]
@@ -32,36 +32,164 @@ sssssssssssssssssss..................ss................................. [ 66%]
 ........................................................................ [ 92%]
 ........................................................................ [ 95%]
 ........................................................................ [ 98%]
-.............................................                            [100%]
+..........................................                               [100%]
 =================================== FAILURES ===================================
-____________________ test_needs_success[args0-None|None\n] _____________________
+___________________________ test_attributes_defaults ___________________________
 
-args = [], output = 'None|None\n'
+    def test_attributes_defaults():
+        opt = click.Option(["--a"])
+>       assert opt.needs_options == []
+               ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Option' object has no attribute 'needs_options'
 
-    @pytest.mark.parametrize(
-        ("args", "output"),
-        [
-            ([], "None|None\n"),
-            (["--b", "1"], "None|1\n"),
-            (["--a", "1", "--b", "2"], "1|2\n"),
-            (["--b", "2", "--a", "1"], "1|2\n"),
-        ],
-    )
-    def test_needs_success(args, output):
->       result = CliRunner().invoke(_need_cli(), args)
-                                    ^^^^^^^^^^^
+tests/test_option_requires_if.py:18: AttributeError
+________________ test_attributes_preserve_order_and_duplicates _________________
 
-tests/test_option_requires_if.py:36: 
+    def test_attributes_preserve_order_and_duplicates():
+>       opt = click.Option(
+            ["--a"], needs_options=("b", "c", "b"), conflicts_with_options=["d", "d"]
+        )
+
+tests/test_option_requires_if.py:23: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e070d40680>
+param_decls = ['--a'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with_options': ['d', 'd'], 'needs_options': ('b', 'c', 'b')}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+___________________ test_empty_sequences_become_empty_lists ____________________
+
+    def test_empty_sequences_become_empty_lists():
+>       opt = click.Option(["--a"], needs_options=(), conflicts_with_options=[])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b672630>
+param_decls = ['--a'], show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with_options': [], 'needs_options': ()}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+__________________________ test_needs_string_rejected __________________________
+
+    def test_needs_string_rejected():
+        with pytest.raises(TypeError) as ei:
+            click.Option(["--a"], needs_options="b")
+>       assert str(ei.value) == (
+            "'needs_options' must be a sequence of parameter names, not a string."
+        )
+E       assert "Parameter.__...eeds_options'" == "'needs_optio...not a string."
+E         
+E         - 'needs_options' must be a sequence of parameter names, not a string.
+E         + Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+tests/test_option_requires_if.py:40: AssertionError
+________________________ test_conflicts_string_rejected ________________________
+
+    def test_conflicts_string_rejected():
+        with pytest.raises(TypeError) as ei:
+            click.Option(["--a"], conflicts_with_options="b")
+>       assert str(ei.value) == (
+            "'conflicts_with_options' must be a sequence of parameter names, "
+            "not a string."
+        )
+E       assert "Parameter.__...with_options'" == "'conflicts_w...not a string."
+E         
+E         - 'conflicts_with_options' must be a sequence of parameter names, not a string.
+E         + Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
+
+tests/test_option_requires_if.py:48: AssertionError
+_______________________________ test_needs_basic _______________________________
+
+runner = <click.testing.CliRunner object at 0x75e06b672690>
+
+    def test_needs_basic(runner):
+>       cli = make_cli({"needs_options": ["b"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac16d0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b672870>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -101,335 +229,133 @@ attrs = {'needs_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-______________________ test_needs_success[args1-None|1\n] ______________________
+________________________ test_needs_satisfied_by_envvar ________________________
 
-args = ['--b', '1'], output = 'None|1\n'
-
-    @pytest.mark.parametrize(
-        ("args", "output"),
-        [
-            ([], "None|None\n"),
-            (["--b", "1"], "None|1\n"),
-            (["--a", "1", "--b", "2"], "1|2\n"),
-            (["--b", "2", "--a", "1"], "1|2\n"),
-        ],
-    )
-    def test_needs_success(args, output):
->       result = CliRunner().invoke(_need_cli(), args)
-                                    ^^^^^^^^^^^
-
-tests/test_option_requires_if.py:36: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac2a50>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_______________________ test_needs_success[args2-1|2\n] ________________________
-
-args = ['--a', '1', '--b', '2'], output = '1|2\n'
-
-    @pytest.mark.parametrize(
-        ("args", "output"),
-        [
-            ([], "None|None\n"),
-            (["--b", "1"], "None|1\n"),
-            (["--a", "1", "--b", "2"], "1|2\n"),
-            (["--b", "2", "--a", "1"], "1|2\n"),
-        ],
-    )
-    def test_needs_success(args, output):
->       result = CliRunner().invoke(_need_cli(), args)
-                                    ^^^^^^^^^^^
-
-tests/test_option_requires_if.py:36: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac3a10>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_______________________ test_needs_success[args3-1|2\n] ________________________
-
-args = ['--b', '2', '--a', '1'], output = '1|2\n'
-
-    @pytest.mark.parametrize(
-        ("args", "output"),
-        [
-            ([], "None|None\n"),
-            (["--b", "1"], "None|1\n"),
-            (["--a", "1", "--b", "2"], "1|2\n"),
-            (["--b", "2", "--a", "1"], "1|2\n"),
-        ],
-    )
-    def test_needs_success(args, output):
->       result = CliRunner().invoke(_need_cli(), args)
-                                    ^^^^^^^^^^^
-
-tests/test_option_requires_if.py:36: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac3110>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-__________________________ test_needs_failure_message __________________________
-
-    def test_needs_failure_message():
->       result = CliRunner().invoke(_need_cli(), ["--a", "1"])
-                                    ^^^^^^^^^^^
-
-tests/test_option_requires_if.py:42: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3795850>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_________________________ test_conflict_failure_and_ok _________________________
-
-    def test_conflict_failure_and_ok():
-        runner = CliRunner()
->       result = runner.invoke(_conflict_cli(), ["--a", "1", "--b", "2"])
-                               ^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:50: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:18: in _conflict_cli
-    @click.option("--a", conflicts_with_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac3170>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'conflicts_with_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
-
-src/click/core.py:3004: TypeError
-___________________ test_default_on_holder_does_not_trigger ____________________
-
-    def test_default_on_holder_does_not_trigger():
+    def test_needs_satisfied_by_envvar():
         @click.command()
->       @click.option("--a", default="x", needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>       @click.option("--a", needs_options=["b"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:59: 
+tests/test_option_requires_if.py:76: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac1190>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b673350>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+___________________ test_default_on_target_does_not_satisfy ____________________
+
+    def test_default_on_target_does_not_satisfy():
+>       cli = make_cli({"needs_options": ["b"]}, {"default": "x"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e071f97c20>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+__________________ test_default_on_declarer_does_not_trigger ___________________
+
+    def test_default_on_declarer_does_not_trigger():
+>       cli = make_cli({"default": "x", "needs_options": ["b"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b673ec0>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -469,21 +395,23 @@ attrs = {'default': 'x', 'needs_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-__________________ test_default_on_required_does_not_satisfy ___________________
+______________________ test_default_map_does_not_trigger _______________________
 
-    def test_default_on_required_does_not_satisfy():
-        @click.command()
->       @click.option("--a", needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    def test_default_map_does_not_trigger():
+>       cli = make_cli({"needs_options": ["b"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:71: 
+tests/test_option_requires_if.py:100: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3794860>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b673740>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -523,78 +451,24 @@ attrs = {'needs_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-_________________________ test_envvar_counts_as_given __________________________
+_____________________ test_flag_env_false_counts_as_given ______________________
 
-    def test_envvar_counts_as_given():
+    def test_flag_env_false_counts_as_given():
         @click.command()
->       @click.option("--a", needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>       @click.option("--a", is_flag=True, envvar="A", needs_options=["b"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:83: 
+tests/test_option_requires_if.py:107: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3794980>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e4290>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-___________________________ test_holder_from_envvar ____________________________
-
-    def test_holder_from_envvar():
-        @click.command()
->       @click.option("--a", envvar="A", needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:95: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3ac30e0>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+is_flag = True, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
 attrs = {'envvar': 'A', 'needs_options': ['b']}
@@ -631,238 +505,25 @@ attrs = {'envvar': 'A', 'needs_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-__________________________ test_default_map_not_given __________________________
+_____________________________ test_conflict_basic ______________________________
 
-    def test_default_map_not_given():
-        @click.command(context_settings={"default_map": {"a": "1"}})
->       @click.option("--a", needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runner = <click.testing.CliRunner object at 0x75e06b671af0>
 
-tests/test_option_requires_if.py:107: 
+    def test_conflict_basic(runner):
+>       cli = make_cli({"conflicts_with_options": ["b"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:118: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3796c60>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-____________________________ test_prompt_not_given _____________________________
-
-    def test_prompt_not_given():
-        @click.command()
->       @click.option("--a", prompt=True, needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:119: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3795010>
-param_decls = ('--a',), show_default = None, prompt = True
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_______________________ test_first_missing_need_reported _______________________
-
-    def test_first_missing_need_reported():
-        @click.command()
->       @click.option("--a", needs_options=["b", "c"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:131: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3796b70>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b', 'c']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-______________________ test_need_checked_before_conflict _______________________
-
-    def test_need_checked_before_conflict():
-        @click.command()
->       @click.option("--a", needs_options=["b"], conflicts_with_options=["c"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:145: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe92cb0e0>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'conflicts_with_options': ['c'], 'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-____________________ test_symmetric_conflict_reported_once _____________________
-
-    def test_symmetric_conflict_reported_once():
-        @click.command()
-        @click.option("--b", conflicts_with_options=["a"])
->       @click.option("--a", conflicts_with_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:158: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3797bf0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b670b00>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -902,29 +563,139 @@ attrs = {'conflicts_with_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
 
 src/click/core.py:3004: TypeError
-_____________ test_earlier_holder_conflict_beats_later_requirement _____________
+___________________ test_needs_order_first_missing_reported ____________________
 
-    def test_earlier_holder_conflict_beats_later_requirement():
+    def test_needs_order_first_missing_reported():
+        @click.command()
+>       @click.option("--a", needs_options=["b", "c"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e070d40cb0>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['b', 'c']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+_____________________ test_needs_checked_before_conflicts ______________________
+
+    def test_needs_checked_before_conflicts():
+        @click.command()
+>       @click.option("--a", needs_options=["b"], conflicts_with_options=["c"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e4f20>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'conflicts_with_options': ['c'], 'needs_options': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+___________________ test_mutual_conflict_single_error[args0] ___________________
+
+args = ['--b', '1', '--a', '2']
+
+    @pytest.mark.parametrize("args", [["--b", "1", "--a", "2"], ["--a", "2", "--b", "1"]])
+    def test_mutual_conflict_single_error(args):
         @click.command()
         @click.option("--a", conflicts_with_options=["b"])
-        @click.option("--b")
->       @click.option("--c", needs_options=["d"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>       @click.option("--b", conflicts_with_options=["a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:172: 
+tests/test_option_requires_if.py:157: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3795b80>
-param_decls = ('--c',), show_default = None, prompt = False
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e78f0>
+param_decls = ('--b',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['d']}
+attrs = {'conflicts_with_options': ['a']}
 
     def __init__(
         self,
@@ -955,30 +726,34 @@ attrs = {'needs_options': ['d']}
             help=help,
             **attrs,
         )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
 
 src/click/core.py:3004: TypeError
-______________________ test_hint_uses_first_opt_spelling _______________________
+___________________ test_mutual_conflict_single_error[args1] ___________________
 
-    def test_hint_uses_first_opt_spelling():
+args = ['--a', '2', '--b', '1']
+
+    @pytest.mark.parametrize("args", [["--b", "1", "--a", "2"], ["--a", "2", "--b", "1"]])
+    def test_mutual_conflict_single_error(args):
         @click.command()
->       @click.option("-a", "--alpha", needs_options=["output_file"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        @click.option("--a", conflicts_with_options=["b"])
+>       @click.option("--b", conflicts_with_options=["a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:183: 
+tests/test_option_requires_if.py:157: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe373bad0>
-param_decls = ('-a', '--alpha'), show_default = None, prompt = False
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b672a80>
+param_decls = ('--b',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['output_file']}
+attrs = {'conflicts_with_options': ['a']}
 
     def __init__(
         self,
@@ -1009,24 +784,24 @@ attrs = {'needs_options': ['output_file']}
             help=help,
             **attrs,
         )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
 
 src/click/core.py:3004: TypeError
-_______________________ test_argument_referenced_by_name _______________________
+_____________________ test_argument_target_uses_human_name _____________________
 
-    def test_argument_referenced_by_name():
+    def test_argument_target_uses_human_name():
         @click.command()
 >       @click.option("--a", needs_options=["src"])
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:194: 
+tests/test_option_requires_if.py:169: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3796f00>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e58b0>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -1066,21 +841,129 @@ attrs = {'needs_options': ['src']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-_________________________ test_unknown_name_typeerror __________________________
+_______________________ test_hints_prefer_long_spelling ________________________
 
-    def test_unknown_name_typeerror():
+    def test_hints_prefer_long_spelling():
         @click.command()
->       @click.option("--a", needs_options=["zzz"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>       @click.option("-a", "--alpha", needs_options=["shout", "x"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:206: 
+tests/test_option_requires_if.py:182: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3796210>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e7620>
+param_decls = ('-a', '--alpha'), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['shout', 'x']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+_______________________ test_required_error_comes_first ________________________
+
+    def test_required_error_comes_first():
+        @click.command()
+>       @click.option("--a", needs_options=["b"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e5670>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+_________________________ test_unknown_name_type_error _________________________
+
+    def test_unknown_name_type_error():
+        @click.command()
+>       @click.option("--a", needs_options=["zzz"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:210: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e071b3e330>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -1120,21 +1003,21 @@ attrs = {'needs_options': ['zzz']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-_____________________ test_unknown_conflict_name_typeerror _____________________
+____________________ test_unknown_conflict_name_type_error _____________________
 
-    def test_unknown_conflict_name_typeerror():
+    def test_unknown_conflict_name_type_error():
         @click.command()
 >       @click.option("--a", conflicts_with_options=["zzz"])
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:217: 
+tests/test_option_requires_if.py:221: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3738590>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e6a20>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -1174,129 +1057,27 @@ attrs = {'conflicts_with_options': ['zzz']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
 
 src/click/core.py:3004: TypeError
-___________________ test_unknown_name_skipped_when_resilient ___________________
+________________________ test_self_reference_type_error ________________________
 
-    def test_unknown_name_skipped_when_resilient():
-        cmd = click.Command(
->           "cli", params=[click.Option(["--a"], needs_options=["zzz"])]
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        )
-
-tests/test_option_requires_if.py:228: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3738ad0>
-param_decls = ['--a'], show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['zzz']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-__________________________ test_resilient_skips_rules __________________________
-
-    def test_resilient_skips_rules():
-        cmd = click.Command(
->           "cli", params=[click.Option(["--a"], needs_options=["b"]), click.Option(["--b"])]
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-        )
-
-tests/test_option_requires_if.py:236: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3795fa0>
-param_decls = ['--a'], show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_____________________ test_self_need_ok_and_self_conflict ______________________
-
-    def test_self_need_ok_and_self_conflict():
+    def test_self_reference_type_error():
         @click.command()
->       @click.option("--a", needs_options=["a"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>       @click.option("--a", conflicts_with_options=["a"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:244: 
+tests/test_option_requires_if.py:232: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe373baa0>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b2e73e0>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['a']}
+attrs = {'conflicts_with_options': ['a']}
 
     def __init__(
         self,
@@ -1327,144 +1108,32 @@ attrs = {'needs_options': ['a']}
             help=help,
             **attrs,
         )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
 
 src/click/core.py:3004: TypeError
-_____________________________ test_string_rejected _____________________________
+___________________ test_resilient_parsing_skips_everything ____________________
 
-    def test_string_rejected():
-        with pytest.raises(TypeError) as e:
-            click.Option(["--a"], needs_options="b")
->       assert str(e.value) == (
-            "'needs_options' must be a sequence of parameter names, not a string."
-        )
-E       assert "Parameter.__...eeds_options'" == "'needs_optio...not a string."
-E         
-E         - 'needs_options' must be a sequence of parameter names, not a string.
-E         + Parameter.__init__() got an unexpected keyword argument 'needs_options'
+    def test_resilient_parsing_skips_everything():
+>       cli = make_cli({"needs_options": ["b", "zzz"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:262: AssertionError
-____________________________ test_attribute_storage ____________________________
-
-    def test_attribute_storage():
->       o = click.Option(["--a"], needs_options=("x", "y", "x"), conflicts_with_options=["z"])
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:273: 
+tests/test_option_requires_if.py:242: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe373a390>
-param_decls = ['--a'], show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'conflicts_with_options': ['z'], 'needs_options': ('x', 'y', 'x')}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_____________________________ test_info_dict_keys ______________________________
-
-    def test_info_dict_keys():
->       o = click.Option(["--a"], needs_options=["b"], conflicts_with_options=["c"])
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:282: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe373ba70>
-param_decls = ['--a'], show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'conflicts_with_options': ['c'], 'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_______________________ test_help_with_rules_exits_zero ________________________
-
-    def test_help_with_rules_exits_zero():
->       result = CliRunner().invoke(_need_cli(), ["--a", "1", "--help"])
-                                    ^^^^^^^^^^^
-
-tests/test_option_requires_if.py:291: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe378c170>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06b301250>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
+attrs = {'needs_options': ['b', 'zzz']}
 
     def __init__(
         self,
@@ -1498,21 +1167,21 @@ attrs = {'needs_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-________________________ test_required_wins_over_rules _________________________
+____________________ test_group_rules_do_not_see_subcommand ____________________
 
-    def test_required_wins_over_rules():
-        @click.command()
+    def test_group_rules_do_not_see_subcommand():
+        @click.group()
 >       @click.option("--a", needs_options=["b"])
          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:299: 
+tests/test_option_requires_if.py:249: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3739220>
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06bd8b8f0>
 param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
@@ -1552,196 +1221,89 @@ attrs = {'needs_options': ['b']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-______________________ test_rules_before_extra_args_check ______________________
+________________________ test_subcommand_rules_enforced ________________________
 
-    def test_rules_before_extra_args_check():
->       result = CliRunner().invoke(_need_cli(), ["--a", "1", "extra"])
-                                    ^^^^^^^^^^^
-
-tests/test_option_requires_if.py:311: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-tests/test_option_requires_if.py:8: in _need_cli
-    @click.option("--a", needs_options=["b"])
-     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3739970>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['b']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_______________________ test_flag_either_spelling_counts _______________________
-
-    def test_flag_either_spelling_counts():
-        @click.command()
->       @click.option("--a", needs_options=["f"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:318: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe3796f00>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['f']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-______________________ test_count_not_passed_is_not_given ______________________
-
-    def test_count_not_passed_is_not_given():
-        @click.command()
->       @click.option("--a", needs_options=["v"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-tests/test_option_requires_if.py:330: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-src/click/decorators.py:374: in decorator
-    _param_memo(f, cls(param_decls, **attrs))
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe378cb30>
-param_decls = ('--a',), show_default = None, prompt = False
-confirmation_prompt = False, prompt_required = True, hide_input = False
-is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
-allow_from_autoenv = True, type = None, help = None, hidden = False
-show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['v']}
-
-    def __init__(
-        self,
-        param_decls: cabc.Sequence[str] | None = None,
-        show_default: bool | str | None = None,
-        prompt: bool | str = False,
-        confirmation_prompt: bool | str = False,
-        prompt_required: bool = True,
-        hide_input: bool = False,
-        is_flag: bool | None = None,
-        flag_value: t.Any = UNSET,
-        multiple: bool = False,
-        count: bool = False,
-        allow_from_autoenv: bool = True,
-        type: types.ParamType[t.Any] | t.Any | None = None,
-        help: str | None = None,
-        hidden: bool = False,
-        show_choices: bool = True,
-        show_envvar: bool = False,
-        deprecated: bool | str = False,
-        **attrs: t.Any,
-    ) -> None:
->       super().__init__(
-            param_decls,
-            type=type,
-            multiple=multiple,
-            deprecated=deprecated,
-            help=help,
-            **attrs,
-        )
-E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
-
-src/click/core.py:3004: TypeError
-_________________ test_group_options_not_visible_to_subcommand _________________
-
-    def test_group_options_not_visible_to_subcommand():
+    def test_subcommand_rules_enforced():
         @click.group()
-        @click.option("--g")
-        def grp(g):
+        def grp():
             pass
     
         @grp.command()
->       @click.option("--s", needs_options=["g"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+>       @click.option("--a", conflicts_with_options=["b"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:347: 
+tests/test_option_requires_if.py:270: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe37389e0>
-param_decls = ('--s',), show_default = None, prompt = False
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06bd8bf80>
+param_decls = ('--a',), show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
 show_choices = True, show_envvar = False, deprecated = False
-attrs = {'needs_options': ['g']}
+attrs = {'conflicts_with_options': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'conflicts_with_options'
+
+src/click/core.py:3004: TypeError
+___________________________ test_help_bypasses_rules ___________________________
+
+runner = <click.testing.CliRunner object at 0x75e06bd88200>
+
+    def test_help_bypasses_rules(runner):
+>       cli = make_cli({"needs_options": ["b"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06bd8a3c0>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['b']}
 
     def __init__(
         self,
@@ -1775,22 +1337,130 @@ attrs = {'needs_options': ['g']}
 E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
 
 src/click/core.py:3004: TypeError
-__________________________ test_group_rules_enforced ___________________________
+_________________ test_rule_check_before_extra_argument_error __________________
 
-    def test_group_rules_enforced():
-        @click.group()
->       @click.option("--a", needs_options=["b"])
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    def test_rule_check_before_extra_argument_error():
+>       cli = make_cli({"needs_options": ["b"]})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_option_requires_if.py:357: 
+tests/test_option_requires_if.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_option_requires_if.py:8: in make_cli
+    @click.option("--a", **(a_kwargs or {}))
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:374: in decorator
+    _param_memo(f, cls(param_decls, **attrs))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06bd893a0>
+param_decls = ('--a',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['b']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+________________________ test_count_and_multiple_given _________________________
+
+    def test_count_and_multiple_given():
+        @click.command()
+>       @click.option("-v", count=True, needs_options=["m"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:297: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 src/click/decorators.py:374: in decorator
     _param_memo(f, cls(param_decls, **attrs))
                    ^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x70dfe378df10>
-param_decls = ('--a',), show_default = None, prompt = False
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06bd88290>
+param_decls = ('-v',), show_default = None, prompt = False
+confirmation_prompt = False, prompt_required = True, hide_input = False
+is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = True
+allow_from_autoenv = True, type = None, help = None, hidden = False
+show_choices = True, show_envvar = False, deprecated = False
+attrs = {'needs_options': ['m']}
+
+    def __init__(
+        self,
+        param_decls: cabc.Sequence[str] | None = None,
+        show_default: bool | str | None = None,
+        prompt: bool | str = False,
+        confirmation_prompt: bool | str = False,
+        prompt_required: bool = True,
+        hide_input: bool = False,
+        is_flag: bool | None = None,
+        flag_value: t.Any = UNSET,
+        multiple: bool = False,
+        count: bool = False,
+        allow_from_autoenv: bool = True,
+        type: types.ParamType[t.Any] | t.Any | None = None,
+        help: str | None = None,
+        hidden: bool = False,
+        show_choices: bool = True,
+        show_envvar: bool = False,
+        deprecated: bool | str = False,
+        **attrs: t.Any,
+    ) -> None:
+>       super().__init__(
+            param_decls,
+            type=type,
+            multiple=multiple,
+            deprecated=deprecated,
+            help=help,
+            **attrs,
+        )
+E       TypeError: Parameter.__init__() got an unexpected keyword argument 'needs_options'
+
+src/click/core.py:3004: TypeError
+____________________________ test_to_info_dict_keys ____________________________
+
+    def test_to_info_dict_keys():
+        plain = click.Option(["--a"]).to_info_dict()
+        assert "needs_options" not in plain
+        assert "conflicts_with_options" not in plain
+>       d = click.Option(["--a"], needs_options=["b"]).to_info_dict()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_option_requires_if.py:311: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <[AttributeError("'Option' object has no attribute 'name'") raised in repr()] Option object at 0x75e06bd8aa80>
+param_decls = ['--a'], show_default = None, prompt = False
 confirmation_prompt = False, prompt_required = True, hide_input = False
 is_flag = None, flag_value = Sentinel.UNSET, multiple = False, count = False
 allow_from_autoenv = True, type = None, help = None, hidden = False
@@ -1830,37 +1500,33 @@ E       TypeError: Parameter.__init__() got an unexpected keyword argument 'need
 
 src/click/core.py:3004: TypeError
 =========================== short test summary info ============================
-FAILED tests/test_option_requires_if.py::test_needs_success[args0-None|None\n]
-FAILED tests/test_option_requires_if.py::test_needs_success[args1-None|1\n]
-FAILED tests/test_option_requires_if.py::test_needs_success[args2-1|2\n] - Ty...
-FAILED tests/test_option_requires_if.py::test_needs_success[args3-1|2\n] - Ty...
-FAILED tests/test_option_requires_if.py::test_needs_failure_message - TypeErr...
-FAILED tests/test_option_requires_if.py::test_conflict_failure_and_ok - TypeE...
-FAILED tests/test_option_requires_if.py::test_default_on_holder_does_not_trigger
-FAILED tests/test_option_requires_if.py::test_default_on_required_does_not_satisfy
-FAILED tests/test_option_requires_if.py::test_envvar_counts_as_given - TypeEr...
-FAILED tests/test_option_requires_if.py::test_holder_from_envvar - TypeError:...
-FAILED tests/test_option_requires_if.py::test_default_map_not_given - TypeErr...
-FAILED tests/test_option_requires_if.py::test_prompt_not_given - TypeError: P...
-FAILED tests/test_option_requires_if.py::test_first_missing_need_reported - T...
-FAILED tests/test_option_requires_if.py::test_need_checked_before_conflict - ...
-FAILED tests/test_option_requires_if.py::test_symmetric_conflict_reported_once
-FAILED tests/test_option_requires_if.py::test_earlier_holder_conflict_beats_later_requirement
-FAILED tests/test_option_requires_if.py::test_hint_uses_first_opt_spelling - ...
-FAILED tests/test_option_requires_if.py::test_argument_referenced_by_name - T...
-FAILED tests/test_option_requires_if.py::test_unknown_name_typeerror - TypeEr...
-FAILED tests/test_option_requires_if.py::test_unknown_conflict_name_typeerror
-FAILED tests/test_option_requires_if.py::test_unknown_name_skipped_when_resilient
-FAILED tests/test_option_requires_if.py::test_resilient_skips_rules - TypeErr...
-FAILED tests/test_option_requires_if.py::test_self_need_ok_and_self_conflict
-FAILED tests/test_option_requires_if.py::test_string_rejected - assert "Param...
-FAILED tests/test_option_requires_if.py::test_attribute_storage - TypeError: ...
-FAILED tests/test_option_requires_if.py::test_info_dict_keys - TypeError: Par...
-FAILED tests/test_option_requires_if.py::test_help_with_rules_exits_zero - Ty...
-FAILED tests/test_option_requires_if.py::test_required_wins_over_rules - Type...
-FAILED tests/test_option_requires_if.py::test_rules_before_extra_args_check
-FAILED tests/test_option_requires_if.py::test_flag_either_spelling_counts - T...
-FAILED tests/test_option_requires_if.py::test_count_not_passed_is_not_given
-FAILED tests/test_option_requires_if.py::test_group_options_not_visible_to_subcommand
-FAILED tests/test_option_requires_if.py::test_group_rules_enforced - TypeErro...
-33 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.95s
+FAILED tests/test_option_requires_if.py::test_attributes_defaults - Attribute...
+FAILED tests/test_option_requires_if.py::test_attributes_preserve_order_and_duplicates
+FAILED tests/test_option_requires_if.py::test_empty_sequences_become_empty_lists
+FAILED tests/test_option_requires_if.py::test_needs_string_rejected - assert ...
+FAILED tests/test_option_requires_if.py::test_conflicts_string_rejected - ass...
+FAILED tests/test_option_requires_if.py::test_needs_basic - TypeError: Parame...
+FAILED tests/test_option_requires_if.py::test_needs_satisfied_by_envvar - Typ...
+FAILED tests/test_option_requires_if.py::test_default_on_target_does_not_satisfy
+FAILED tests/test_option_requires_if.py::test_default_on_declarer_does_not_trigger
+FAILED tests/test_option_requires_if.py::test_default_map_does_not_trigger - ...
+FAILED tests/test_option_requires_if.py::test_flag_env_false_counts_as_given
+FAILED tests/test_option_requires_if.py::test_conflict_basic - TypeError: Par...
+FAILED tests/test_option_requires_if.py::test_needs_order_first_missing_reported
+FAILED tests/test_option_requires_if.py::test_needs_checked_before_conflicts
+FAILED tests/test_option_requires_if.py::test_mutual_conflict_single_error[args0]
+FAILED tests/test_option_requires_if.py::test_mutual_conflict_single_error[args1]
+FAILED tests/test_option_requires_if.py::test_argument_target_uses_human_name
+FAILED tests/test_option_requires_if.py::test_hints_prefer_long_spelling - Ty...
+FAILED tests/test_option_requires_if.py::test_required_error_comes_first - Ty...
+FAILED tests/test_option_requires_if.py::test_unknown_name_type_error - TypeE...
+FAILED tests/test_option_requires_if.py::test_unknown_conflict_name_type_error
+FAILED tests/test_option_requires_if.py::test_self_reference_type_error - Typ...
+FAILED tests/test_option_requires_if.py::test_resilient_parsing_skips_everything
+FAILED tests/test_option_requires_if.py::test_group_rules_do_not_see_subcommand
+FAILED tests/test_option_requires_if.py::test_subcommand_rules_enforced - Typ...
+FAILED tests/test_option_requires_if.py::test_help_bypasses_rules - TypeError...
+FAILED tests/test_option_requires_if.py::test_rule_check_before_extra_argument_error
+FAILED tests/test_option_requires_if.py::test_count_and_multiple_given - Type...
+FAILED tests/test_option_requires_if.py::test_to_info_dict_keys - TypeError: ...
+29 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.72s

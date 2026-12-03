@@ -1,63 +1,121 @@
 diff --git a/CHANGES.md b/CHANGES.md
-index 9fdc700..3005f82 100644
+index 9fdc700..5cfb23f 100644
 --- a/CHANGES.md
 +++ b/CHANGES.md
-@@ -1,3 +1,9 @@
+@@ -1,3 +1,10 @@
 +## Version 8.6.0
 +
 +Unreleased
 +
-+- Add `needs_options` and `conflicts_with_options` to {class}`Option` to declare options that must be given together with, or cannot be given together with, another option.
++- Add `needs_options` and `conflicts_with_options` to {class}`Option` to declare
++  that an option requires or excludes other parameters when it is given.
 +
  ## Version 8.5.1
  
  Released 2026-11-09
 diff --git a/docs/options.md b/docs/options.md
-index df78abb..f11e367 100644
+index df78abb..e69b528 100644
 --- a/docs/options.md
 +++ b/docs/options.md
-@@ -643,6 +643,36 @@ these rules, in order:
+@@ -643,6 +643,26 @@ these rules, in order:
     from the same source and tier (all auto-derived defaults, or all explicit
     defaults), the option declared last in the source code keeps the slot.
  
-+## Dependent Options
++## Dependent and conflicting options
 +
 +```{versionadded} 8.6.0
 +```
 +
-+`needs_options` lists the names of parameters that must also be given when the
-+option is given. `conflicts_with_options` lists names that must not be given
-+together with it.
++`needs_options` and `conflicts_with_options` take sequences of parameter names
++(such as `"output_dir"`, not `"--output-dir"`). If the option is given, every
++parameter in `needs_options` must be given too, and no parameter in
++`conflicts_with_options` may be given. Needs are checked first, in order, and
++the first violation is reported as a usage error, for example
++`Option '--a' requires '--b'.` or
++`Option '--a' cannot be used together with '--b'.`
 +
-+```python
-+@click.command()
-+@click.option('--user', needs_options=['password'])
-+@click.option('--password')
-+def login(user, password):
-+    ...
-+```
-+
-+```python
-+@click.command()
-+@click.option('--json', 'as_json', is_flag=True, conflicts_with_options=['csv'])
-+@click.option('--csv', is_flag=True)
-+def export(as_json, csv):
-+    ...
-+```
-+
-+An option counts as given only when its value comes from the command line or an
-+environment variable. Defaults, `default_map` values and prompts do not count.
-+Names must be parameter names (`output_file`), not spellings (`--output-file`);
-+an unknown name raises a `TypeError`.
++An option counts as given only when its source is the command line or an
++environment variable. Defaults, `default_map` entries and prompts do not count,
++neither for the option itself nor for its targets. Unknown names and
++self-references raise a `TypeError` when the command is parsed. Rules are
++skipped when `resilient_parsing` is enabled (for example during shell
++completion) and are not enforced by `Context.invoke`.
 +
  ## Values from Environment Variables
  
  To pass in a value from a specific environment variable use `envvar`.
 diff --git a/src/click/core.py b/src/click/core.py
-index e4b6b57..b030908 100644
+index e4b6b57..7bf8658 100644
 --- a/src/click/core.py
 +++ b/src/click/core.py
-@@ -1384,6 +1384,9 @@ class Command:
+@@ -1364,10 +1364,66 @@ class Command:
+             self.parse_args(ctx, args)
+         return ctx
+ 
++    def _validate_option_rules(self, ctx: Context) -> None:
++        """Raise :class:`TypeError` if a rule refers to an unknown parameter or
++        to the option itself.
++        """
++        params = self.get_params(ctx)
++        known = {param.name for param in params}
++
++        for param in params:
++            if not isinstance(param, Option):
++                continue
++
++            for name in (*param.needs_options, *param.conflicts_with_options):
++                if name == param.name:
++                    raise TypeError(
++                        f"Option '{_rule_hint(param)}' refers to itself."
++                    )
++
++                if name not in known:
++                    raise TypeError(
++                        f"Option '{_rule_hint(param)}' refers to unknown"
++                        f" parameter '{name}'."
++                    )
++
++    def _check_option_rules(self, ctx: Context) -> None:
++        """Enforce ``needs_options`` and ``conflicts_with_options``."""
++        params = self.get_params(ctx)
++        given_sources = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++
++        def is_given(name: str) -> bool:
++            return ctx.get_parameter_source(name) in given_sources
++
++        by_name: dict[str, Parameter] = {}
++        for param in params:
++            by_name.setdefault(param.name, param)
++
++        for param in params:
++            if not isinstance(param, Option) or not is_given(param.name):
++                continue
++
++            for name in param.needs_options:
++                if not is_given(name):
++                    ctx.fail(
++                        f"Option '{_rule_hint(param)}' requires"
++                        f" '{_rule_hint(by_name[name])}'."
++                    )
++
++            for name in param.conflicts_with_options:
++                if is_given(name):
++                    ctx.fail(
++                        f"Option '{_rule_hint(param)}' cannot be used together"
++                        f" with '{_rule_hint(by_name[name])}'."
++                    )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+ 
++        if not ctx.resilient_parsing:
++            self._validate_option_rules(ctx)
++
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+@@ -1384,6 +1440,9 @@ class Command:
              if value is UNSET:
                  ctx.params[name] = None
  
@@ -67,93 +125,29 @@ index e4b6b57..b030908 100644
          if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
              ctx.fail(
                  ngettext(
-@@ -1397,6 +1400,47 @@ class Command:
-         ctx._opt_prefixes.update(parser._opt_prefixes)
-         return args
- 
-+    def _check_option_rules(self, ctx: Context) -> None:
-+        params = self.get_params(ctx)
-+        names = {p.name for p in params}
-+
-+        for param in params:
-+            if not isinstance(param, Option):
-+                continue
-+            for ref in (*param.needs_options, *param.conflicts_with_options):
-+                if ref not in names:
-+                    raise TypeError(
-+                        f"Option '{_rule_hint(param)}' refers to unknown"
-+                        f" parameter '{ref}'."
-+                    )
-+
-+        given_sources = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
-+
-+        def is_given(name: str) -> bool:
-+            return ctx.get_parameter_source(name) in given_sources
-+
-+        by_name: dict[str, Parameter] = {}
-+        for p in params:
-+            by_name.setdefault(p.name, p)
-+
-+        for param in params:
-+            if not isinstance(param, Option) or not is_given(param.name):
-+                continue
-+            for ref in param.needs_options:
-+                if not is_given(ref):
-+                    raise UsageError(
-+                        f"Option '{_rule_hint(param)}' requires"
-+                        f" '{_rule_hint(by_name[ref])}'.",
-+                        ctx=ctx,
-+                    )
-+            for ref in param.conflicts_with_options:
-+                if is_given(ref):
-+                    raise UsageError(
-+                        f"Option '{_rule_hint(param)}' cannot be used together"
-+                        f" with '{_rule_hint(by_name[ref])}'.",
-+                        ctx=ctx,
-+                    )
-+
-     def invoke(self, ctx: Context) -> t.Any:
-         """Given a context, this invokes the attached callback (if it exists)
-         in the right way.
-@@ -2888,6 +2932,21 @@ class Parameter(ABC):
-         return self.type.shell_complete(ctx, self, incomplete)
+@@ -2196,6 +2255,21 @@ class CommandCollection(Group):
+         return sorted(rv)
  
  
-+class _OptionInfoDict(dict):  # type: ignore[type-arg]
-+    """Info dict that reports empty dependency rules without storing them,
-+    so the dict stays unchanged for options that do not use the feature.
-+    """
-+
-+    def __missing__(self, key: str) -> t.Any:
-+        if key in ("needs_options", "conflicts_with_options"):
-+            return []
-+        raise KeyError(key)
-+
-+
 +def _rule_hint(param: Parameter) -> str:
-+    return param.opts[0] if param.opts else param.human_readable_name
++    """Name used for a parameter in option rule messages."""
++    if isinstance(param, Argument):
++        return param.human_readable_name
++
++    if not param.opts:
++        return param.name
++
++    for opt in param.opts:
++        if opt.startswith("--"):
++            return opt
++
++    return param.opts[0]
 +
 +
- class Option(Parameter):
-     """Options are usually optional values on the command line and
-     have some extra features that arguments don't have.
-@@ -2932,8 +2991,15 @@ class Option(Parameter):
-                                context.
-     :param help: the help string.
-     :param hidden: hide this option from help outputs.
-+    :param needs_options: Names of parameters that must also be given
-+        (command line or environment) when this option is given.
-+    :param conflicts_with_options: Names of parameters that must not be
-+        given when this option is given.
-     :param attrs: Other command arguments described in :class:`Parameter`.
- 
-+    .. versionadded:: 8.6.0
-+        ``needs_options`` and ``conflicts_with_options``.
-+
-     .. versionchanged:: 8.4.0
-         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
-         ``bool``) are passed through unchanged instead of being stringified.
-@@ -2999,8 +3065,19 @@ class Option(Parameter):
+ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+     """Check if the value is iterable but not a string. Raises a type
+     error, or return an iterator over the value.
+@@ -2999,8 +3073,21 @@ class Option(Parameter):
          show_choices: bool = True,
          show_envvar: bool = False,
          deprecated: bool | str = False,
@@ -161,47 +155,47 @@ index e4b6b57..b030908 100644
 +        conflicts_with_options: cabc.Sequence[str] | None = None,
          **attrs: t.Any,
      ) -> None:
-+        if isinstance(needs_options, (str, bytes)):
++        if isinstance(needs_options, str):
 +            raise TypeError(
 +                "'needs_options' must be a sequence of parameter names, not a string."
 +            )
-+        if isinstance(conflicts_with_options, (str, bytes)):
++
++        if isinstance(conflicts_with_options, str):
 +            raise TypeError(
 +                "'conflicts_with_options' must be a sequence of parameter names,"
 +                " not a string."
 +            )
++
          super().__init__(
              param_decls,
              type=type,
-@@ -3027,6 +3104,10 @@ class Option(Parameter):
-         self.prompt_required = prompt_required
-         self.hide_input = hide_input
-         self.hidden = hidden
-+        self.needs_options = list(needs_options) if needs_options else []
-+        self.conflicts_with_options = (
+@@ -3010,6 +3097,17 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        #: Names of parameters that must be given when this option is given.
++        #:
++        #: .. versionadded:: 8.6.0
++        self.needs_options: list[str] = list(needs_options) if needs_options else []
++        #: Names of parameters that must not be given with this option.
++        #:
++        #: .. versionadded:: 8.6.0
++        self.conflicts_with_options: list[str] = (
 +            list(conflicts_with_options) if conflicts_with_options else []
 +        )
- 
-         # Phase 2: flag-kind inference.
-         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
-@@ -3208,7 +3289,7 @@ class Option(Parameter):
-         .. versionchanged:: 8.3.0
-             Returns ``None`` for the :attr:`flag_value` if it was not set.
-         """
--        info_dict = super().to_info_dict()
-+        info_dict = _OptionInfoDict(super().to_info_dict())
-         info_dict.update(
-             default=self._hide_unset(self._resolve_lazy_default(self.default)),
-             prompt=self.prompt,
-@@ -3217,6 +3298,11 @@ class Option(Parameter):
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3217,6 +3315,11 @@ class Option(Parameter):
              count=self.count,
              hidden=self.hidden,
          )
-+        # Only stored when used; lookups of unset rules yield ``[]``.
-+        if self.needs_options:
-+            info_dict["needs_options"] = list(self.needs_options)
-+        if self.conflicts_with_options:
-+            info_dict["conflicts_with_options"] = list(self.conflicts_with_options)
++        if self.needs_options or self.conflicts_with_options:
++            info_dict.update(
++                needs_options=list(self.needs_options),
++                conflicts_with_options=list(self.conflicts_with_options),
++            )
          return info_dict
  
      def get_default(

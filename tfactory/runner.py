@@ -25,6 +25,7 @@ def run_suite(
     feature_files: dict[str, str] | None = None,
     keep_logs_in: Path | None = None,
     targets: list[str] | None = None,
+    offline: bool = False,
 ) -> dict[str, str]:
     """Return {pytest node id: outcome}. Optionally apply a patch and add feature test files.
 
@@ -45,7 +46,7 @@ def run_suite(
 
         script = _SCRIPT.replace("@@TARGETS@@", " ".join(targets or ["tests"]))
         proc = sandbox.run_script(
-            image, script, mounts={"/work": (work, True), "/out": (out, False)}
+            image, script, mounts={"/work": (work, True), "/out": (out, False)}, network=not offline
         )
         if proc.returncode == 97:
             raise RuntimeError("patch does not apply to the base commit")

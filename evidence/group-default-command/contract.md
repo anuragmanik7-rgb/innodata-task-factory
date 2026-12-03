@@ -1,139 +1,105 @@
-# Contract: `Group` default subcommand (`fallback_command`)
+# Contract: `Group.fallback_command`
 
-## 1. New public names
+No new module, class or function is added, and nothing new is exported from `src/click/__init__.py`. The new public names are the `Group.__init__` keyword argument `fallback_command` and the attribute `Group.fallback_command`.
 
-No new module, class, function or decorator is added, and nothing new is exported from `src/click/__init__.py`. The additions are:
+## 1. API
 
-| Name | Kind | Signature / type |
-|---|---|---|
-| `click.Group.__init__` keyword `fallback_command` | keyword argument | `fallback_command: str | None = None`. It sits in the explicit parameter list of `Group.__init__`, after `result_callback` and before `**kwargs`. |
-| `Group.fallback_command` | instance attribute | `str | None`. It holds exactly the value passed to the constructor. It may be reassigned later, and the new value is used at the next invocation. |
-| `'fallback_command'` key in `Group.to_info_dict()` | dict key | `str | None` |
+```python
+class Group(Command):
+    fallback_command: str | None   # instance attribute, set in __init__
 
-- `@click.group(fallback_command="run")` and `@parent.group(fallback_command="run")` work with no change to `decorators.py`, because the decorator forwards `**attrs` to the class.
-- `CommandCollection` and any `Group` subclass accept the keyword for the same reason (`**kwargs` is forwarded).
-- The docstring of `Group` gets a `:param fallback_command:` entry and a `.. versionchanged:: 8.6.0` note.
+    def __init__(
+        self,
+        name: str | None = None,
+        commands=None,
+        invoke_without_command: bool = False,
+        no_args_is_help: bool | None = None,
+        subcommand_metavar: str | None = None,
+        chain: bool = False,
+        result_callback=None,
+        fallback_command: str | None = None,   # NEW, placed after result_callback, before **kwargs
+        **kwargs,
+    ) -> None: ...
+```
 
-## 2. Behaviour
+- `fallback_command` is the *registered name* of a subcommand, meaning the key in `Group.commands` or whatever `get_command(ctx, name)` accepts. It is not a Command object.
+- It is stored unchanged as `self.fallback_command`.
+- It is reachable through `@click.group(fallback_command="run")`, `Group.group(...)` and `CommandCollection(..., fallback_command=...)`, because all of these forward keyword arguments to `Group.__init__`.
+- The attribute may be reassigned after construction (`g.fallback_command = "run"`). It is read at resolution time. The chain check below runs only in `__init__`.
+- No other public name is added. `Group.resolve_command(self, ctx, args)` keeps its signature and return type `tuple[str | None, Command | None, list[str]]`.
 
-In this section "the group" is a non-chain `Group` with `fallback_command="run"`. The fallback is looked up with `self.get_command(ctx, name)`, so `CommandCollection` sources and subclass overrides of `get_command` are honoured. The lookup is exact and case-sensitive.
+## 2. Construction rules
 
-The group's own options and arguments are parsed first, exactly as today. `Group.allow_interspersed_args` stays `False`, so parsing of the group stops at the first non-option token. Let `rest` be what remains.
+1. If `chain=True` and `fallback_command is not None`, `Group.__init__` raises `TypeError("fallback_command cannot be combined with chain=True.")`. This is the exact message. It is raised during construction, so there is no exit code.
+2. `no_args_is_help` default: when `no_args_is_help is None` and `fallback_command is not None`, it becomes `False`. Otherwise the existing rule applies (`not invoke_without_command`). An explicit `no_args_is_help=True` is honoured, so `cli` with no args shows help exactly as it does today.
+3. `subcommand_metavar` default: when `subcommand_metavar is None`, `chain` is false and `fallback_command is not None`, the metavar is `"[COMMAND] [ARGS]..."`. The command token is optional in that case. Explicit values are untouched. Behaviour without a fallback is unchanged.
+4. The name is not validated at construction. `""` and unregistered names are accepted there. Commands may be added later.
 
-1. **Known subcommand.** `cli sub1 x` invokes `sub1` with `['x']`, exactly as before. A real subcommand always wins, even if the fallback has the same name as another token.
-2. **Unknown first token.** `cli unknown a b` invokes the fallback command `run` with args `['unknown', 'a', 'b']`. The unknown token is NOT consumed, and the list is passed unchanged. The group callback runs first, once. `ctx.invoked_subcommand` is `"run"`.
-3. **No arguments.** `cli` (empty `rest`) invokes the fallback with args `[]`. This replaces both "Missing command." and the automatic help.
-   - Without an explicit `no_args_is_help`, `Group.__init__` sets `no_args_is_help = False` when `fallback_command` is not `None`. The normal default stays `not invoke_without_command`.
-   - If the caller explicitly passes `no_args_is_help=True`, that wins. `cli` with no arguments then behaves exactly as today (`NoArgsIsHelpError`, help shown).
-4. **`invoke_without_command=True` and no args.** The group callback runs once, then the fallback runs. `ctx.invoked_subcommand` is `"run"` (not `None`). The result callback receives the fallback's return value, not the group callback's. For a group with a fallback, `invoke_without_command` therefore only matters for `subcommand_metavar` (see below).
-5. **Option-looking tokens.**
-   - An option that the group does not know, such as `cli --flag`, still raises `NoSuchOption` ("No such option: --flag", exit code 2) during group parsing, exactly as today. The fallback never sees it.
-   - After `--` the token reaches `rest`. `cli -- --weird` therefore invokes `run` with `['--weird']`.
-   - A lone `-` also reaches `rest` and goes to the fallback.
-   - Inside `resolve_command`, an option-looking token that is not a command goes straight to the fallback. The existing "re-parse so `--help` is handled" step is skipped when a fallback is configured and resolvable.
-6. **`--help`.**
-   - `cli --help` is consumed by the group and shows the group help, unchanged.
-   - `cli unknown --help` hands `--help` to the fallback, because the group stops parsing at `unknown`. It shows the fallback's help, with `command_path` `cli run`.
-7. **Fallback context.**
-   - The fallback context is created with `cmd.make_context("run", args, parent=ctx)`.
-   - `sub_ctx.info_name == "run"` (the configured name, not the unknown token).
-   - `sub_ctx.command_path == "cli run"` (group path plus fallback name).
-   - `auto_envvar_prefix` (for example `PFX_RUN_...`) and `default_map["run"]` apply to the fallback as they would for an explicit `cli run`.
-8. **Fallback that is itself a group.** The args are handed to it as for any subcommand. Its own `NoSuchCommand` or fallback logic applies.
-9. **Fallback not registered.** If `fallback_command` is set but `get_command` returns `None`, and the fallback would be needed (unknown first token or empty args), `resolve_command` raises `click.UsageError("Default command 'x' is not registered.", ctx=ctx)`. The message is `f"Default command {name!r} is not registered."`.
-   - The exit code is 2.
-   - It is raised at resolution time, never at construction. The error is raised before the group callback runs.
-   - Example (group `cli` with no params, `fallback_command="x"`, invoked as `cli`):
-     ```
-     Usage: cli [OPTIONS] [COMMAND] [ARGS]...
-     Try 'cli --help' for help.
+## 3. Resolution behaviour
 
-     Error: Default command 'x' is not registered.
-     ```
-   - If the first token IS a registered command, no error occurs even when the fallback is missing.
-10. **`resolve_command` return value.** For a fallback resolution it returns `(self.fallback_command, fallback_cmd, list(args))` with the full original list. `token_normalize_func` is applied only to the lookup of the user's token, never to `fallback_command`.
-11. **Resilient parsing** (`ctx.resilient_parsing`, as used in shell completion).
-    - The fallback is used the same way if it resolves.
-    - If it does not resolve, no exception is raised. `resolve_command` returns `(None, None, args[1:])` (an empty list if `args` is empty), as today.
-    - `args` may be empty, so `resolve_command` must not index `args[0]` blindly when a fallback is configured.
+The fallback applies only when `fallback_command is not None` **and** `ctx.resilient_parsing` is `False`. When it applies, `resolve_command` returns `(fallback_name, fallback_cmd, full_args)`.
 
-### Chain mode
+- `fallback_name` is the `fallback_command` string.
+- `fallback_cmd` is `self.get_command(ctx, fallback_command)`.
+- `full_args` is the original `args` list. The unknown token is NOT consumed and the list is not modified. A copy (`list(args)`) is acceptable.
 
-`Group(chain=True, fallback_command=<any str>)`, including `@click.group(chain=True, fallback_command="x")`, raises `TypeError("fallback_command cannot be combined with chain=True.")` from `__init__`.
+`Group.invoke` changes as follows. The existing `if not ctx._protected_args:` block (the `invoke_without_command` and "Missing command." handling) is skipped when `fallback_command is not None`. Control goes to the normal non-chain path with `args == []`. Consequently:
 
-- The check runs whenever `fallback_command is not None`.
-- It runs before the existing `RuntimeError` about optional arguments in chain mode.
-- Chain behaviour is otherwise untouched. Setting `.chain = True` or `.fallback_command` after construction is not re-validated.
+- The group callback runs exactly once, via the normal `super().invoke(ctx)` in the subcommand path.
+- `ctx.invoked_subcommand` is the fallback name.
+- The fallback is then invoked.
+- The result callback, if any, receives the fallback's return value.
+- This holds whether `invoke_without_command` is `True` or `False`. With a fallback, the "no subcommand" case never occurs.
 
-### Usage line
+Cases (group `cli` with subcommands `run` and `sub1`, `fallback_command="run"`):
 
-If `subcommand_metavar` is not given and `fallback_command is not None` (and not chain), the default metavar is the optional form `"[COMMAND] [ARGS]..."`, the same as for `invoke_without_command=True`. An explicit `subcommand_metavar` is respected.
+| Invocation | Outcome |
+|---|---|
+| `cli sub1 x` | `sub1` invoked with args `['x']`. Unchanged. |
+| `cli unknown a b` | `run` invoked with args `['unknown','a','b']` (the `run` context parses these as its own arguments). |
+| `cli` (no args) | group callback runs, then `run` is invoked with args `[]`. Help is not shown. |
+| `cli run x` | `run` invoked via normal resolution with `['x']`. The token is consumed. |
+| `cli --group-opt v unknown a` | group option parsed by the group, then `run` gets `['unknown','a']`. |
+| `cli --help` | group help, handled by the group parser before resolution. |
+| `cli unknown --help` | with `allow_interspersed_args=False`, `--help` is not consumed by the group, so `run` receives `['unknown','--help']`. It shows `run`'s help or errors per `run`'s own parsing. |
+| `cli --flag` (unknown option) | the group parser raises `NoSuchOption` (exit code 2) before resolution, as today. |
+| `cli -- --flag` | the group parser drops `--` and leaves `['--flag']`. `run` receives `['--flag']` instead of a `NoSuchOption` error. |
+| `cli --flag` with `context_settings={"ignore_unknown_options": True}` on the group | the unknown option stays in the group's remaining args, so `run` receives `['--flag']`. |
+| `cli ""` | `run` receives `['']`. |
 
-### Help listing
+Other details:
 
-In `Group.format_commands`, the row of the visible command whose listed name equals `self.fallback_command` gets the suffix `" [default]"` appended to its short-help text.
+- Name matching: the first token is first looked up with `get_command`. If that fails and `ctx.token_normalize_func` is set, the normalized token is tried. Only if both fail does the fallback apply. The args passed on are the ORIGINAL tokens, not normalized. The fallback name itself is never normalized.
+- The fallback may itself be a `Group`. Resolution then continues inside it with the full args.
+- `CommandCollection`: the fallback name is looked up through `get_command`, so commands from sources work.
+- Sub-context: it is created by the existing code `cmd.make_context(cmd_name, args, parent=ctx)`, so `info_name == fallback_name`. `command_path` is `"<prog> <fallback_name>"`, and the group's usage pieces are included as usual. `default_map[fallback_name]` and `auto_envvar_prefix` expansion use the fallback name.
 
-- The suffix is appended after the short help is computed (and truncated), so it is never truncated.
-- If the short help is empty, the help column is just `"[default]"`.
-- A deprecated command shows `"text (DEPRECATED) [default]"`.
-- A hidden fallback command is not listed, and nothing changes for it.
-- If the fallback name is not registered, nothing is added.
-- Example:
-  ```
-  Commands:
-    run   Run a file. [default]
-    stop  Stop it.
-  ```
+## 4. Errors
 
-### `to_info_dict`
+- The fallback applies but `get_command(ctx, fallback_command)` returns `None`. `resolve_command` raises `UsageError("Default command '<name>' is not registered.", ctx=ctx)`, where `<name>` is `fallback_command` inserted literally with no `repr` quoting. The exception type is `click.UsageError`, not `NoSuchCommand`. In standalone mode the exit code is 2 and stderr contains `Error: Default command 'x' is not registered.` This error is raised only when resolution actually needs the fallback. If the first token matches a real command, there is no error. A group whose fallback is never needed is never checked.
+- With `fallback_command` unset, all existing errors (`NoSuchCommand`, `Missing command.`, etc.) are unchanged.
+- `chain=True` combined with a fallback: see section 2, rule 1.
 
-`Group.to_info_dict(ctx)` always contains the key `"fallback_command"`. Its value is the configured string, or `None`. The existing keys (including `commands` and `chain`) are unchanged.
+## 5. Help and introspection
 
-## 3. Messages and exceptions
+- `Group.format_commands`: for the row whose command name equals `fallback_command`, the help text becomes `f"{short_help} [default]"`. If the short help is empty, the text is `"[default]"` with no leading space. The short help is computed with the existing `limit` first and the suffix is appended after. Hidden fallback commands are not listed, so there is no suffix. Other rows are unchanged.
+- Usage line: uses the optional metavar from section 2, rule 3.
+- `Group.to_info_dict(ctx)`: the key `"fallback_command"` (value: the string) is added ONLY when `fallback_command is not None`. For groups without it the dict is exactly as before.
 
-| Situation | Exception | Exact text | Exit code |
-|---|---|---|---|
-| Fallback names an unregistered command | `click.UsageError` | `Default command 'x' is not registered.` | 2 |
-| `chain=True` with `fallback_command` | `TypeError` | `fallback_command cannot be combined with chain=True.` | not applicable (raised at construction) |
-| Unknown group-level option | `click.NoSuchOption` (existing) | `No such option: --flag` | 2 |
+## 6. Non-goals
 
-The fallback command's own errors (extra arguments, missing arguments) are reported by click as usual.
+- No support for `chain=True` (only the constructor error).
+- No shell-completion changes. When `ctx.resilient_parsing` is true, resolution ignores the fallback and behaves as before. Completion therefore does not offer the fallback's options or arguments for unknown tokens.
+- No new decorator parameters or CLI flags beyond the `fallback_command` keyword that `@group(...)` already forwards through kwargs. No change to `Command`.
+- No validation of the name at construction or on attribute assignment. No suggestions or fuzzy matching. No change to `NoSuchCommand`.
+- `Context` gets no new attributes.
 
-## 4. Edge cases
+## 7. Backwards compatibility
 
-- `fallback_command=""` (empty string) is not `None`, so the feature is active. It resolves to a command named `""` and normally raises "Default command '' is not registered.". No special-casing.
-- `fallback_command=None` (the default) means the feature is off.
-- The fallback command is also reachable explicitly (`cli run f.txt`). Explicit and implicit invocation give the same result.
-- Repeating or reordering: there is exactly one fallback. It is resolved once per invocation.
-- `required`, `envvar` and `default` of the group's own parameters are processed as before, before the fallback is chosen.
-- Shell completion: `Group.shell_complete` is unchanged and does not treat the fallback specially. Completion of arguments after an unknown token goes through `resolve_command` and so completes the fallback's parameters.
+For any group with `fallback_command=None`, everything is unchanged: parsing, invocation, `resolve_command` return values and errors, the `no_args_is_help` default, the default `subcommand_metavar`, help output, `to_info_dict()` (no new key), repr, and shell completion. All existing tests must pass unmodified.
 
-## 5. Non-goals
+## 8. Docs and changelog
 
-- No support for `chain=True`.
-- No multiple or ordered fallbacks.
-- No fuzzy or prefix matching and no "did you mean" changes.
-- No new decorator (such as `@group.default_command`).
-- No validation at construction time that the fallback is registered.
-- No environment-variable or `default_map` way to set the fallback.
-- No changes to `Group.get_command` or `list_commands`, to the `Command` class, to `Context` or `decorators.py`, or to completion listing.
-- No new `Context` attributes.
-
-## 6. Backwards compatibility
-
-When `fallback_command` is `None` (the default), behaviour is byte-for-byte unchanged:
-
-- `NoSuchCommand` for unknown commands.
-- "Missing command." for no args without `invoke_without_command`.
-- The `no_args_is_help` default.
-- The `subcommand_metavar` default.
-- The help output.
-- The `to_info_dict` output, apart from the one new key.
-- The signatures of `resolve_command` and `invoke`.
-
-Existing positional and keyword arguments of `Group.__init__` keep their order and meaning.
-
-## 7. Documentation and changelog
-
-- `docs/commands-and-groups.md`: add a "Default Command" subsection under "Groups", after "Group Invocation Without Command". It shows `tool file.txt` meaning `tool run file.txt`, notes that chain mode is unsupported, and notes that `--help` before the token shows the group help.
-- `CHANGES.md`: add a new top section `## Version 8.6.0` marked `Unreleased`, with one bullet for the new `Group` `fallback_command` parameter.
+- `docs/commands-and-groups.md`: add a subsection "Default Command" under Groups with an example (`tool file.txt` meaning `tool run file.txt`). It should state the unchanged-args rule, the `[default]` help suffix and the chain restriction.
+- `CHANGES.md`: add an entry at the top, in a new unreleased version section above 8.5.1, mentioning `Group(fallback_command=...)`.
+- Add `.. versionadded::` / `:param fallback_command:` to the `Group` docstring.

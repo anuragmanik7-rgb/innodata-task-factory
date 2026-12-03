@@ -4,22 +4,56 @@
   {
    "round": 1,
    "disputes": [],
-   "patch_lines": 178,
+   "patch_lines": 182,
    "feature_tests": {
-    "total": 31,
+    "total": 28,
     "failed": 0
    },
-   "regressions": 6
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "revise",
+    "issues": [
+     {
+      "file": "src/click/termui.py",
+      "what": "The new user-facing string `_(\"Too many invalid attempts ({n}).\")` is wrapped in the gettext function `_`, which the contract doesn't ask for. If no translation exists, the result is the same, but the message is added to the translation catalogue without the contract specifying it.",
+      "why": "The contract specifies `message == \"Too many invalid attempts (N).\"` exactly, and wrapping it for translation could change the message in non-English locales and break that contract. It also adds a new translatable string that the contract does not call for."
+     }
+    ]
+   }
   },
   {
    "round": 2,
    "disputes": [],
-   "patch_lines": 236,
+   "patch_lines": 160,
    "feature_tests": {
-    "total": 31,
+    "total": 28,
     "failed": 0
    },
    "regressions": 0,
+   "patch_review": {
+    "verdict": "revise",
+    "issues": [
+     {
+      "file": "src/click/termui.py",
+      "what": "The patch adds `:param max_attempts:` and `.. versionadded:: 8.6.0` entries to neither the `prompt` docstring nor the overload section. The contract requires the docstring to gain a `:param max_attempts:` entry and a versionadded note, and the diff touches only the signatures and the logic.",
+      "why": "The contract explicitly requires the docstring entry. A maintainer would not merge a new public parameter that is undocumented in the API docs, since the docs are generated from the docstring."
+     }
+    ]
+   }
+  },
+  {
+   "round": 3,
+   "disputes": [],
+   "patch_lines": 192,
+   "feature_tests": {
+    "total": 28,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
    "ok": true
   }
  ]

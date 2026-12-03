@@ -1,0 +1,185 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..9a2e8a4 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,9 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add `Group(fallback_command=...)`, which names a subcommand that is invoked with the unchanged arguments when no command matches, and is marked `[default]` in help.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md
+index 1ce9360..cf0255c 100644
+--- a/docs/commands-and-groups.md
++++ b/docs/commands-and-groups.md
+@@ -159,6 +159,28 @@ nested under it.
+     invoke(cli, prog_name='tool', args=['sync'])
+ ```
+ 
++### Default Command
++
++Pass `fallback_command="run"` to a group to name a subcommand that handles
++anything the group does not recognize. With such a group, `tool file.txt` means
++`tool run file.txt`. The unmatched arguments are passed to the default command
++unchanged, so the first token is not consumed. Running the group without
++arguments invokes the default command instead of showing help, unless
++`no_args_is_help=True` is given. In the group's help, the default command is
++marked with a `[default]` suffix. A default command cannot be combined with
++`chain=True`; doing so raises a `TypeError`.
++
++```python
++@click.group(fallback_command="run")
++def tool():
++    pass
++
++@tool.command(context_settings={"ignore_unknown_options": True})
++@click.argument("args", nargs=-1)
++def run(args):
++    click.echo(args)
++```
++
+ ### Group Separation
+ 
+ Command {ref}`parameters` attached to a command belong only to that command.
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..035a555 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1689,8 +1689,15 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param fallback_command: Registered name of a subcommand to invoke when the
++        first argument does not match any command, or when no arguments are
++        given. The unmatched arguments are passed on unchanged. Cannot be
++        combined with ``chain``.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
++    .. versionadded:: 8.6.0
++        The ``fallback_command`` parameter.
++
+     .. versionchanged:: 8.0
+         The ``commands`` argument can be a list of command objects.
+ 
+@@ -1725,6 +1732,7 @@ class Group(Command):
+     invoke_without_command: bool
+     subcommand_metavar: str
+     chain: bool
++    fallback_command: str | None
+     _result_callback: t.Callable[..., t.Any] | None
+ 
+     def __init__(
+@@ -1738,10 +1746,17 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        fallback_command: str | None = None,
+         **kwargs: t.Any,
+     ) -> None:
++        if chain and fallback_command is not None:
++            raise TypeError("fallback_command cannot be combined with chain=True.")
++
+         super().__init__(name, **kwargs)
+ 
++        #: Name of the subcommand used when no command matches.
++        self.fallback_command = fallback_command
++
+         if commands is None:
+             commands = {}
+         elif isinstance(commands, abc.Sequence):
+@@ -1751,7 +1766,7 @@ class Group(Command):
+         self.commands = commands
+ 
+         if no_args_is_help is None:
+-            no_args_is_help = not invoke_without_command
++            no_args_is_help = not invoke_without_command and fallback_command is None
+ 
+         self.no_args_is_help = no_args_is_help
+         self.invoke_without_command = invoke_without_command
+@@ -1764,7 +1779,7 @@ class Group(Command):
+                     subcommand_metavar = "[COMMAND1] [ARGS]... [COMMAND2 [ARGS]...]..."
+                 else:
+                     subcommand_metavar = "COMMAND1 [ARGS]... [COMMAND2 [ARGS]...]..."
+-            elif invoke_without_command:
++            elif invoke_without_command or fallback_command is not None:
+                 subcommand_metavar = "[COMMAND] [ARGS]..."
+             else:
+                 subcommand_metavar = "COMMAND [ARGS]..."
+@@ -1798,6 +1813,10 @@ class Group(Command):
+                 commands[name] = command.to_info_dict(sub_ctx)
+ 
+         info_dict.update(commands=commands, chain=self.chain)
++
++        if self.fallback_command is not None:
++            info_dict["fallback_command"] = self.fallback_command
++
+         return info_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+@@ -1997,6 +2016,12 @@ class Group(Command):
+             rows = []
+             for subcommand, cmd in commands:
+                 help = cmd.get_short_help_str(limit)
++
++                if self.fallback_command is not None and (
++                    subcommand == self.fallback_command
++                ):
++                    help = f"{help} [default]" if help else "[default]"
++
+                 rows.append((subcommand, help))
+ 
+             if rows:
+@@ -2023,7 +2048,7 @@ class Group(Command):
+                 value = ctx.invoke(self._result_callback, value, **ctx.params)
+             return value
+ 
+-        if not ctx._protected_args:
++        if not ctx._protected_args and self.fallback_command is None:
+             if self.invoke_without_command:
+                 # No subcommand was invoked, so the result callback is
+                 # invoked with the group return value for regular
+@@ -2088,6 +2113,12 @@ class Group(Command):
+     def resolve_command(
+         self, ctx: Context, args: list[str]
+     ) -> tuple[str | None, Command | None, list[str]]:
++        fallback = self.fallback_command
++        use_fallback = fallback is not None and not ctx.resilient_parsing
++
++        if use_fallback and not args:
++            return self._resolve_fallback(ctx, args)
++
+         cmd_name = make_str(args[0])
+ 
+         # Get the command
+@@ -2105,12 +2136,27 @@ class Group(Command):
+         # an option we want to kick off parsing again for arguments to
+         # resolve things like --help which now should go to the main
+         # place.
++        if cmd is None and use_fallback:
++            return self._resolve_fallback(ctx, args)
++
+         if cmd is None and not ctx.resilient_parsing:
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)
+         return cmd_name if cmd else None, cmd, args[1:]
+ 
++    def _resolve_fallback(
++        self, ctx: Context, args: list[str]
++    ) -> tuple[str | None, Command | None, list[str]]:
++        name = self.fallback_command
++        assert name is not None
++        cmd = self.get_command(ctx, name)
++
++        if cmd is None:
++            raise UsageError(f"Default command '{name}' is not registered.", ctx=ctx)
++
++        return name, cmd, list(args)
++
+     def shell_complete(self, ctx: Context, incomplete: str) -> list[CompletionItem]:
+         """Return a list of completions for the incomplete value. Looks
+         at the names of options, subcommands, and chained

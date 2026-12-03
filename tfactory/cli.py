@@ -76,6 +76,15 @@ def cmd_run(args) -> int:
     return 0 if len(summary["built"]) >= args.count else 1
 
 
+def cmd_offline_check(args) -> int:
+    from .stages import validate
+
+    spec = json.loads((config.ROOT / "specs" / "generated" / f"{args.id}.json").read_text(encoding="utf-8"))
+    result = validate.offline_check(spec, f"tfactory-{args.id}:verifier", config.ROOT / "evidence" / args.id)
+    print(json.dumps({"id": args.id, **{k: result[k] for k in ("tests", "passed")}, "failed": result["failed"][:5]}))
+    return 0 if result["passed"] else 1
+
+
 def cmd_report(args) -> int:
     from .stages import report
 
@@ -130,6 +139,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--count", type=int, default=5)
     p.add_argument("--out", default="tasks")
     p.set_defaults(fn=cmd_run)
+
+    p = sub.add_parser("offline-check", help="run a task's feature tests with Docker networking disabled")
+    p.add_argument("--id", required=True)
+    p.set_defaults(fn=cmd_offline_check)
 
     p = sub.add_parser("report", help="write the static HTML evidence report to report/index.html")
     p.add_argument("--out", default="tasks")

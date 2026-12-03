@@ -68,6 +68,20 @@ def run_agent(task_dir: Path, agent: str, out_dir: Path, evidence: Path) -> dict
     return {"agent": agent, "reward": reward, "seconds": elapsed, "exit_code": proc.returncode}
 
 
+def offline_check(spec: dict, image: str, evidence: Path) -> dict:
+    """Guide: no test may need external network. Run the feature tests with the reference solution and Docker networking disabled."""
+    from .. import runner
+
+    targets = list(spec["feature_files"])
+    outcomes = runner.run_suite(image, patch=spec["solution_patch"], feature_files=spec["feature_files"], targets=targets, offline=True)
+    mine = {k: v for k, v in outcomes.items() if k.startswith(tuple(targets))}
+    failed = sorted(k for k, v in mine.items() if v != "passed")
+    result = {"network": "disabled (docker run --network none)", "tests": len(mine), "failed": failed, "passed": bool(mine) and not failed}
+    evidence.mkdir(parents=True, exist_ok=True)
+    (evidence / "offline.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return result
+
+
 def validate(task_dir: Path, work_dir: Path, evidence: Path) -> dict:
     sandbox.check_docker()
     report = {"task": task_dir.name, "harbor": harbor_version()}

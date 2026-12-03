@@ -36,7 +36,7 @@ prepare -> mine -> select -> [ synthesize -> package -> validate -> mutate ] x u
 | select | the model ranks candidates on realism, precise specifiability and testability | a diversity gate admits a candidate only if its feature area differs from every chosen one and source-file overlap and interface-vocabulary similarity stay under limits |
 | synthesize | contract, tests, reference patch, instruction, review (section 3) | the patch is a real `git diff`; tests run in the container; see below |
 | package | renders the Harbor task folder | linter-style spec checks; test lists derived inside the pinned image from repeated runs |
-| validate | `harbor lint`, then the judges' exact commands for `nop` and `oracle` | the task is accepted only if lint is clean, `nop` = 0.0 and `oracle` = 1.0 |
+| validate | `harbor lint`, then the judges' exact commands for `nop` and `oracle`; then the feature tests again with Docker networking disabled (`--network none`) | accepted only if lint is clean, `nop` = 0.0, `oracle` = 1.0 and every feature test passes offline |
 | mutate | mutation testing of the reference solution | recorded as evidence |
 | report | static HTML summary | |
 
@@ -53,7 +53,8 @@ A candidate that fails at any point is discarded and the next candidate in the q
 3. **Reference solution.** A third call writes the change as exact-text edit blocks. The pipeline applies them to the base files in a
    scratch git repository and takes `git diff` as the solution patch, so the patch always applies with `git apply`. The patch is run
    in the verifier image: the feature tests must pass, then the entire existing suite must still pass. Failures are fed back to the
-   solver (up to four rounds). If the solver reports that a failing test contradicts the contract, the tests are regenerated with that
+   solver (up to five rounds). A maintainer-style review call then rejects a patch that contains workarounds written only to keep existing tests passing
+   (for example an overridden `__eq__`); the objection goes back to the solver. If the solver reports that a failing test contradicts the contract, the tests are regenerated with that
    objection. Edits are restricted to `src/`, `docs/` and `CHANGES.md`; `tests/` can never be touched by the solution.
 4. **Instruction.** The task description is written from the contract and the final tests, then checked: it must not contain test file or
    function names or a diff.
@@ -102,3 +103,25 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
   fairness review, mutation score) are what we rely on, not the model's judgement alone.
 * Mutation survivors may be equivalent mutants; the score is indicative.
 * Manual fixes: see `docs/MANUAL_FIXES.md`.
+
+## 9. Results of the final run (starting commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1, click 8.5.1)
+
+`tfactory run --count 5` built these five tasks. Every figure is read from `evidence/` (see `evidence/run-summary.json` and `report/index.html`).
+
+| Task | Feature area | fail_to_pass | pass_to_pass | nop / oracle | Mutants killed | Solver rounds |
+|---|---|---|---|---|---|---|
+| bytesize-param-type | parameter types | 66 | 2435 | 0.0 / 1.0 | 38 of 40 | 2 |
+| option-requires-if | option rules | 29 | 2436 | 0.0 / 1.0 | 31 of 32 | 1 |
+| group-default-command | group behaviour | 42 | 2435 | 0.0 / 1.0 | 33 of 34 | 4 |
+| prompt-max-attempts | prompting | 26 | 2436 | 0.0 / 1.0 | 18 of 18 | 3 |
+| pass-parent-obj | context lifecycle | 26 | 2435 | 0.0 / 1.0 | 16 of 16 | 3 |
+
+* `harbor lint` is clean for all five; all feature tests also pass with the network disabled (`evidence/<task>/offline.json`).
+* Variation: five different feature areas; the largest pairwise overlap of changed source files is 0.5 and the largest interface-vocabulary similarity is 0.16.
+* Discarded candidates in this run (replaced automatically, listed with reasons in `evidence/run-summary.json`): `default-map-from-json-file` and
+  `help-option-groups` (reference solution did not converge in five rounds), `echo-table` (description still left test assertions unpinned after revisions),
+  and three candidates skipped by the diversity gate because their feature area was already taken.
+* Model usage across the whole development (mining, two full runs, repair loops): 153 calls to `claude-sonnet-5-5`, 3.79 M input and 0.44 M output tokens,
+  11.99 USD of the 50 USD cap (`evidence/llm_ledger.jsonl`). Building one task takes about six to eight minutes of wall-clock time.
+* An earlier run produced a different set of tasks; it exposed two defects that were fixed in the pipeline before this run (a reference patch that used an
+  overridden `__eq__` to keep existing tests passing, and a model reply format the parser rejected). The task folders of that run were replaced by this run's; the earlier run's evidence stays in git history (commit `7dd792e`).

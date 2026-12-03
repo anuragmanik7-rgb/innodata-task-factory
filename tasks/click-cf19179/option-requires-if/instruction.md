@@ -1,118 +1,139 @@
 Add `needs_options` and `conflicts_with_options` to `click.Option`
 
-Some commands have options that only make sense together (`--a` needs `--b`) or that exclude each other (`--a` and `--b`). Today this has to be checked by hand inside the command function or in callbacks. By then, parameter processing is finished and the error does not look like a normal click usage error. This request adds declarative support on `Option` so that click reports these violations as ordinary usage errors.
+Today click has no declarative way to say "this option only makes sense together with that one" or "these two options cannot be combined". Authors write the check by hand inside the command body, which runs after parsing and produces inconsistent error messages. This request adds two keyword arguments on `click.Option` (also usable through `@click.option(...)`, which forwards its keywords to `Option`) that declare such rules. Click enforces them during `Command.parse_args` with a standard usage error.
 
 ## Requirements
 
-### New arguments and attributes
+### New keyword arguments
 
-`click.core.Option.__init__` gains two keyword parameters, placed after `deprecated` and before `**attrs`:
+`click.Option.__init__` accepts two new keyword parameters, placed after `deprecated` and before `**attrs`:
 
-- `needs_options: cabc.Sequence[str] | None = None`
-- `conflicts_with_options: cabc.Sequence[str] | None = None`
+```python
+needs_options: cabc.Sequence[str] | None = None,
+conflicts_with_options: cabc.Sequence[str] | None = None,
+```
 
-All existing parameters keep their order and defaults. Both are also accepted through `@click.option(...)`.
-
-- Each value is a sequence of parameter **names**, meaning the `Parameter.name` of another parameter of the same command (for example `"b"` for `--b`, `"output_file"` for `--output-file`, `"v"` for an option declared as `"-v", "--v"`, using click's normal name inference). Option spellings such as `"--b"` are not accepted as references.
-- `None` is stored as `[]`. Otherwise the value is stored as `list(value)`, keeping declared order and duplicates. The attributes are `self.needs_options` and `self.conflicts_with_options`, both `list[str]`.
-- If either argument is a `str` or `bytes`, `__init__` raises `TypeError` with exactly one of these messages:
-  - `'needs_options' must be a sequence of parameter names, not a string.`
-  - `'conflicts_with_options' must be a sequence of parameter names, not a string.`
-- Elements are not validated at construction time.
-- `Option.to_info_dict()` gains the keys `"needs_options"` and `"conflicts_with_options"`, each a list copy of the attribute (`[]` when unset). All other keys are unchanged. `Argument` and `Parameter.to_info_dict` are unchanged (an Argument's info dict has no such keys). Arguments cannot hold rules, but they can be referenced by name.
+- Each entry is a parameter name, i.e. the value of `Parameter.name` (for example `"b"` for `--b`, `"output_dir"` for `--output-dir`). Entries are not option spellings such as `"--b"`.
+- `Argument` does not gain these keywords; `click.Argument(["src"], needs_options=["b"])` keeps raising its normal `TypeError` for an unexpected keyword.
 - Nothing new is exported from `click/__init__.py`.
 
-### When the rules are checked
+### New attributes
 
-The check happens inside `Command.parse_args`, after every parameter has been processed (the loop calling `handle_parse_result`) and after the existing UNSET to None conversion, and **before** the "Got unexpected extra argument" check. It runs when the command that owns the options parses its own arguments: a group's rules run when the group parses, a subcommand's rules when that subcommand parses. `Group` inherits this behaviour. Errors raised while processing parameters (for example a `MissingParameter` for `required=True`, or a `BadParameter`) therefore win over this feature. `--help` is eager and exits before the check, so `cli --a 1 --help` still shows help and exits 0. Help output is unchanged and gets no new text.
+- `Option.needs_options` and `Option.conflicts_with_options` are both `list[str]`.
+- Each is `[]` when the argument is `None` or empty. Otherwise it is `list(argument)`, preserving order and duplicates (for example `("b", "c", "b")` gives `["b", "c", "b"]`).
 
-When `ctx.resilient_parsing` is true, nothing in this feature runs (no unknown-name check, no requirement check, no conflict check).
+### Construction-time validation
 
-### Definition of "given"
+If either argument is a `str` (a bare string rather than a sequence of strings), `Option.__init__` raises `TypeError` with exactly one of these messages:
 
-A parameter is **given** if `ctx.get_parameter_source(param.name)` is `ParameterSource.COMMANDLINE` or `ParameterSource.ENVIRONMENT`. Any other source (`DEFAULT`, `DEFAULT_MAP`, `PROMPT`, or none) means not given. Consequences:
+- `'needs_options' must be a sequence of parameter names, not a string.`
+- `'conflicts_with_options' must be a sequence of parameter names, not a string.`
 
-- A default on the holder does not trigger its rules. A default on a referenced option does not satisfy a requirement.
-- Environment variable values count as given on either side.
-- Values from `default_map` do not count as given. Values obtained from a prompt do not count as given either: an option with `prompt=True` that is filled in by the prompt is not given, so its rules do not trigger (for example the command still runs and exits 0). Prompting itself still happens as before.
-- For `--flag/--no-flag`, either spelling counts as given.
-- A `count` option that was not passed has source DEFAULT, so it is not given. For example, with `--a` declared with `needs_options=["v"]` and `-v, --v` declared with `count=True`, running `--a 1` without `-v` fails with `Option '--a' requires '-v'.` (the name of that option is `v`, and its hint is its first declared spelling `-v`). `multiple` and `nargs` do not change the definition, which depends only on the source.
-- For options sharing one `name` (feature switches), the source recorded for that name is used.
+No other validation happens at construction time. Names are resolved at parse time.
 
-A **holder** is any `Option` in `self.get_params(ctx)` that is given.
+### When rules are evaluated
 
-### Unknown names
+Rules are evaluated inside `Command.parse_args` (groups and subcommands are covered because `Group.parse_args` calls it through `super()`). The order of steps is:
 
-This check covers **every** `Option` in `self.get_params(ctx)`, whether or not it is given (not only holders). It is the first step of the rule check, performed before any requirement or conflict rule is evaluated, and after parameter processing. For each such option, in `get_params` order, check its `needs_options` first and then its `conflicts_with_options`. Every name must equal the `name` of some parameter in that same list. It runs even if no option at all is given (for example with empty arguments) and no rule would trigger. The first unknown name raises:
+1. The existing `no_args_is_help` check (unchanged).
+2. Name validation (see below). Runs before the parser is built, and only when `ctx.resilient_parsing` is false. It runs regardless of which options were given, so an unknown name raises even when the command is invoked with no arguments.
+3. The normal parsing and `handle_parse_result` loop, including the existing conversion of `UNSET` to `None` in `ctx.params` (unchanged).
+4. The rule check. It runs after step 3 and before the existing "Got unexpected extra argument" error. It is skipped entirely when `ctx.resilient_parsing` is true.
 
-`TypeError("Option '--a' refers to unknown parameter 'zzz'.")`
+Since step 4 follows step 3, errors raised while processing parameters (type errors, `MissingParameter`, callback errors) come first. For example, a missing `required=True` option reports `Missing option ...` rather than a rule error, and the output of that failure does not contain a rule error message.
 
-where `'--a'` is the hint of the option holding the bad reference (hint rules below). This is a programmer error, not a `UsageError`. It propagates out of `main()` and appears in `CliRunner.invoke(...).exception`. Names refer only to parameters of the same command, so a subcommand cannot reference its group's options: even if the group option was given, the subcommand's reference to it is an unknown name and the `TypeError` is raised when the subcommand parses. Parameters with an empty name cannot be referenced.
+### What counts as "given"
 
-A name referring to the option itself is valid. A self-need is always satisfied when the option is given. A self-conflict raises the conflict error, with the option's hint twice, when the option is given.
+A parameter is given when `ctx.get_parameter_source(name)` is `ParameterSource.COMMANDLINE` or `ParameterSource.ENVIRONMENT`. Any other source (`DEFAULT`, `DEFAULT_MAP`, `PROMPT`, or `None`) means not given. Only the source is inspected, never the value:
 
-### Evaluation order and errors
+- A flag whose environment variable is set to a false value (e.g. `A=0`) still has source `ENVIRONMENT`, so it counts as given, even with no command line arguments.
+- The same test applies to rule targets. A default, a `default_map` entry (for example one supplied via `CliRunner.invoke(..., default_map=...)`) or a prompt does not satisfy a `needs_options` entry, and a `default_map` entry for the declaring option does not trigger its rules.
+- `multiple=True` options are given if they appeared at least once or their envvar produced a value; an unpassed one (value `()`, source `DEFAULT`) is not given. `count=True` options and flags follow the same source test; an unpassed `-v` is not given. For example, with `-v` (count, `needs_options=["m"]`) and `--m` (multiple): no args runs; `-v` alone fails with exit code 2; `-v --m x` runs.
+- For feature-switch groups (several options sharing one name), source is tracked per name, so "given" is evaluated by name.
 
-After the unknown-name check, holders are evaluated in the order of `self.get_params(ctx)` (declaration order, help option last), not command-line order. Each holder's rules are fully evaluated before the next holder's:
+Targets are looked up among `self.get_params(ctx)` by `Parameter.name`. A target may be an `Argument`, any option, the automatic help option (`_click_default_help`), or the shared name of a feature-switch group.
 
-1. Walk its `needs_options` in declared order. The first name that is not given raises the requirement error.
-2. Only if no requirement failed, walk `conflicts_with_options` in declared order. The first name that is given raises the conflict error.
+### Rule check (step 4)
 
-Only the first violation is ever raised. So a later holder's requirement error never appears if an earlier holder raises a conflict. Duplicate names in a list have no extra effect.
+Walk `self.get_params(ctx)` in order (declaration order, with the help option last). Consider only `Option` instances that are given and have at least one rule. For each such option:
 
-Both errors are `click.UsageError` raised with `ctx=ctx`. In standalone mode they exit with code 2 and print the usual usage block, for example:
+1. For each name in `needs_options`, in list order: if that target is not given, fail with the requirement error.
+2. For each name in `conflicts_with_options`, in list order: if that target is given, fail with the conflict error.
 
-```
-Usage: cli [OPTIONS]
-Try 'cli --help' for help.
+The first violation found is raised; later ones are not reported. An option that is not given has none of its rules checked. Needs are checked before conflicts for the same option, so if both a requirement and a conflict are violated, only the requirement error appears (the output does not contain the conflict message).
 
-Error: Option '--a' requires '--b'.
-```
+If two options declare a conflict with each other, the one declared first produces the error, so exactly one error is reported regardless of the order the user typed the flags (the other option's message does not appear).
 
-Messages:
+Errors are raised via `ctx.fail(message)` (a `click.UsageError` with the context), so the exit code is 2 in standalone mode. The normal usage lines (starting with `Usage:`) precede the `Error: ...` line; everything goes to stderr, and the error line is the last line of it.
+
+### Messages
 
 - Requirement: `Option '--a' requires '--b'.`
 - Conflict: `Option '--a' cannot be used together with '--b'.`
 
-A parameter's hint inside the quotes is `param.opts[0]` if it has `opts` (the first declared spelling exactly as written, so `-a, --alpha` gives `'-a'`, and `"-v", "--v"` gives `'-v'`). Otherwise it is `param.human_readable_name`. This applies to Arguments (for example `'src'` for an argument named `src`). Do not use `get_error_hint`, so there is no env var suffix and no `" / "` join.
+In standalone mode stderr ends with, e.g., `Error: Option '--a' requires '--b'.` Under `click.testing.CliRunner`, where stderr is mixed into the result output by default, the output therefore contains both the `Usage:` text and the `Error: ...` line. Rule errors are `click.UsageError` instances, so non-standalone callers can catch them as such.
 
-Symmetric conflicts are reported once. If `--a` and `--b` each declare the other and both are given, only the first holder in declaration order raises. If `--b` is declared first, the message is `Option '--b' cannot be used together with '--a'.`
+### Hints used in messages
 
-`Context.invoke` and `Context.forward` do not go through `parse_args`, so the rules are not enforced there.
+The hint for a parameter:
+
+- For an `Option`: the first entry of `opts` that starts with `--`; if none, `opts[0]`; if `opts` is empty, the `name`.
+- For an `Argument`: its `human_readable_name` (the metavar, or the upper-cased name).
+
+Examples: `@option("-a", "--alpha")` gives `--alpha`; `@option("--shout/--no-shout")` gives `--shout`; `@option("-x")` gives `-x`; `Argument("src")` gives `SRC`. The hint does not include envvar text and does not use `get_error_hint`. In messages, both the declaring option's hint and the target's hint are wrapped in single quotes.
+
+### Name validation (programmer errors)
+
+At step 2, for every `Option` in `self.get_params(ctx)` that has rules, check each entry of `needs_options` first, then `conflicts_with_options`, in declaration order of options; the first problem found is raised:
+
+- If no parameter of this command has that name: `TypeError("Option '--a' refers to unknown parameter 'zzz'.")`
+- If the entry equals the option's own name: `TypeError("Option '--a' refers to itself.")`
+
+`'--a'` is the declaring option's hint and `'zzz'` is the entry exactly as written. This is a plain `TypeError`: it propagates out of `main()` even in standalone mode and is not converted to a usage error (under `CliRunner.invoke` it is available as the result's `exception`). It is not raised when `ctx.resilient_parsing` is true. `get_params()`, `to_info_dict()` and help generation never raise it.
+
+### Other interactions
+
+- Rules apply per command. A group's option rule does not see its subcommand's options, and vice versa. For example, a group option `--a` with `needs_options=["b"]` and a group option `--b` still fails with the requirement error when `--b` is only passed to a subcommand.
+- `resilient_parsing=True` (e.g. shell completion, or `make_context(..., resilient_parsing=True)`): no name validation and no rule check, even with unknown names or violated rules; nothing is raised, and parsed values are still produced normally (e.g. `--a 1` yields `ctx.params["a"] == "1"`).
+- `Context.invoke` / `Context.forward` do not go through `parse_args`, so rules are not enforced there.
+- `--help` exits during step 3 with exit code 0 and normal help output, so rules are never evaluated and no rule error appears. Click's own help output is unchanged by this feature and rules are not mentioned in it.
+- Help text, usage line, `repr` and shell completion are unchanged; rules are not shown in help.
+- A command with no rules behaves as before: for example, `--a 1` on a command with plain `--a` and `--b` options exits 0 and the command body sees `a="1"`, `b=None`.
+
+### `to_info_dict`
+
+`Option.to_info_dict()` adds the keys `"needs_options"` and `"conflicts_with_options"` (each a `list[str]`, copies of the attributes) only when at least one list is non-empty. When that happens both keys are present, with `[]` for the unused one. When both are empty, the dict is identical to the current output.
 
 ## Examples
 
 ```python
 @click.command()
-@click.option('--a', needs_options=['b'])
-@click.option('--b')
-def cli(a, b): click.echo(f'{a}|{b}')
+@click.option("--a", needs_options=["b"])
+@click.option("--b")
+def cli(a, b): ...
 ```
 
-- `[]` prints `None|None` (exit 0)
-- `['--b','1']` prints `None|1`
-- `['--a','1','--b','2']` and `['--b','2','--a','1']` print `1|2`
-- `['--a','1']` exits 2 with `Error: Option '--a' requires '--b'.`
-- `['--a','1','extra']` gives the requirement error, not the extra-argument error.
+| args | result |
+|---|---|
+| (none) | runs |
+| `--a 1` | exit 2, `Error: Option '--a' requires '--b'.` |
+| `--a 1 --b 2` | runs |
+| `--b 2` | runs |
 
-```python
-@click.option('--a', conflicts_with_options=['b'])
-@click.option('--b')
-```
-
-`--a 1 --b 2` exits 2 with `Error: Option '--a' cannot be used together with '--b'.`. Giving only one of them succeeds.
-
-```python
-@click.option('--a', needs_options=['zzz'])
-```
-
-Even with no arguments, this raises `TypeError("Option '--a' refers to unknown parameter 'zzz'.")`.
+- With `@option("--b", envvar="B")` and `B=2` in the environment, `--a 1` runs.
+- `@option("--a", default="x", needs_options=["b"])` with no args runs (a default does not trigger the rule).
+- `@option("--b", default="x")` with `--a 1` fails with the requirement error.
+- `@option("--a", conflicts_with_options=["b"])` with `--a 1 --b 2`: exit 2, `Error: Option '--a' cannot be used together with '--b'.` With only one of them it runs.
+- `needs_options=["b", "c"]` with only `--a`: error names `--b`; with `--a --b`: error names `--c`.
+- `--a` with `needs_options=["b"]` and `conflicts_with_options=["c"]`, given `--a --c` and no `--b`: the requirement error is raised.
+- Mutual conflict (`--a` and `--b` each conflicting with the other), given `--b 1 --a 2`: only `Option '--a' cannot be used together with '--b'.`
+- `@option("--a", needs_options=["src"])` with `@argument("src", required=False)`: `--a 1` without the argument fails with `Option '--a' requires 'SRC'.`; `--a 1 f` runs.
+- `--a 1 extra` on a command that takes no arguments and where `--a` needs a missing `--b` reports the requirement error, not the unexpected-extra-argument error.
 
 ## Constraints
 
-- Do not modify or delete existing tests, except that existing tests comparing a full `Option.to_info_dict()` must be updated to include the two new keys with `[]`.
-- Commands that do not use the new arguments behave exactly as before.
-- Keep the change focused. Follow project style (type annotations, docstrings, `from __future__ import annotations`).
-- Add a `.. versionadded:: 8.5.1` note and `:param` entries for both arguments to the `Option` docstring.
-- Docs: add a `## Dependent Options` section to `docs/options.md` with one example for each argument and a note that "given" means command line or environment only, not defaults.
-- Changelog: add this bullet under the topmost version entry (8.5.1) in `CHANGES.md`: "Add `needs_options` and `conflicts_with_options` to {class}`Option` to declare options that must be given together with, or cannot be given together with, another option."
+- Do not modify or delete existing tests; existing tests must pass unchanged.
+- Commands that do not use the new keywords must behave exactly as before (info dicts, help, repr, errors, exit codes).
+- Keep the change focused; follow the project's style (type annotations, docstrings, `from __future__ import annotations`). Existing `Option` subclasses that pass `**attrs` through must keep working.
+- Out of scope: rules declared on `Argument`s, value-conditional or "at least one/exactly one of" rules, automatic symmetry, help-text or completion changes, new exception classes or `ParameterSource` values, transitive requirements, enforcement through `invoke`/`forward`.
+- Documentation: add a section titled "Dependent and conflicting options" to `docs/options.md` covering both keywords, the rule for what counts as given, the messages and the resilient-parsing note. Add an entry to `CHANGES.md` in a new unreleased top section (`## Version 8.6.0`, `Unreleased`) mentioning `needs_options` and `conflicts_with_options`.

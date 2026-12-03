@@ -1,0 +1,34 @@
+FAILED tests/test_pass_parent_obj.py::test_current_context_not_searched - Att...
+FAILED tests/test_pass_parent_obj.py::test_direct_call_errors_propagate - Att...
+FAILED tests/test_pass_parent_obj.py::test_stacked_with_pass_obj - AttributeE...
+FAILED tests/test_pass_parent_obj.py::test_help_unchanged_by_decorators - Att...
+26 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.61s
+feature tests passed: 0/26
+regression tests failing: 0/2435
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_ancestor_param_basic[args0-v=True\n] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_ancestor_param_basic[args1-v=False\n] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_ancestor_param_error_when_missing -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_current_context_not_searched -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_default_none_is_honored -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_direct_call_errors_propagate -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_empty_name_never_matches -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_expose_value_false_not_found -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_found_value_not_replaced_by_default[0] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_found_value_not_replaced_by_default[False] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_found_value_not_replaced_by_default[None] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_found_value_not_replaced_by_default[] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_help_unchanged_by_decorators -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_multiple_option_and_envvar -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_names_match_python_param_names_exactly -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_nearest_ancestor_wins -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_only_root_defines_param -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_parent_context_basic[args0-cli:True\n] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_parent_context_basic[args1-cli:False\n] -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_parent_context_error_in_root -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_root_command_default_and_error -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_stack_option_above -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_stack_option_below -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_stacked_with_pass_obj -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_three_levels_parent_context_is_mid -> failed
+  FEATURE-FAIL tests/test_pass_parent_obj.py::test_wrapper_keeps_name_and_doc -> failed
+reward: 0.0

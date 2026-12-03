@@ -36,6 +36,9 @@ def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Pa
     if not report["passed"]:
         raise RuntimeError(f"validation matrix failed: nop={report['nop']['reward']} oracle={report['oracle']['reward']} lint_ok={report['lint']['ok']}")
 
+    offline = validate.offline_check(spec, f"tfactory-{cand['id']}:verifier", evidence)
+    if not offline["passed"]:
+        raise RuntimeError(f"feature tests need the network or fail offline: {offline['failed'][:5]}")
     mutation = mutate.run(spec, state, evidence)
     return {
         "id": cand["id"], "axis": cand["axis"], "task_dir": str(task_dir), "lists": lists,

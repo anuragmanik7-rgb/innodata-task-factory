@@ -3,24 +3,29 @@
   "verdict": "revise",
   "gaps": [
    {
-    "test": "test_unknown_name_typeerror",
-    "asserts": "An unknown name raises TypeError even when no option is given (args is []), with exactly the stated message",
-    "missing_or_conflicting": "The description says the unknown-name check runs even if no option is given, but also says holders are visited in params order. This is ambiguous about whether the check covers every option or only holders. The test relies on the check covering non-given options."
+    "test": "test_needs_basic / many tests using the `runner` fixture",
+    "asserts": "Tests request a `runner` pytest fixture and assert on `r.output` containing the stderr error text and \"Usage:\"",
+    "missing_or_conflicting": "The description never says a `runner` fixture exists or that it is a CliRunner with stderr mixed into output. The only thing it pins is that stderr ends with the `Error:` line. This is a test-environment assumption, not something an agent can know from the description."
    },
    {
-    "test": "test_group_options_not_visible_to_subcommand",
-    "asserts": "A subcommand option referencing a group option name raises TypeError, even though the group option --g was given",
-    "missing_or_conflicting": "This is stated (a subcommand cannot reference its group's options). However, it is not stated that the TypeError arises when the subcommand parses, only that it propagates from main, so it is mostly pinned."
+    "test": "test_resilient_parsing_skips_everything",
+    "asserts": "make_context with resilient_parsing=True and needs_options=['b','zzz'] succeeds, and ctx.params['a'] == '1'",
+    "missing_or_conflicting": "This is mostly pinned by the description. The one thing left open is whether `ctx.params['a']` is the string '1'. That follows from normal parsing, so this is only a minor gap."
    },
    {
-    "test": "test_count_not_passed_is_not_given",
-    "asserts": "Message hint is '-v' for the option declared as `\"-v\", \"--v\"` with name 'v'",
-    "missing_or_conflicting": "The hint rule (opts[0]) covers this, but the test depends on the name resolving to 'v' from `-v`/`--v`, which is standard click name inference."
+    "test": "test_unknown_name_type_error / test_unknown_conflict_name_type_error / test_self_reference_type_error",
+    "asserts": "The TypeError is captured on `r.exception` from CliRunner.invoke. The messages are exact strings.",
+    "missing_or_conflicting": "The messages are pinned. The description says the TypeError propagates out of main(), and CliRunner captures it, so this is fine. One edge case is left open: for an unknown name on a command with no args, the validation must run even when no option is given. The description says validation happens at step 2 regardless of given state, so this is pinned."
    },
    {
-    "test": "test_prompt_not_given",
-    "asserts": "With prompt=True and input 'v\\n', the command exits 0 and outputs 'v|None'",
-    "missing_or_conflicting": "This is pinned only by the line that the PROMPT source does not count as given. The prompt text is not specified, but the test uses a substring check, so it is fine."
+    "test": "test_flag_env_false_counts_as_given",
+    "asserts": "A flag with envvar A=0 and no CLI args triggers the requirement error",
+    "missing_or_conflicting": "This is pinned by the description. However, the test sets the env through CliRunner(env=...), and the envvar is passed to a flag, which relies on existing click behaviour. This is not a real gap."
+   },
+   {
+    "test": "test_count_and_multiple_given",
+    "asserts": "`-v` with a count option that is not given counts as not given. `-v` passed once with `--m` missing gives exit 2. `-v --m x` gives exit 0.",
+    "missing_or_conflicting": "This is pinned by the description. The description says nothing about a multiple option's `()` default having a source of DEFAULT, but that follows from the source rule, so it is not a real gap."
    }
   ]
  },
@@ -28,9 +33,14 @@
   "verdict": "revise",
   "gaps": [
    {
-    "test": "test_count_not_passed_is_not_given",
-    "asserts": "The message is `Option '--a' requires '-v'.` for an option declared as `\"-v\", \"--v\"`, whose name is `v`.",
-    "missing_or_conflicting": "The description says the hint is `opts[0]`, the first declared spelling, and gives `'-v'` for this case, so the message is pinned. The test is fine. The only open question is whether a `count` option's DEFAULT source is reliably recorded, and the description does say a count option that was not passed is not given."
+    "test": "test_needs_basic / test_count_and_multiple_given / many others using the `runner` fixture",
+    "asserts": "Tests take a `runner` fixture (def test_needs_basic(runner), test_conflict_basic(runner), test_help_bypasses_rules(runner), test_no_rules_unchanged_behaviour(runner))",
+    "missing_or_conflicting": "The description does not mention a `runner` fixture. The environment only says click's own tests/ directory is present, and that is where a conftest would live. It does not say the hidden tests are placed there, so the dependency is not pinned."
+   },
+   {
+    "test": "test_help_bypasses_rules",
+    "asserts": "`--a 1 --help` exits 0, output contains 'Usage:' and does not contain 'requires'",
+    "missing_or_conflicting": "The description says --help exits during step 3 and no rule error appears. That fits the assertions, but the substring 'requires' is also checked against help text. Nothing says help text is free of the word 'requires'. This is a minor test fragility, not a description gap."
    }
   ]
  },

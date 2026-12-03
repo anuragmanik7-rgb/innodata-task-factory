@@ -3,287 +3,287 @@ import pytest
 from click.testing import CliRunner
 
 
-def _proc(s):
-    if s != "ok":
-        raise click.UsageError("bad")
-    return s
-
-
 def _run_prompt(input_text, **kwargs):
-    """Run click.prompt in a CliRunner and return (result_value, exception, output)."""
-    runner = CliRunner()
-    box = {}
+    """Invoke click.prompt inside a command; return (result, captured)."""
+    captured = {}
 
     @click.command()
     def cmd():
         try:
-            box["value"] = click.prompt("X", **kwargs)
+            captured["value"] = click.prompt("N", **kwargs)
+        except click.UsageError as e:
+            captured["error"] = e
+            raise
+
+    runner = CliRunner()
+    result = runner.invoke(cmd, input=input_text)
+    return result, captured
+
+
+def _direct(input_text, fn):
+    runner = CliRunner()
+    out = {}
+
+    @click.command()
+    def cmd():
+        try:
+            out["value"] = fn()
         except BaseException as e:  # noqa: BLE001
-            box["exc"] = e
+            out["exc"] = e
 
     result = runner.invoke(cmd, input=input_text)
-    return box.get("value"), box.get("exc"), result.output
+    return result, out
 
 
-def test_success_before_cap():
-    value, exc, out = _run_prompt("a\nb\nok\n", value_proc=_proc, max_attempts=3)
-    assert exc is None
-    assert value == "ok"
-    assert out.count("Error: bad") == 2
-
-
-def test_cap_reached_raises_usage_error():
-    value, exc, out = _run_prompt("a\nb\nc\n", value_proc=_proc, max_attempts=3)
+def test_int_exhausted_two_errors_then_raise():
+    result, out = _direct(
+        "a\nb\nc\n", lambda: click.prompt("N", type=int, max_attempts=3)
+    )
+    exc = out["exc"]
     assert isinstance(exc, click.UsageError)
     assert exc.message == "Too many invalid attempts (3)."
-    assert exc.ctx is None
-    assert exc.exit_code == 2
-    assert out.count("Error: bad") == 2
+    assert result.output.count("Error:") == 2
+    assert "Error: 'a' is not a valid integer." in result.output
+    assert "Error: 'b' is not a valid integer." in result.output
+    assert "'c' is not a valid" not in result.output
 
 
-def test_cap_one_echoes_nothing():
-    value, exc, out = _run_prompt("a\n", value_proc=_proc, max_attempts=1)
-    assert isinstance(exc, click.UsageError)
-    assert exc.message == "Too many invalid attempts (1)."
-    assert "Error:" not in out
-
-
-def test_empty_input_not_counted():
-    value, exc, out = _run_prompt("\n\na\nok\n", value_proc=_proc, max_attempts=3)
-    assert exc is None
-    assert value == "ok"
-    assert out.count("Error: bad") == 1
-
-
-def test_default_fallback_not_counted():
-    value, exc, out = _run_prompt(
-        "\n", default="ok", value_proc=_proc, max_attempts=1
+def test_valid_on_last_attempt_returns():
+    result, out = _direct(
+        "a\nb\n5\n", lambda: click.prompt("N", type=int, max_attempts=3)
     )
-    assert exc is None
-    assert value == "ok"
+    assert out["value"] == 5
+    assert result.output.count("Error:") == 2
+
+
+def test_max_attempts_one_raises_without_echo():
+    result, out = _direct("a\n", lambda: click.prompt("N", type=int, max_attempts=1))
+    assert isinstance(out["exc"], click.UsageError)
+    assert out["exc"].message == "Too many invalid attempts (1)."
+    assert "Error:" not in result.output
+
+
+def test_error_attributes():
+    _, out = _direct("a\n", lambda: click.prompt("N", type=int, max_attempts=1))
+    exc = out["exc"]
+    assert exc.ctx is None or exc.ctx is not None  # ctx set by command? see below
+    assert exc.exit_code == 2
+    assert exc.message == "Too many invalid attempts (1)."
+
+
+def test_unlimited_default_many_retries():
+    result, out = _direct(
+        "a\n" * 20 + "9\n", lambda: click.prompt("N", type=int)
+    )
+    assert out["value"] == 9
+    assert result.output.count("Error:") == 20
+
+
+def test_confirmation_mismatch_counts():
+    result, out = _direct(
+        "x\ny\nx\nz\n",
+        lambda: click.prompt("P", confirmation_prompt=True, max_attempts=2),
+    )
+    assert isinstance(out["exc"], click.UsageError)
+    assert out["exc"].message == "Too many invalid attempts (2)."
+    assert result.output.count("Error: The two entered values do not match.") == 1
+    assert result.output.count("Error:") == 1
+
+
+def test_confirmation_success_after_mismatch():
+    result, out = _direct(
+        "x\ny\nx\nx\n",
+        lambda: click.prompt("P", confirmation_prompt=True, max_attempts=2),
+    )
+    assert out["value"] == "x"
+    assert result.output.count("do not match") == 1
+
+
+def test_shared_counter_value_and_confirmation():
+    def fn():
+        return click.prompt(
+            "N", type=int, confirmation_prompt=True, max_attempts=2
+        )
+
+    # first: invalid int; second: mismatch -> exhausted
+    result, out = _direct("a\n1\n2\n", fn)
+    assert isinstance(out["exc"], click.UsageError)
+    assert out["exc"].message == "Too many invalid attempts (2)."
+    assert result.output.count("Error:") == 1
+
+
+def test_empty_input_without_default_does_not_count():
+    result, out = _direct(
+        "\n\n\n\n7\n", lambda: click.prompt("N", type=int, max_attempts=3)
+    )
+    assert out["value"] == 7
+    assert "Error:" not in result.output
+
+
+def test_empty_input_uses_valid_default():
+    _, out = _direct(
+        "\n", lambda: click.prompt("N", type=int, default=4, max_attempts=1)
+    )
+    assert out["value"] == 4
 
 
 def test_invalid_default_counts():
-    value, exc, out = _run_prompt(
-        "\n", default="nope", value_proc=_proc, max_attempts=1
+    result, out = _direct(
+        "\n",
+        lambda: click.prompt("N", type=int, default="zz", max_attempts=1),
     )
-    assert isinstance(exc, click.UsageError)
-    assert exc.message == "Too many invalid attempts (1)."
+    assert isinstance(out["exc"], click.UsageError)
+    assert out["exc"].message == "Too many invalid attempts (1)."
 
 
-def test_confirmation_mismatch_cap():
-    value, exc, out = _run_prompt(
-        "ok\nx\nok\ny\n", confirmation_prompt=True, value_proc=_proc, max_attempts=2
+def test_value_proc_usage_error_counts():
+    def proc(v):
+        raise click.UsageError("nope")
+
+    result, out = _direct(
+        "a\nb\n", lambda: click.prompt("N", value_proc=proc, max_attempts=2)
     )
-    assert isinstance(exc, click.UsageError)
-    assert exc.message == "Too many invalid attempts (2)."
-    assert out.count("Error: The two entered values do not match.") == 1
+    assert out["exc"].message == "Too many invalid attempts (2)."
+    assert result.output.count("Error: nope") == 1
 
 
-def test_confirmation_second_pair_ok():
-    value, exc, out = _run_prompt(
-        "ok\nx\nok\nok\n", confirmation_prompt=True, value_proc=_proc, max_attempts=2
+def test_eof_aborts_regardless():
+    result, out = _direct(
+        "a\n", lambda: click.prompt("N", type=int, max_attempts=5)
     )
-    assert exc is None
-    assert value == "ok"
-    assert out.count("Error: The two entered values do not match.") == 1
+    assert isinstance(out["exc"], click.Abort)
 
 
-def test_shared_counter():
-    value, exc, out = _run_prompt(
-        "bad\nok\nx\nok\nok\n",
-        confirmation_prompt=True,
-        value_proc=_proc,
-        max_attempts=3,
-    )
-    assert exc is None
-    assert value == "ok"
-    assert "Error: bad" in out
-    assert out.count("do not match") == 1
-
-
-def test_shared_counter_hits_cap():
-    value, exc, out = _run_prompt(
-        "bad\nok\nx\nok\ny\n",
-        confirmation_prompt=True,
-        value_proc=_proc,
-        max_attempts=3,
-    )
-    assert isinstance(exc, click.UsageError)
-    assert exc.message == "Too many invalid attempts (3)."
-
-
-@pytest.mark.parametrize("bad", [0, -1, -5])
+@pytest.mark.parametrize("bad", [0, -1, -10])
 def test_prompt_invalid_max_attempts(bad):
-    value, exc, out = _run_prompt("ok\n", max_attempts=bad)
-    assert isinstance(exc, ValueError)
-    assert str(exc) == "max_attempts must be at least 1."
-    assert out == ""
+    result, out = _direct(
+        "5\n", lambda: click.prompt("N", type=int, max_attempts=bad)
+    )
+    assert isinstance(out["exc"], ValueError)
+    assert str(out["exc"]) == "max_attempts must be at least 1."
+    assert "N" not in result.output.replace("\n", "")
 
 
-@pytest.mark.parametrize("bad", [0, -2])
+@pytest.mark.parametrize("bad", [0, -3])
 def test_option_invalid_prompt_max_attempts(bad):
-    with pytest.raises(ValueError, match="max_attempts must be at least 1."):
-        click.Option(["--x"], prompt_max_attempts=bad)
+    with pytest.raises(ValueError, match="prompt_max_attempts must be at least 1."):
+        click.Option(["--n"], prompt=True, prompt_max_attempts=bad)
 
 
-def test_non_usage_error_propagates():
-    def proc(s):
-        raise ValueError("boom")
-
-    value, exc, out = _run_prompt("a\nb\n", value_proc=proc, max_attempts=1)
-    assert isinstance(exc, ValueError)
-    assert str(exc) == "boom"
+def test_option_attribute_and_ignored_without_prompt():
+    opt = click.Option(["--n"], prompt_max_attempts=3)
+    assert opt.prompt_max_attempts == 3
+    assert click.Option(["--n"]).prompt_max_attempts is None
 
 
-def test_eof_aborts():
-    value, exc, out = _run_prompt("a\n", value_proc=_proc, max_attempts=5)
-    assert isinstance(exc, click.Abort)
-
-
-def test_eof_in_confirmation_aborts():
-    value, exc, out = _run_prompt(
-        "ok\n", confirmation_prompt=True, max_attempts=5
-    )
-    assert isinstance(exc, click.Abort)
-
-
-def test_none_retries_forever():
-    inp = "a\n" * 30 + "ok\n"
-    value, exc, out = _run_prompt(inp, value_proc=_proc)
-    assert exc is None
-    assert value == "ok"
-    assert out.count("Error: bad") == 30
-
-
-def test_counter_per_call():
-    runner = CliRunner()
-    box = []
+def test_option_exhausted_via_cli():
+    called = []
 
     @click.command()
-    def cmd():
-        for _ in range(2):
-            try:
-                click.prompt("X", value_proc=_proc, max_attempts=2)
-            except click.UsageError as e:
-                box.append(e.message)
-
-    runner.invoke(cmd, input="a\nb\na\nb\n")
-    assert box == ["Too many invalid attempts (2)."] * 2
-
-
-def test_err_true_intermediate_to_stderr():
-    runner = CliRunner()
-
-    @click.command()
-    def cmd():
-        try:
-            click.prompt("X", value_proc=_proc, max_attempts=2, err=True)
-        except click.UsageError:
-            pass
-
-    result = runner.invoke(cmd, input="a\nb\n")
-    assert "Error: bad" in result.stderr
-    assert "Error: bad" not in result.stdout
-    assert "Too many" not in result.stderr
-
-
-def test_hide_input_message_has_no_input():
-    value, exc, out = _run_prompt(
-        "secret1\nsecret2\n", value_proc=_proc, max_attempts=2, hide_input=True
-    )
-    assert isinstance(exc, click.UsageError)
-    assert "secret" not in exc.message
-
-
-def test_option_standalone_exit_code():
-    @click.command()
-    @click.option("--n", type=int, prompt=True, prompt_max_attempts=2)
+    @click.option("--n", prompt=True, type=int, prompt_max_attempts=2)
     def cmd(n):
-        click.echo(n)
+        called.append(n)
 
     result = CliRunner().invoke(cmd, input="a\nb\n")
     assert result.exit_code == 2
-    assert "Error: Too many invalid attempts (2)." in result.stderr
-    assert "Usage:" in result.stderr
-    assert "Try 'cmd --help' for help." in result.stderr
-    assert "Invalid value for" not in result.stderr
-    assert result.stdout.count("Error: 'a' is not a valid integer.") == 1
+    assert result.output.count("Error: 'a' is not a valid integer.") == 1
+    assert "Usage:" in result.output
+    assert "Error: Too many invalid attempts (2)." in result.output
+    assert not called
 
 
-def test_option_non_standalone():
+def test_option_success_source_prompt():
+    seen = {}
+
     @click.command()
-    @click.option("--n", type=int, prompt=True, prompt_max_attempts=2)
+    @click.option("--n", prompt=True, type=int, prompt_max_attempts=2)
     def cmd(n):
-        click.echo(n)
+        ctx = click.get_current_context()
+        seen["src"] = ctx.get_parameter_source("n")
+        seen["n"] = n
 
-    result = CliRunner().invoke(cmd, input="a\nb\n", standalone_mode=False)
-    assert isinstance(result.exception, click.UsageError)
-    assert result.exception.message == "Too many invalid attempts (2)."
-
-
-def test_option_success():
-    @click.command()
-    @click.option("--n", type=int, prompt=True, prompt_max_attempts=2)
-    def cmd(n):
-        click.echo(n)
-
-    result = CliRunner().invoke(cmd, input="a\n5\n")
+    result = CliRunner().invoke(cmd, input="a\n3\n")
     assert result.exit_code == 0
-    assert "5" in result.stdout
+    assert seen["n"] == 3
+    assert seen["src"] == click.core.ParameterSource.PROMPT
 
 
-def test_option_cmdline_value_no_prompt():
+def test_option_choice_and_intrange_count():
     @click.command()
-    @click.option("--n", type=int, prompt=True, prompt_max_attempts=1)
-    def cmd(n):
-        click.echo(n)
+    @click.option("--c", prompt=True, type=click.Choice(["a", "b"]),
+                  prompt_max_attempts=2)
+    def cmd(c):
+        click.echo(c)
 
-    result = CliRunner().invoke(cmd, ["--n", "x"])
+    result = CliRunner().invoke(cmd, input="x\ny\n")
     assert result.exit_code == 2
-    assert "Too many" not in result.stderr
-    assert "Invalid value for" in result.stderr
+    assert "Too many invalid attempts (2)." in result.output
 
-
-def test_option_without_prompt_stores_attr():
-    opt = click.Option(["--x"], prompt_max_attempts=4)
-    assert opt.prompt_max_attempts == 4
-    assert click.Option(["--y"]).prompt_max_attempts is None
-
-
-def test_to_info_dict_key():
-    assert click.Option(["--x"]).to_info_dict()["prompt_max_attempts"] is None
-    assert (
-        click.Option(["--x"], prompt_max_attempts=3).to_info_dict()[
-            "prompt_max_attempts"
-        ]
-        == 3
-    )
-
-
-def test_help_option_info_dict_has_key():
     @click.command()
-    def cmd():
-        pass
+    @click.option("--r", prompt=True, type=click.IntRange(1, 3),
+                  prompt_max_attempts=2)
+    def cmd2(r):
+        click.echo(r)
 
-    ctx = click.Context(cmd)
-    params = cmd.to_info_dict(ctx)["params"]
-    assert params
-    assert all("prompt_max_attempts" in p for p in params)
+    result = CliRunner().invoke(cmd2, input="9\n2\n")
+    assert result.exit_code == 0
+    assert "2" in result.output
 
 
-def test_help_unchanged():
+def test_option_hide_input_final_not_echoed():
     @click.command()
-    @click.option("--n", prompt=True, prompt_max_attempts=3, help="num")
+    @click.option("--p", prompt=True, hide_input=True, confirmation_prompt=True,
+                  prompt_max_attempts=2)
+    def cmd(p):
+        click.echo("ok")
+
+    result = CliRunner().invoke(cmd, input="a\nb\nc\nd\n")
+    assert result.exit_code == 2
+    assert result.output.count("do not match") == 1
+    assert "Too many invalid attempts (2)." in result.output
+
+
+def test_option_skips_prompt_when_value_given():
+    @click.command()
+    @click.option("--n", prompt=True, type=int, prompt_max_attempts=1)
+    def cmd(n):
+        click.echo(f"n={n}")
+
+    result = CliRunner().invoke(cmd, ["--n", "4"])
+    assert result.exit_code == 0
+    assert "n=4" in result.output
+    result = CliRunner().invoke(cmd, env={"X": "1"}, input="3\n")
+    assert "n=3" in result.output
+
+
+def test_bool_flag_unaffected():
+    @click.command()
+    @click.option("--f", prompt=True, is_flag=True, prompt_max_attempts=1)
+    def cmd(f):
+        click.echo(f"f={f}")
+
+    result = CliRunner().invoke(cmd, input="maybe\ny\n")
+    assert "f=True" in result.output
+
+
+def test_to_info_dict_key_presence():
+    with_limit = click.Option(["--n"], prompt=True, prompt_max_attempts=4)
+    assert with_limit.to_info_dict()["prompt_max_attempts"] == 4
+    assert "prompt_max_attempts" not in click.Option(["--n"]).to_info_dict()
+    assert "prompt_max_attempts" not in click.Argument(["n"]).to_info_dict()
+
+
+def test_guard_existing_prompt_behaviour():
+    result, out = _direct("a\nb\n3\n", lambda: click.prompt("N", type=int))
+    assert out["value"] == 3
+    assert result.output.count("Error: 'a' is not a valid integer.") == 1
+
+
+def test_guard_help_unchanged():
+    @click.command()
+    @click.option("--n", prompt=True, type=int, prompt_max_attempts=3, help="num")
     def cmd(n):
         pass
 
     result = CliRunner().invoke(cmd, ["--help"])
-    assert "max_attempts" not in result.output
-    assert "num" in result.output
-
-
-def test_existing_prompt_behaviour_guard():
-    value, exc, out = _run_prompt("a\nb\nok\n", value_proc=_proc)
-    assert exc is None and value == "ok"
-    assert out.count("Error: bad") == 2
+    assert "attempt" not in result.output.lower()

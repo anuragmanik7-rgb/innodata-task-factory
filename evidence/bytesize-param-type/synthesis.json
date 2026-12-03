@@ -4,9 +4,9 @@
   {
    "round": 1,
    "disputes": [],
-   "patch_lines": 201,
+   "patch_lines": 213,
    "feature_tests": {
-    "total": 68,
+    "total": 67,
     "failed": 0
    },
    "regressions": 1
@@ -14,12 +14,16 @@
   {
    "round": 2,
    "disputes": [],
-   "patch_lines": 182,
+   "patch_lines": 191,
    "feature_tests": {
-    "total": 68,
+    "total": 67,
     "failed": 0
    },
    "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
    "ok": true
   }
  ]

@@ -3,130 +3,127 @@ import pytest
 from click.testing import CliRunner
 
 
-def _need_cli():
+def make_cli(a_kwargs=None, b_kwargs=None, extra=None):
     @click.command()
-    @click.option("--a", needs_options=["b"])
-    @click.option("--b")
+    @click.option("--a", **(a_kwargs or {}))
+    @click.option("--b", **(b_kwargs or {}))
     def cli(a, b):
-        click.echo(f"{a}|{b}")
+        click.echo(f"a={a} b={b}")
 
     return cli
 
 
-def _conflict_cli():
-    @click.command()
-    @click.option("--a", conflicts_with_options=["b"])
-    @click.option("--b")
-    def cli(a, b):
-        click.echo(f"{a}|{b}")
-
-    return cli
+def test_attributes_defaults():
+    opt = click.Option(["--a"])
+    assert opt.needs_options == []
+    assert opt.conflicts_with_options == []
 
 
-@pytest.mark.parametrize(
-    ("args", "output"),
-    [
-        ([], "None|None\n"),
-        (["--b", "1"], "None|1\n"),
-        (["--a", "1", "--b", "2"], "1|2\n"),
-        (["--b", "2", "--a", "1"], "1|2\n"),
-    ],
-)
-def test_needs_success(args, output):
-    result = CliRunner().invoke(_need_cli(), args)
-    assert result.exit_code == 0
-    assert result.output == output
+def test_attributes_preserve_order_and_duplicates():
+    opt = click.Option(
+        ["--a"], needs_options=("b", "c", "b"), conflicts_with_options=["d", "d"]
+    )
+    assert opt.needs_options == ["b", "c", "b"]
+    assert opt.conflicts_with_options == ["d", "d"]
+    assert isinstance(opt.needs_options, list)
 
 
-def test_needs_failure_message():
-    result = CliRunner().invoke(_need_cli(), ["--a", "1"])
-    assert result.exit_code == 2
-    assert "Usage: cli [OPTIONS]" in result.output
-    assert "Error: Option '--a' requires '--b'." in result.output
+def test_empty_sequences_become_empty_lists():
+    opt = click.Option(["--a"], needs_options=(), conflicts_with_options=[])
+    assert opt.needs_options == []
+    assert opt.conflicts_with_options == []
 
 
-def test_conflict_failure_and_ok():
-    runner = CliRunner()
-    result = runner.invoke(_conflict_cli(), ["--a", "1", "--b", "2"])
-    assert result.exit_code == 2
-    assert "Error: Option '--a' cannot be used together with '--b'." in result.output
-    assert runner.invoke(_conflict_cli(), ["--a", "1"]).exit_code == 0
-    assert runner.invoke(_conflict_cli(), ["--b", "1"]).exit_code == 0
+def test_needs_string_rejected():
+    with pytest.raises(TypeError) as ei:
+        click.Option(["--a"], needs_options="b")
+    assert str(ei.value) == (
+        "'needs_options' must be a sequence of parameter names, not a string."
+    )
 
 
-def test_default_on_holder_does_not_trigger():
-    @click.command()
-    @click.option("--a", default="x", needs_options=["b"])
-    @click.option("--b")
-    def cli(a, b):
-        click.echo(f"{a}|{b}")
-
-    result = CliRunner().invoke(cli, [])
-    assert result.exit_code == 0
-    assert result.output == "x|None\n"
+def test_conflicts_string_rejected():
+    with pytest.raises(TypeError) as ei:
+        click.Option(["--a"], conflicts_with_options="b")
+    assert str(ei.value) == (
+        "'conflicts_with_options' must be a sequence of parameter names, "
+        "not a string."
+    )
 
 
-def test_default_on_required_does_not_satisfy():
-    @click.command()
-    @click.option("--a", needs_options=["b"])
-    @click.option("--b", default="y")
-    def cli(a, b):
-        pass
-
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert result.exit_code == 2
-    assert "Option '--a' requires '--b'." in result.output
+def test_argument_rejects_keyword():
+    with pytest.raises(TypeError):
+        click.Argument(["src"], needs_options=["b"])
 
 
-def test_envvar_counts_as_given():
+def test_needs_basic(runner):
+    cli = make_cli({"needs_options": ["b"]})
+    r = runner.invoke(cli, [])
+    assert r.exit_code == 0
+    r = runner.invoke(cli, ["--a", "1"])
+    assert r.exit_code == 2
+    assert "Error: Option '--a' requires '--b'." in r.output
+    assert "Usage:" in r.output
+    r = runner.invoke(cli, ["--a", "1", "--b", "2"])
+    assert r.exit_code == 0
+    assert r.output == "a=1 b=2\n"
+    r = runner.invoke(cli, ["--b", "2"])
+    assert r.exit_code == 0
+
+
+def test_needs_satisfied_by_envvar():
     @click.command()
     @click.option("--a", needs_options=["b"])
     @click.option("--b", envvar="B")
     def cli(a, b):
-        click.echo(f"{a}|{b}")
+        click.echo("ok")
 
-    result = CliRunner().invoke(cli, ["--a", "1"], env={"B": "2"})
-    assert result.exit_code == 0
-    assert result.output == "1|2\n"
+    r = CliRunner(env={"B": "2"}).invoke(cli, ["--a", "1"])
+    assert r.exit_code == 0
+    assert r.output == "ok\n"
 
 
-def test_holder_from_envvar():
+def test_default_on_target_does_not_satisfy():
+    cli = make_cli({"needs_options": ["b"]}, {"default": "x"})
+    r = CliRunner().invoke(cli, ["--a", "1"])
+    assert r.exit_code == 2
+    assert "Option '--a' requires '--b'." in r.output
+
+
+def test_default_on_declarer_does_not_trigger():
+    cli = make_cli({"default": "x", "needs_options": ["b"]})
+    r = CliRunner().invoke(cli, [])
+    assert r.exit_code == 0
+
+
+def test_default_map_does_not_trigger():
+    cli = make_cli({"needs_options": ["b"]})
+    r = CliRunner().invoke(cli, [], default_map={"a": "1"})
+    assert r.exit_code == 0
+
+
+def test_flag_env_false_counts_as_given():
     @click.command()
-    @click.option("--a", envvar="A", needs_options=["b"])
+    @click.option("--a", is_flag=True, envvar="A", needs_options=["b"])
     @click.option("--b")
     def cli(a, b):
-        pass
+        click.echo("ok")
 
-    result = CliRunner().invoke(cli, [], env={"A": "1"})
-    assert result.exit_code == 2
-    assert "Option '--a' requires '--b'." in result.output
-
-
-def test_default_map_not_given():
-    @click.command(context_settings={"default_map": {"a": "1"}})
-    @click.option("--a", needs_options=["b"])
-    @click.option("--b")
-    def cli(a, b):
-        click.echo(f"{a}|{b}")
-
-    result = CliRunner().invoke(cli, [])
-    assert result.exit_code == 0
-    assert result.output == "1|None\n"
+    r = CliRunner(env={"A": "0"}).invoke(cli, [])
+    assert r.exit_code == 2
+    assert "Option '--a' requires '--b'." in r.output
 
 
-def test_prompt_not_given():
-    @click.command()
-    @click.option("--a", prompt=True, needs_options=["b"])
-    @click.option("--b")
-    def cli(a, b):
-        click.echo(f"{a}|{b}")
-
-    result = CliRunner().invoke(cli, [], input="v\n")
-    assert result.exit_code == 0
-    assert "v|None" in result.output
+def test_conflict_basic(runner):
+    cli = make_cli({"conflicts_with_options": ["b"]})
+    r = runner.invoke(cli, ["--a", "1", "--b", "2"])
+    assert r.exit_code == 2
+    assert "Error: Option '--a' cannot be used together with '--b'." in r.output
+    assert runner.invoke(cli, ["--a", "1"]).exit_code == 0
+    assert runner.invoke(cli, ["--b", "1"]).exit_code == 0
 
 
-def test_first_missing_need_reported():
+def test_needs_order_first_missing_reported():
     @click.command()
     @click.option("--a", needs_options=["b", "c"])
     @click.option("--b")
@@ -134,13 +131,13 @@ def test_first_missing_need_reported():
     def cli(a, b, c):
         pass
 
-    result = CliRunner().invoke(cli, ["--a", "1", "--c", "3"])
-    assert "Option '--a' requires '--b'." in result.output
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert "Option '--a' requires '--b'." in result.output
+    r = CliRunner().invoke(cli, ["--a", "1"])
+    assert "requires '--b'." in r.output
+    r = CliRunner().invoke(cli, ["--a", "1", "--b", "2"])
+    assert "requires '--c'." in r.output
 
 
-def test_need_checked_before_conflict():
+def test_needs_checked_before_conflicts():
     @click.command()
     @click.option("--a", needs_options=["b"], conflicts_with_options=["c"])
     @click.option("--b")
@@ -148,153 +145,53 @@ def test_need_checked_before_conflict():
     def cli(a, b, c):
         pass
 
-    result = CliRunner().invoke(cli, ["--a", "1", "--c", "3"])
-    assert "Option '--a' requires '--b'." in result.output
+    r = CliRunner().invoke(cli, ["--a", "1", "--c", "2"])
+    assert "Option '--a' requires '--b'." in r.output
+    assert "cannot be used" not in r.output
 
 
-def test_symmetric_conflict_reported_once():
+@pytest.mark.parametrize("args", [["--b", "1", "--a", "2"], ["--a", "2", "--b", "1"]])
+def test_mutual_conflict_single_error(args):
     @click.command()
-    @click.option("--b", conflicts_with_options=["a"])
     @click.option("--a", conflicts_with_options=["b"])
+    @click.option("--b", conflicts_with_options=["a"])
     def cli(a, b):
         pass
 
-    result = CliRunner().invoke(cli, ["--a", "1", "--b", "2"])
-    assert result.exit_code == 2
-    assert result.output.count("cannot be used together") == 1
-    assert "Option '--b' cannot be used together with '--a'." in result.output
+    r = CliRunner().invoke(cli, args)
+    assert r.exit_code == 2
+    assert "Option '--a' cannot be used together with '--b'." in r.output
+    assert "Option '--b'" not in r.output
 
 
-def test_earlier_holder_conflict_beats_later_requirement():
-    @click.command()
-    @click.option("--a", conflicts_with_options=["b"])
-    @click.option("--b")
-    @click.option("--c", needs_options=["d"])
-    @click.option("--d")
-    def cli(a, b, c, d):
-        pass
-
-    result = CliRunner().invoke(cli, ["--c", "1", "--b", "2", "--a", "3"])
-    assert "Option '--a' cannot be used together with '--b'." in result.output
-
-
-def test_hint_uses_first_opt_spelling():
-    @click.command()
-    @click.option("-a", "--alpha", needs_options=["output_file"])
-    @click.option("--output-file", "-o")
-    def cli(alpha, output_file):
-        pass
-
-    result = CliRunner().invoke(cli, ["-a", "1"])
-    assert "Option '-a' requires '--output-file'." in result.output
-
-
-def test_argument_referenced_by_name():
+def test_argument_target_uses_human_name():
     @click.command()
     @click.option("--a", needs_options=["src"])
     @click.argument("src", required=False)
     def cli(a, src):
         pass
 
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert result.exit_code == 2
-    assert "Option '--a' requires 'src'." in result.output
+    r = CliRunner().invoke(cli, ["--a", "1"])
+    assert r.exit_code == 2
+    assert "Option '--a' requires 'SRC'." in r.output
+    assert CliRunner().invoke(cli, ["--a", "1", "f"]).exit_code == 0
 
 
-def test_unknown_name_typeerror():
+def test_hints_prefer_long_spelling():
     @click.command()
-    @click.option("--a", needs_options=["zzz"])
-    def cli(a):
+    @click.option("-a", "--alpha", needs_options=["shout", "x"])
+    @click.option("--shout/--no-shout")
+    @click.option("-x")
+    def cli(alpha, shout, x):
         pass
 
-    result = CliRunner().invoke(cli, [])
-    assert isinstance(result.exception, TypeError)
-    assert str(result.exception) == "Option '--a' refers to unknown parameter 'zzz'."
+    r = CliRunner().invoke(cli, ["-a", "1"])
+    assert "Option '--alpha' requires '--shout'." in r.output
+    r = CliRunner().invoke(cli, ["-a", "1", "--no-shout"])
+    assert "Option '--alpha' requires '-x'." in r.output
 
 
-def test_unknown_conflict_name_typeerror():
-    @click.command()
-    @click.option("--a", conflicts_with_options=["zzz"])
-    def cli(a):
-        pass
-
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert isinstance(result.exception, TypeError)
-    assert str(result.exception) == "Option '--a' refers to unknown parameter 'zzz'."
-
-
-def test_unknown_name_skipped_when_resilient():
-    cmd = click.Command(
-        "cli", params=[click.Option(["--a"], needs_options=["zzz"])]
-    )
-    ctx = cmd.make_context("cli", ["--a", "1"], resilient_parsing=True)
-    assert ctx.params["a"] == "1"
-
-
-def test_resilient_skips_rules():
-    cmd = click.Command(
-        "cli", params=[click.Option(["--a"], needs_options=["b"]), click.Option(["--b"])]
-    )
-    ctx = cmd.make_context("cli", ["--a", "1"], resilient_parsing=True)
-    assert ctx.params["a"] == "1"
-
-
-def test_self_need_ok_and_self_conflict():
-    @click.command()
-    @click.option("--a", needs_options=["a"])
-    def cli1(a):
-        click.echo("ok")
-
-    @click.command()
-    @click.option("--a", conflicts_with_options=["a"])
-    def cli2(a):
-        pass
-
-    assert CliRunner().invoke(cli1, ["--a", "1"]).output == "ok\n"
-    result = CliRunner().invoke(cli2, ["--a", "1"])
-    assert result.exit_code == 2
-    assert "Option '--a' cannot be used together with '--a'." in result.output
-
-
-def test_string_rejected():
-    with pytest.raises(TypeError) as e:
-        click.Option(["--a"], needs_options="b")
-    assert str(e.value) == (
-        "'needs_options' must be a sequence of parameter names, not a string."
-    )
-    with pytest.raises(TypeError) as e:
-        click.Option(["--a"], conflicts_with_options="b")
-    assert str(e.value) == (
-        "'conflicts_with_options' must be a sequence of parameter names, not a string."
-    )
-
-
-def test_attribute_storage():
-    o = click.Option(["--a"], needs_options=("x", "y", "x"), conflicts_with_options=["z"])
-    assert o.needs_options == ["x", "y", "x"]
-    assert o.conflicts_with_options == ["z"]
-    o = click.Option(["--a"])
-    assert o.needs_options == []
-    assert o.conflicts_with_options == []
-
-
-def test_info_dict_keys():
-    o = click.Option(["--a"], needs_options=["b"], conflicts_with_options=["c"])
-    info = o.to_info_dict()
-    assert info["needs_options"] == ["b"]
-    assert info["conflicts_with_options"] == ["c"]
-    assert click.Option(["--a"]).to_info_dict()["needs_options"] == []
-    assert click.Argument(["x"]).to_info_dict().get("needs_options") is None
-
-
-def test_help_with_rules_exits_zero():
-    result = CliRunner().invoke(_need_cli(), ["--a", "1", "--help"])
-    assert result.exit_code == 0
-    assert "Usage:" in result.output
-    assert "requires" not in result.output
-
-
-def test_required_wins_over_rules():
+def test_required_error_comes_first():
     @click.command()
     @click.option("--a", needs_options=["b"])
     @click.option("--b")
@@ -302,57 +199,52 @@ def test_required_wins_over_rules():
     def cli(a, b, c):
         pass
 
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert result.exit_code == 2
-    assert "Missing option '--c'" in result.output
+    r = CliRunner().invoke(cli, ["--a", "1"])
+    assert r.exit_code == 2
+    assert "Missing option '--c'" in r.output
+    assert "requires" not in r.output
 
 
-def test_rules_before_extra_args_check():
-    result = CliRunner().invoke(_need_cli(), ["--a", "1", "extra"])
-    assert "Option '--a' requires '--b'." in result.output
-    assert "unexpected extra" not in result.output
-
-
-def test_flag_either_spelling_counts():
+def test_unknown_name_type_error():
     @click.command()
-    @click.option("--a", needs_options=["f"])
-    @click.option("--f/--no-f")
-    def cli(a, f):
-        click.echo(f"{a}|{f}")
+    @click.option("--a", needs_options=["zzz"])
+    def cli(a):
+        pass
 
-    result = CliRunner().invoke(cli, ["--a", "1", "--no-f"])
-    assert result.exit_code == 0
-    assert result.output == "1|False\n"
+    r = CliRunner().invoke(cli, [])
+    assert isinstance(r.exception, TypeError)
+    assert str(r.exception) == "Option '--a' refers to unknown parameter 'zzz'."
 
 
-def test_count_not_passed_is_not_given():
+def test_unknown_conflict_name_type_error():
     @click.command()
-    @click.option("--a", needs_options=["v"])
-    @click.option("-v", "--v", count=True)
-    def cli(a, v):
+    @click.option("--a", conflicts_with_options=["zzz"])
+    def cli(a):
         pass
 
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert result.exit_code == 2
-    assert "Option '--a' requires '-v'." in result.output
+    r = CliRunner().invoke(cli, [])
+    assert isinstance(r.exception, TypeError)
+    assert str(r.exception) == "Option '--a' refers to unknown parameter 'zzz'."
 
 
-def test_group_options_not_visible_to_subcommand():
-    @click.group()
-    @click.option("--g")
-    def grp(g):
+def test_self_reference_type_error():
+    @click.command()
+    @click.option("--a", conflicts_with_options=["a"])
+    def cli(a):
         pass
 
-    @grp.command()
-    @click.option("--s", needs_options=["g"])
-    def sub(s):
-        pass
-
-    result = CliRunner().invoke(grp, ["--g", "1", "sub"])
-    assert isinstance(result.exception, TypeError)
+    r = CliRunner().invoke(cli, [])
+    assert isinstance(r.exception, TypeError)
+    assert str(r.exception) == "Option '--a' refers to itself."
 
 
-def test_group_rules_enforced():
+def test_resilient_parsing_skips_everything():
+    cli = make_cli({"needs_options": ["b", "zzz"]})
+    ctx = cli.make_context("cli", ["--a", "1"], resilient_parsing=True)
+    assert ctx.params["a"] == "1"
+
+
+def test_group_rules_do_not_see_subcommand():
     @click.group()
     @click.option("--a", needs_options=["b"])
     @click.option("--b")
@@ -360,23 +252,72 @@ def test_group_rules_enforced():
         pass
 
     @grp.command()
-    def sub():
+    @click.option("--b")
+    def sub(b):
         click.echo("sub")
 
-    result = CliRunner().invoke(grp, ["--a", "1", "sub"])
-    assert result.exit_code == 2
-    assert "Option '--a' requires '--b'." in result.output
+    r = CliRunner().invoke(grp, ["--a", "1", "sub", "--b", "2"])
+    assert r.exit_code == 2
+    assert "Option '--a' requires '--b'." in r.output
 
 
-def test_unchanged_basic_options():
+def test_subcommand_rules_enforced():
+    @click.group()
+    def grp():
+        pass
+
+    @grp.command()
+    @click.option("--a", conflicts_with_options=["b"])
+    @click.option("--b")
+    def sub(a, b):
+        pass
+
+    r = CliRunner().invoke(grp, ["sub", "--a", "1", "--b", "2"])
+    assert r.exit_code == 2
+    assert "cannot be used together with '--b'" in r.output
+
+
+def test_help_bypasses_rules(runner):
+    cli = make_cli({"needs_options": ["b"]})
+    r = runner.invoke(cli, ["--a", "1", "--help"])
+    assert r.exit_code == 0
+    assert "Usage:" in r.output
+    assert "requires" not in r.output
+
+
+def test_rule_check_before_extra_argument_error():
+    cli = make_cli({"needs_options": ["b"]})
+    r = CliRunner().invoke(cli, ["--a", "1", "extra"])
+    assert "Option '--a' requires '--b'." in r.output
+    assert "unexpected extra" not in r.output
+
+
+def test_count_and_multiple_given():
     @click.command()
-    @click.option("--a")
-    def cli(a):
-        click.echo(a)
+    @click.option("-v", count=True, needs_options=["m"])
+    @click.option("--m", multiple=True)
+    def cli(v, m):
+        click.echo("ok")
 
-    result = CliRunner().invoke(cli, ["--a", "1"])
-    assert result.exit_code == 0
-    assert result.output == "1\n"
-    result = CliRunner().invoke(cli, ["x"])
-    assert result.exit_code == 2
-    assert "unexpected extra argument" in result.output
+    assert CliRunner().invoke(cli, []).exit_code == 0
+    assert CliRunner().invoke(cli, ["-v"]).exit_code == 2
+    assert CliRunner().invoke(cli, ["-v", "--m", "x"]).exit_code == 0
+
+
+def test_to_info_dict_keys():
+    plain = click.Option(["--a"]).to_info_dict()
+    assert "needs_options" not in plain
+    assert "conflicts_with_options" not in plain
+    d = click.Option(["--a"], needs_options=["b"]).to_info_dict()
+    assert d["needs_options"] == ["b"]
+    assert d["conflicts_with_options"] == []
+    d = click.Option(["--a"], conflicts_with_options=["c"]).to_info_dict()
+    assert d["needs_options"] == []
+    assert d["conflicts_with_options"] == ["c"]
+
+
+def test_no_rules_unchanged_behaviour(runner):
+    cli = make_cli()
+    r = runner.invoke(cli, ["--a", "1"])
+    assert r.exit_code == 0
+    assert r.output == "a=1 b=None\n"

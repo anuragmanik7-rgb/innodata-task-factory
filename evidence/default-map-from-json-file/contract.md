@@ -1,124 +1,137 @@
-# `click.config_file_option`: load `default_map` from a JSON file
+# Contract: `click.config_file_option`
 
 ## 1. New public names
 
-| Name | Location | Signature |
-|---|---|---|
-| `config_file_option` | defined in `src/click/decorators.py`, re-exported in `src/click/__init__.py` as `from .decorators import config_file_option as config_file_option` | `def config_file_option(*param_decls: str, section: str | None = None, **kwargs: t.Any) -> t.Callable[[FC], FC]` |
+| Name | Location |
+|---|---|
+| `click.config_file_option` | defined in `src/click/decorators.py`; re-exported in `src/click/__init__.py` as `from .decorators import config_file_option as config_file_option` |
 
-- `section` is keyword-only, because it follows `*param_decls`.
-- There are no other new public names. Helpers must be private (underscore-prefixed) or local closures.
-- The decorator has a `.. versionadded:: 8.5.1` docstring note, and `config_file_option` is added to the `__init__.py` imports in alphabetical order, after `command` and before `confirmation_option`.
+No other public names are added. The callback is a private closure inside the decorator, and no new class is added.
+
+### Signature
+
+```python
+def config_file_option(
+    *param_decls: str,
+    section: str | None = None,
+    **kwargs: t.Any,
+) -> t.Callable[[FC], FC]:
+```
+
+- It is a decorator factory. It always returns `option(*param_decls, **kwargs)`, so the returned decorator attaches an ordinary `click.Option` to a function or `Command`.
+- It must be called with parentheses: `@click.config_file_option()`.
+- `param_decls`: option names. If empty, they default to `("--config",)`. The parameter name is inferred by the normal rules (`--config` gives `config`; `"-c", "--config-file"` gives `config_file`).
+- `section`: keyword-only. Default `None`.
+- `kwargs`: forwarded to `click.option`. Defaults applied with `kwargs.setdefault`, so the caller may override them:
+  - `type` = `click.Path(exists=True, dir_okay=False)` (a new instance per call; the converted value is a `str`)
+  - `metavar` = `"FILE"`
+  - `is_eager` = `True`
+  - `expose_value` = `False`
+  - `help` = `_("Read option defaults from a JSON file.")`
+- `kwargs["callback"]` is always **overwritten** with the internal callback (as `version_option` does). A user-supplied `callback` is ignored.
+- Other kwargs (`envvar`, `required`, `default`, `show_envvar`, `hidden`, ...) pass through to `Option` unchanged.
+- Add `.. versionadded:: 8.6.0` to the docstring.
 
 ## 2. Behaviour
 
-`config_file_option(*param_decls, section=None, **kwargs)` builds an `Option` through `option(*param_decls, **kwargs)`, the same way `version_option` and `help_option` do.
+The internal callback has the signature `callback(ctx: Context, param: Parameter, value: str | None) -> None`.
 
-- If `param_decls` is empty, it uses `("--config",)`.
-- Defaults are applied with `kwargs.setdefault`, so callers may override them:
-  - `type` = `Path(exists=True, dir_okay=False)`, which is `click.Path` and yields a `str`
-  - `metavar` = `"FILE"`
-  - `help` = `"Read option defaults from a JSON file."` (wrapped in `_()`)
-  - `is_eager` = `True`
-  - `expose_value` = `False`
-- `kwargs["callback"]` is always set to the internal callback, as `version_option` does. A user-supplied `callback` is not supported.
-- All other kwargs, such as `envvar`, `required` and `hidden`, pass through to `Option`.
+1. If `value is None` or `ctx.resilient_parsing` is true, it returns without doing anything. Resilient parsing is used for shell completion. If the option is not given and has no default or envvar, nothing changes.
+2. Otherwise it opens `value` with `encoding="utf-8"`, parses it with `json.load`, and obtains a mapping `loaded`:
+   - The top-level JSON value must be an object (a Python `dict`). Otherwise it raises `BadParameter("Config file must contain a JSON object.")`.
+   - If `section is None`, `loaded` is the top-level object.
+   - If `section` is a string:
+     - If `section` is not a key of the top-level object, `loaded = {}`. There is no error and no defaults are added.
+     - If `data[section]` is a `dict`, `loaded = data[section]`.
+     - Otherwise it raises `BadParameter(f"Config file section {section!r} must contain a JSON object.")`.
+     - The top-level object check always happens first.
+3. Merge: `ctx.default_map = {**(ctx.default_map or {}), **loaded}`.
+   - A new dict is assigned. The previous dict object is not mutated.
+   - The merge is shallow. A top-level key in the file replaces the same existing key wholesale. Nested dicts are not merged recursively.
+   - Existing `default_map` keys not present in the file are preserved.
+   - Keys are parameter names (e.g. `"my_opt"`), exactly as for `Context.default_map`. They are not option flag spellings.
+   - JSON values are used as-is. `null` becomes `None`, with no special handling beyond what `default_map` already does. They go through normal type conversion of each parameter.
 
-### Callback `(ctx, param, value)`
+### Value precedence
 
-1. If `value is None` (the option was not given), return. Nothing changes.
-2. If `ctx.resilient_parsing` is true, return. This covers shell completion, where the file is not read.
-3. Open `value` and read it with `encoding="utf-8"`, then parse it with `json.load` / `json.loads`.
-4. If parsing raises `json.JSONDecodeError`, raise `BadParameter(f"Could not parse config file: {error.msg}", ctx=ctx, param=param)`.
-   - `error.msg` is the decoder's short message only, e.g. `Expecting value`, without line and column.
-   - An empty file is therefore `Could not parse config file: Expecting value`.
-5. If a `UnicodeDecodeError` is raised, raise `BadParameter(f"Could not parse config file: {error.reason}", ctx=ctx, param=param)`.
-6. If the parsed top level is not a `dict`, raise `BadParameter("Config file must contain a JSON object.", ctx=ctx, param=param)`. Lists, strings, numbers, `null` and booleans all fail this check. It runs before any section lookup.
-7. If `section is not None`:
-   - If `section` is not a key of the data, the file contributes an empty map.
-   - Otherwise `data = data[section]`. If that value is not a `dict`, raise `BadParameter("Config file section must contain a JSON object.", ctx=ctx, param=param)`.
-   - The lookup is exact (case-sensitive) and one level only. There are no dotted paths.
-8. Merge the map into the context with `merged = dict(ctx.default_map or {}); merged.update(data); ctx.default_map = merged`.
-   - The merge is shallow.
-   - File keys replace existing keys of the same name, including nested dict values, which are replaced wholesale rather than deep-merged.
-   - Existing keys not in the file are preserved.
-   - `ctx.default_map` is assigned a new dict rather than mutated in place.
-   - With a missing section, nothing is merged and `ctx.default_map` is left as it was.
+The existing click order is unchanged: command line > environment variable > `default_map` (the file) > parameter `default`. The file only supplies `default_map` values. An environment variable therefore beats a file value, and a command-line value beats both.
 
-The usual rendering of a `BadParameter` is a usage-error exit with code 2:
+### Ordering
 
-```
-Usage: cli [OPTIONS]
-Try 'cli --help' for help.
+- The option is eager, so its callback runs before the callbacks and value resolution of all non-eager parameters. This holds regardless of decorator order or where `--config` appears on the command line.
+- Example: `@click.option("--name")` declared above or below `@click.config_file_option()` receives the file value.
+- Ordering relative to other eager options is not guaranteed. This is not tested.
+- If `--config` is given more than once, the normal single-value rule applies (last one wins) and the callback runs once.
 
-Error: Invalid value for '--config': Config file must contain a JSON object.
-```
+### Groups and subcommands
 
-The `Invalid value for '--config': ` prefix is click's existing formatting. The `--config` there is the option name actually used, so a custom decl shows that name instead.
-
-Tests should assert on the message substrings and on `exit_code == 2`.
+- On a group, `{"sub": {"x": 1}}` supplies `x=1` as the default for option `x` of subcommand `sub`. This works through the existing `Context` child-map lookup (`default_map[info_name]`). Nothing extra is implemented.
+- On a subcommand itself, the file's top level (or `section`) is that subcommand's own parameter map.
 
 ### Examples
 
 ```python
 @click.command()
 @click.config_file_option()
-@click.option("--name", default="x")
+@click.option("--name", default="World")
 @click.option("--count", type=int, default=1)
-def cli(name, count):
-    click.echo(f"{name} {count}")
+def hello(name, count): click.echo(f"{name} {count}")
 ```
 
-- No `--config`: the output is `x 1`.
-- File `{"name": "bob", "count": 3}` with `--config f.json`: the output is `bob 3`.
-- The same file with `--config f.json --name amy`: the output is `amy 3`. The command line beats the file.
-- `--name amy --config f.json` gives the same result. The option is eager, so the file is applied before the other options resolve, whatever their order on the command line and in the declaration.
-- Subcommands, with the decorator on the group:
-  - The file `{"sub": {"x": 1}}` supplies the default for option `x` of subcommand `sub`.
-  - The group's `Context` default_map is set while the group's arguments are parsed.
-  - Click already derives the child context's `default_map` from `parent.default_map[info_name]`.
-  - The decorator relies on this existing mechanism and adds nothing for it.
-- With `section="tool"` and the file `{"tool": {"name": "z"}, "name": "ignored"}`, `name` defaults to `z`.
-- With `section="tool"` and the file `{}`, there is no error and no defaults.
+With `c.json` = `{"name": "Ann", "count": 2}`:
+- `[]` gives `World 1`.
+- `["--config", "c.json"]` gives `Ann 2`.
+- `["--config", "c.json", "--name", "Bob"]` gives `Bob 2`.
 
-### Other cases
+With `section="tool"` and `{"tool": {"name": "T"}, "name": "X"}`, the result is `T 1`. If `"tool"` is absent, the result is `World 1` and the exit code is 0.
 
-- A nonexistent file gives click's standard `Path` error, e.g. `Invalid value for '--config': File 'nope.json' does not exist.`, with exit code 2.
-- A directory gives click's standard `File '...' is a directory.` error.
-- The `--config` value is not passed to the command callback (`expose_value=False`).
-- `--help` shows a line like `--config FILE  Read option defaults from a JSON file.`
-- `Option.to_info_dict()` for this option reports `is_eager: True`, `metavar: "FILE"`, `name: "config"`, `opts: ["--config"]` and `type` as the `Path` type's info.
+`hello` has no `config` parameter in its callback kwargs, because `expose_value=False`.
 
-## 3. Edge cases
+## 3. Errors
 
-- **Repeated `--config`:** click's normal "last value wins" applies for a non-`multiple` option, so only the last file is read.
-- **`envvar`:** `config_file_option(envvar="APP_CONFIG")` works through the normal `Option` mechanism, and the callback sees the path.
-- **Custom decls:** `config_file_option("-c", "--cfg")` works, and the parameter name is derived normally.
-- **Existing `default_map`:** a `Context(default_map=...)` or `context_settings={"default_map": ...}` is merged as described in step 8.
-- **Value precedence:** file values are `default_map` entries, so they rank in the existing order command line > environment variable > default_map > option `default`. An option with an `envvar` that is set takes its environment value over the file. `ctx.get_parameter_source(name)` reports `ParameterSource.DEFAULT_MAP` for values that came from the file.
-- **File keys with no matching option:** they are silently ignored (default click behaviour).
-- **Key names:** keys must match parameter names (Python identifiers with underscores, e.g. `dry_run`).
-- **Value conversion:** values go through normal type conversion, e.g. a JSON list works for `multiple=True`.
-- **JSON `null` values:** the behaviour is whatever click does for `None` in `default_map`. Tests must not assert on it.
-- **Resilient parsing:** during `resilient_parsing` the file is not read and no error is raised.
+All errors are `click.BadParameter` raised from the callback. Click's normal handling attaches the param hint, prints the usage line, and exits with **code 2**. The output contains the text `Error: Invalid value for '--config': <message>`.
 
-## 4. Non-goals
+| Case | `<message>` |
+|---|---|
+| Top-level JSON is a list, string, number, `true` or `null` | `Config file must contain a JSON object.` |
+| Invalid JSON (`json.JSONDecodeError e`) | `Could not parse config file: ` + `e.msg` (e.g. `Could not parse config file: Expecting value`; an empty file gives this message) |
+| File is not valid UTF-8 (`UnicodeDecodeError e`) | `Could not parse config file: ` + `e.reason` |
+| `section` value present but not an object | `Config file section 'tool' must contain a JSON object.` (using `{section!r}`) |
+| File does not exist, or is a directory | Click's normal `Path` message, e.g. `Invalid value for '--config': File 'x.json' does not exist.` The callback is not reached. |
+
+Messages are plain English strings. Other `OSError`s (e.g. permission denied) are not caught.
+
+## 4. Interactions
+
+- **Help**: `--help` lists `--config FILE  Read option defaults from a JSON file.`. A custom `help=` replaces the text. A custom `metavar=` replaces `FILE`.
+- **`to_info_dict()`**: an ordinary Option dict. Nothing new is added. `"is_eager": True` and `"expose_value": False` appear only on this option, via existing keys.
+- **`required=True`** and **`envvar=`**: work as for any option. A value from the envvar triggers the callback.
+- **`default=`** passed in kwargs: the callback runs with that path (it must exist).
+- **Shell completion**: the callback is a no-op under `resilient_parsing`, and the `Path` type completes file names as usual.
+- **`multiple` / other existing features**: the option is single-valued. Passing `multiple=True` is unsupported and untested.
+- **Existing `ctx.default_map`** (from `Context(default_map=...)` or `context_settings`): preserved except for keys that the file overrides.
+
+## 5. Non-goals
 
 - No formats other than JSON (no TOML, YAML or INI).
-- No deep merging, no dotted section paths, and no multiple files.
-- No automatic default config path discovery.
-- No `auto_envvar` handling.
-- No schema validation of keys, and no warning on unknown keys.
-- No file-reading or parse error handling beyond the two cases above, and no use of the file during shell completion.
-- No change to `Context` or `Option` classes, and no new `Context` attributes or parameters.
+- No deep/recursive merge of nested dicts.
+- No searching for config files, no implicit default path, no `~` or env expansion beyond what `click.Path` does.
+- No validation of keys against the command's parameters (unknown keys are silently ignored).
+- No writing of config files.
+- No new `Context` attribute and no change to `Context.lookup_default`.
+- No new `ParameterSource` value (file values report `DEFAULT_MAP`).
+- No translation catalog work.
+- No support for a user-supplied `callback`.
+- No handling of `OSError` beyond the `Path` check.
 
-## 5. Backwards compatibility
+## 6. Backwards compatibility
 
-- Nothing changes for code that does not use `config_file_option`.
-- `Context.default_map`, `lookup_default`, `option`, `version_option`, `help_option` and `confirmation_option` behave exactly as before.
-- No new warnings are emitted. The test environment treats warnings as errors.
+- Nothing changes for code that does not use `config_file_option`. No existing function, `to_info_dict()` output, help text, repr or error message changes.
+- `import json` is added to `decorators.py`. No existing name is renamed or removed.
+- `click.__init__` gains one re-export.
+- The existing test-suite must pass unchanged.
 
-## 6. Docs and changelog
+## 7. Docs and changelog
 
-- `docs/options.md` gets a new section "Config File Option" with an example and the semantics above. It sits after "Values from Environment Variables" or near the value-sources discussion, and includes a `versionadded` note.
-- `CHANGES.md` gets a bullet at the top of the topmost unreleased/current version list: ``Add {func}`config_file_option`, which reads a JSON file into the context's `default_map`.``
+- `docs/options.md`: add a section "Defaults from a Config File" with a short example. It states the JSON format, `section`, the precedence order (command line > env > file > default), and subcommand maps.
+- `CHANGES.md`: add a new top block `## Version 8.6.0` / `Unreleased` with the entry: `- Add {func}`config_file_option`, an eager option that loads a JSON file into the context's `default_map`.`

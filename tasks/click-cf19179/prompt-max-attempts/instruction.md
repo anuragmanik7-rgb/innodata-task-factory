@@ -1,88 +1,94 @@
-Add bounded retries to click.prompt and prompt-enabled options
+# Add `max_attempts` to `click.prompt` and `prompt_max_attempts` to `click.Option`
 
-Today `click.prompt()` and options declared with `prompt=True` re-ask forever when the user keeps giving invalid answers. In scripts and wizards that read from a pipe, or where a human keeps mistyping, there is no way to say "give up after N bad answers". This request adds an optional cap on invalid answers, for both the function and the option. When the cap is reached, a normal usage error is raised, so a command exits with code 2 and the usual usage message.
+Today `click.prompt` retries forever when the user keeps giving invalid answers (a value that fails conversion, or a confirmation re-entry that does not match). That is fine for interactive use, but scripts, wizards and tools that pipe input into a command can end up looping until input runs out. Maintainers would like an opt-in cap on the number of invalid answers. When the cap is reached, the prompt fails with a normal usage error instead of looping. The same cap should be configurable on prompting options.
 
 ## Requirements
 
-### `click.prompt` (in `click.termui`, re-exported as `click.prompt`)
+### `click.prompt`
 
-- Add a new **keyword-only** parameter `max_attempts: int | None = None` at the end of the signature. Add it to both `@t.overload` stubs and to the implementation. All existing parameters keep their names, positions and defaults. The return type is unchanged.
-- Document it in the docstring with a `:param max_attempts:` entry and `.. versionadded:: 8.6.0`.
-- **Validation:** if `max_attempts is not None and max_attempts < 1`, raise `ValueError("max_attempts must be at least 1.")`. This happens at the very start of `prompt()`, before any input is read and before anything is written to the output. It applies to 0 and to negative ints. No other type checking is done. The check must be a real `raise`, not an `assert`.
-- **Counting invalid answers:** each call to `prompt()` has its own counter, starting at 0. The counter goes up by one for each of these:
-  1. `value_proc(value)` raises `UsageError` or any subclass (including `BadParameter` and `MissingParameter`). This includes the value_proc derived from `type`, and the processing used when an option prompts.
-  2. With `confirmation_prompt` set, the confirmation answer differs from the first answer. Both kinds share the same counter.
-- These do **not** count:
-  - Empty input when there is no default (the prompt is simply asked again).
-  - An empty confirmation answer when the first answer was not empty (the existing re-ask of the confirmation stays as is).
-  - Empty input that falls back to a valid `default`.
-  - Exceptions from `value_proc` that are not `UsageError` (for example `ValueError`, `Abort`). They propagate unchanged.
-  - If the fallback default itself makes `value_proc` raise a `UsageError`, that does count as one invalid answer.
-- **When the cap is hit:** right after incrementing, if `max_attempts is not None` and the counter equals `max_attempts`, raise `click.UsageError("Too many invalid attempts (N).")`, where N is the integer `max_attempts`. For `max_attempts=3` the message is exactly `Too many invalid attempts (3).` with no trailing newline. Wrap the text in `_()` and use `.format`, as the rest of click does. Raised directly from `prompt()`, the exception has `ctx` of `None` and `exit_code` 2.
-- **Nothing is echoed on the attempt that reaches the cap.** Neither `Error: <message>` nor `Error: The two entered values do not match.` is printed for it. Earlier invalid attempts (1 to N-1) echo their error line exactly as today: to stdout, or to stderr when `err=True`. The raised exception does not depend on `err`. While the counter is below the cap, behaviour is as today: echo the error and ask again from the first question.
-- With `hide_input=True`, masking of the echoed intermediate errors stays as it is. The "Too many invalid attempts" message never contains the user's input.
-- EOF or KeyboardInterrupt while reading any answer, including the confirmation answer, still raises `click.Abort`. It is not counted and does not produce the "Too many" message.
-- With `max_attempts=None` the behaviour is unchanged: retry until valid input or EOF.
+Add a new keyword parameter `max_attempts: int | None = None` as the LAST parameter of `click.prompt`, after `show_choices`. Add it to both `@t.overload` signatures and to the implementation. The return type and the existing positional order do not change. Document it in the docstring with a `:param max_attempts:` entry and a `.. versionadded:: 8.6.0` note.
+
+**What counts as an invalid answer**
+
+- (a) `value_proc`, or the converter derived from `type`, raises `click.UsageError` or any subclass (including `click.BadParameter`). This includes the case where the empty-input default is substituted and then rejected by the conversion.
+- (b) A `confirmation_prompt` re-entry that differs from the first entry.
+
+**Counting rules**
+
+1. `max_attempts=None` (the default) keeps today's behaviour exactly: unlimited retries.
+2. One counter of invalid answers is kept per `prompt()` call. Value errors and confirmation mismatches share it. It never resets during a call.
+3. After each invalid answer the counter is incremented.
+   - If the counter is now less than `max_attempts`, existing behaviour applies. For (a), `Error: <message>` is echoed with the existing hidden-input masking and `err` routing, and the prompt repeats. For (b), `Error: The two entered values do not match.` is echoed and the prompt restarts from the first question.
+   - If the counter equals `max_attempts`, nothing is echoed for that final invalid answer (no `Error:` line of any kind). Instead `click.UsageError("Too many invalid attempts (N).")` is raised, where N is the integer passed as `max_attempts`.
+4. A valid answer on any attempt up to and including the Nth is returned normally, including after a confirmation succeeds.
+5. These are NOT invalid answers and never increment the counter:
+   - Empty input when there is no default (the prompt repeats silently, as today).
+   - Empty input when a default exists and the default passes conversion (the default is returned).
+   - An empty confirmation re-entry that the existing logic already re-asks.
+6. EOF or KeyboardInterrupt during any read still raises `click.Abort`, regardless of the counter. For example, `type=int, max_attempts=5` with input `"a\n"` echoes the error for `'a'`, then hits EOF and raises `click.Abort`.
+7. The raised `UsageError` has `message == "Too many invalid attempts (N)."` and `exit_code == 2`. When raised from a direct `click.prompt` call made outside any command context, `ctx` is `None`. When called inside a running command, the context is whatever the existing `UsageError` machinery attaches; do not rely on `ctx` being `None` there. Its `__cause__` is not specified.
+
+**Validation**
+
+`click.prompt(..., max_attempts=M)` with an int `M < 1` (0 or negative) raises `ValueError("max_attempts must be at least 1.")` BEFORE anything is read or echoed. The check happens first, so the prompt text (for example the text `N` in `click.prompt("N", ...)`) is never written, and `prompt` itself writes nothing to output, not even a newline. The input is left unread. No type check is done on non-int values. `None` is the only value meaning "unlimited".
 
 ### `click.Option`
 
-- Add a constructor keyword `prompt_max_attempts: int | None = None`, placed after `deprecated` and before `**attrs`, so the existing positional order is unchanged. `@click.option(..., prompt_max_attempts=N)` must work without any change to the decorator.
-- Store it as the instance attribute `Option.prompt_max_attempts`, and add the class-level annotation next to `prompt_required`.
-- The constructor performs the same check: if the value is not None and is below 1, raise `ValueError("max_attempts must be at least 1.")`. This applies whether or not `prompt` is enabled, so `click.Option(["--x"], prompt_max_attempts=0)` raises. It must be a real `raise`, not an `assert`, so it also holds under `python -O`.
-- Document it in the class docstring with `:param prompt_max_attempts:` and `.. versionadded:: 8.6.0`.
-- `Option.to_info_dict()` gains the key `"prompt_max_attempts"` with the value of the attribute. The key is always present, `None` by default, for every Option including the automatic help option and other built-ins, whether or not prompting is on. Update the existing tests that assert exact Option info dicts (for example in `tests/test_info_dict.py`) by adding `"prompt_max_attempts": None` to the expected dicts. This is an accepted change.
-- `Option.prompt_for_value` always passes `max_attempts=self.prompt_max_attempts` to `prompt()`, `None` included.
-- Resulting behaviour for a prompting option:
-  - The `UsageError` goes through the normal error handling that attaches the context. In standalone mode the command exits with code 2, and stderr contains the usage line, the `Try 'cmd --help' for help.` hint, and the line `Error: Too many invalid attempts (2).`. It does not contain `Invalid value for` for this error, because it is a plain `UsageError`, not a `BadParameter`.
-  - With `standalone_mode=False`, a `click.UsageError` propagates, with `.message == "Too many invalid attempts (2)."`.
-  - Earlier invalid-answer `Error: ...` lines still go to stdout.
-  - Values from the command line, environment variables or `default_map` never go through a prompt, so the attribute is not consulted, and invalid values from those sources are not counted (they report `Invalid value for ...` as today).
-  - Boolean-flag options use `confirm()`, which is unchanged; the setting has no effect on them.
-  - If `prompt` is not enabled, the value is only stored and has no effect.
-  - Each `prompt_for_value` call has its own independent counter.
-  - `--help` output is unchanged and does not mention the setting. Conditions that trigger prompting, `multiple=True` handling and resilient parsing are unchanged. A `MissingParameter` raised while processing a prompted value counts as one invalid attempt.
+`Option.__init__` gains a keyword parameter `prompt_max_attempts: int | None = None`, placed immediately after `deprecated` and before `**attrs`, so existing positional order is unchanged. The value is stored as the attribute `Option.prompt_max_attempts` (it is `None` when not given). It also works through `@click.option(..., prompt_max_attempts=N)`. Add a `:param prompt_max_attempts:` entry to the class docstring.
+
+- An int `prompt_max_attempts < 1` raises `ValueError("prompt_max_attempts must be at least 1.")` at construction time. This check is unconditional (not only when `__debug__` is true).
+- `prompt_max_attempts` set without `prompt` is stored and silently ignored. No error is raised.
+- When the option prompts through `click.prompt` (the non-boolean-flag path), it passes `max_attempts=self.prompt_max_attempts`. `None` equals today's behaviour.
+- Boolean-flag options use `confirm()`, which is unchanged and has no limit. `prompt_max_attempts` has no effect on them; for example, a prompting boolean flag with `prompt_max_attempts=1` still re-asks on an unrecognised answer such as `maybe` (as `confirm()` does today) and accepts a following `y` as True.
+- Invalid answers include `BadParameter` raised while the option processes the value, for example a `Choice` miss, an `IntRange` failure, or a `required` failure. All of these count. A non-final failure is echoed as `Error: <message>` and the prompt repeats; it is not raised. For example, `IntRange(1, 3)` with `prompt_max_attempts=2` and input `"9\n2\n"` echoes one error for `9`, then returns 2 and the command succeeds with exit code 0. With a `Choice(["a", "b"])` option, `prompt_max_attempts=2` and input `"x\ny\n"`, the command exits with code 2 and the output contains `Too many invalid attempts (2).`.
+- On success the parameter source is still `ParameterSource.PROMPT`.
+- With `confirmation_prompt=True` on the option, mismatches count as described above. With `hide_input=True`, non-final error echoes are masked as today, and the final failure echoes nothing. For example, with `hide_input=True`, `confirmation_prompt=True`, `prompt_max_attempts=2` and input `"a\nb\nc\nd\n"`, exactly one `Error: The two entered values do not match.` line is echoed, then the command exits with code 2 and the usage error `Error: Too many invalid attempts (2).` is rendered.
+- Prompting happens only when no value was supplied by any source. A value from the command line, from the option's own `envvar`, or from `default_map` skips prompting entirely, so no attempts occur and nothing is read from input; for example `--n 4` yields 4 without reading input. Conversely, environment variables that are unrelated to the option (not its `envvar`) have no effect: the option still prompts and reads its value from input as usual (for example `prompt_max_attempts=1`, `type=int`, an unrelated variable set in the environment, and input `"3\n"` yields 3). `required`, `multiple` and shell completion are unaffected.
+
+When an option exhausts its attempts, the standard `UsageError` rendering applies, since the context is attached. For `Option("--n", prompt=True, type=int, prompt_max_attempts=2)` run with `CliRunner.invoke` and input `"a\nb\n"`:
+
+- `exit_code == 2`.
+- The prompt text is echoed, and exactly one `Error: 'a' is not a valid integer.` line appears in the output.
+- The usage header appears, followed by the line `Error: Too many invalid attempts (2).` (stderr is merged into `result.output` by default).
+- The command callback is not invoked.
+
+### Introspection and help
+
+- `Option.to_info_dict()` includes the key `"prompt_max_attempts"` (the int) ONLY when the attribute is not `None`. When it is `None` the key is absent, so existing info dicts are unchanged. `Parameter.to_info_dict` and `Argument` are unchanged.
+- Help text, usage text and `repr` are unchanged. Help output must not mention attempts (the word "attempt" must not appear in it, in any case).
 
 ## Examples
 
-Let `proc(s)` raise `click.UsageError("bad")` unless `s == "ok"`, in which case it returns `s`.
+With `CliRunner` and input `"a\nb\nc\n"`:
 
 ```python
-click.prompt("X", value_proc=proc, max_attempts=3)
-# input "a\nb\nok\n"  -> returns "ok"; "Error: bad" echoed twice
-# input "a\nb\nc\n"   -> raises UsageError("Too many invalid attempts (3).");
-#                        "Error: bad" echoed only twice
-# max_attempts=1, input "a\n" -> raises at once, no "Error:" line echoed
-# input "\n\na\nok\n" -> returns "ok"; empty lines not counted; one "Error: bad"
-
-click.prompt("X", default="ok", value_proc=proc, max_attempts=1)  # input "\n" -> "ok"
-
-click.prompt("X", confirmation_prompt=True, value_proc=proc, max_attempts=2)
-# input "ok\nx\nok\ny\n"  -> first mismatch echoes
-#   "Error: The two entered values do not match."; second mismatch raises
-#   "Too many invalid attempts (2)." with no echo
-# input "ok\nx\nok\nok\n" -> returns "ok"
-
-click.prompt("X", confirmation_prompt=True, value_proc=proc, max_attempts=3)
-# input "bad\nok\nx\nok\nok\n" -> returns "ok" (one value_proc failure and
-#   one mismatch share the counter)
-
-click.prompt("X", max_attempts=0)   # ValueError("max_attempts must be at least 1.")
+click.prompt("N", type=int, max_attempts=3)
 ```
+
+This echoes exactly two error lines, `Error: 'a' is not a valid integer.` and `Error: 'b' is not a valid integer.`, then raises `UsageError("Too many invalid attempts (3).")`. No error line for `'c'` appears.
+
+- Input `"a\nb\n5\n"` with the same call returns `5`.
+- `max_attempts=1` with input `"a\n"` raises immediately with no `Error:` echo.
+- `click.prompt("P", confirmation_prompt=True, max_attempts=2)` with input `"x\ny\nx\nz\n"`: the first mismatch echoes `Error: The two entered values do not match.`, and the second raises `UsageError("Too many invalid attempts (2).")` with no echo.
+- `click.prompt("P", confirmation_prompt=True, max_attempts=2)` with input `"x\ny\nx\nx\n"` returns `"x"` after one echoed mismatch.
+- `click.prompt("N", type=int, confirmation_prompt=True, max_attempts=2)` with input `"a\n1\n2\n"`: the invalid int counts once, the mismatch counts second, so it raises with exactly one `Error:` line echoed.
+- `max_attempts=3`, `type=int`, no default, input `"\n\n\n\n7\n"`: the empty lines do not count and the result is `7`.
+- `type=int, default="zz", max_attempts=1` with input `"\n"` raises `Too many invalid attempts (1).`.
+- `type=int, default=4, max_attempts=1` with input `"\n"` returns `4`.
+- A `value_proc` that raises `click.UsageError("nope")`, with `max_attempts=2` and input `"a\nb\n"`, echoes exactly one `Error: nope` and then raises the "Too many invalid attempts (2)." error.
 
 ```python
 @click.command()
-@click.option("--n", type=int, prompt=True, prompt_max_attempts=2)
-def cmd(n):
-    click.echo(n)
+@click.option("--n", prompt=True, type=int, prompt_max_attempts=2)
+def cmd(n): ...
 ```
-
-With input `a` then `b`, this exits with code 2. stderr contains `Error: Too many invalid attempts (2).`, and stdout contains one `Error: 'a' is not a valid integer.` line. With input `a` then `5` it prints 5 and exits 0.
 
 ## Constraints
 
-- Do not modify or delete existing tests, except adding the `"prompt_max_attempts": None` entries to expected Option info dicts.
-- Behaviour is unchanged when the new arguments are omitted. Existing error texts, and `Abort` on EOF, stay as they are.
-- Do not add a new exception class, and do not add anything to `click/__init__.py`. No `max_attempts` for `confirm`, `Argument`, or boolean-flag prompts. No timing or back-off, and no envvar or `default_map` configuration of the cap.
-- Keep the change focused, with type annotations and docstrings in the project's style.
-- Docs: add a short "Limiting Retries" section to `docs/prompts.md`. It shows `click.prompt(..., max_attempts=3)` and `@click.option(..., prompt=True, prompt_max_attempts=3)`, states that reaching the cap exits with code 2, and says that empty input and defaults do not count.
-- Changelog: add a new unreleased `Version 8.6.0` section above `Version 8.5.1` in `CHANGES.md`. It mentions `prompt(max_attempts=...)`, `Option(prompt_max_attempts=...)` and the new `to_info_dict` key.
+- Do not modify or delete existing tests. All existing tests must keep passing.
+- Calls to `prompt` or `Option` without the new arguments must behave identically, including output text, exceptions, `to_info_dict()` and help. Existing error strings are unchanged (for example unlimited prompting still echoes one `Error: 'a' is not a valid integer.` per bad answer).
+- No new exported names, so `src/click/__init__.py` does not change. No new exception class or exit code.
+- Non-goals: no limit on `click.confirm`, no change to `Argument`, no delays or "attempts remaining" text, no environment variable or `Context`-level setting. Callback errors run after the prompt returns and are not counted. Do not change `visible_prompt_func`, `hidden_prompt_func` or readline handling.
+- Keep the change focused and follow the project style (type annotations, `from __future__ import annotations`, docstrings).
+- Add a short section to `docs/prompts.md` on limiting retries, covering both `click.prompt` and option usage.
+- Add a new top section `## Version 8.6.0` marked `Unreleased` in `CHANGES.md`, with an entry describing both arguments.

@@ -1,5 +1,65 @@
 [
  {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_prompt_invalid_max_attempts",
+    "asserts": "`\"N\" not in result.output.replace(\"\\n\", \"\")`, i.e. the output contains no letter N anywhere",
+    "missing_or_conflicting": "The description says the prompt text must not be shown, but it says nothing else about the output. This assertion is fragile. If anything else printed a capital N, such as an exception message, the test would fail. It is still arguably satisfied by a correct implementation."
+   },
+   {
+    "test": "test_error_attributes",
+    "asserts": "`exc.ctx is None or exc.ctx is not None`, which is a tautology",
+    "missing_or_conflicting": "The description says `ctx is None` for a direct call. The test does not check it, and it runs inside a command with an active context. This is a weak test, not an unfair one, and it creates no unpinned requirement."
+   },
+   {
+    "test": "test_bool_flag_unaffected",
+    "asserts": "`Option('--f', prompt=True, is_flag=True, prompt_max_attempts=1)` with input \"maybe\\ny\\n\" gives f=True",
+    "missing_or_conflicting": "The description says boolean flags use `confirm()` with no limit, but it does not say that confirm re-asks on 'maybe'. This is existing behaviour and is only loosely pinned."
+   },
+   {
+    "test": "test_option_skips_prompt_when_value_given",
+    "asserts": "With `env={\"X\": \"1\"}` and input \"3\\n\", the option still prompts and gives n=3",
+    "missing_or_conflicting": "The envvar \"X\" is not tied to the option, because no `envvar` is configured. The check only works because the option is never given that envvar. It is consistent with the description but not meaningfully tested."
+   },
+   {
+    "test": "test_option_hide_input_final_not_echoed",
+    "asserts": "With input \"a\\nb\\nc\\nd\\n\", exactly one 'do not match' appears and the exit code is 2",
+    "missing_or_conflicting": "This matches the counting rules. For a hidden option, the description says the usage error echoes 'Error: Too many invalid attempts (2).', and that message does not contain 'do not match', so the test is pinned."
+   }
+  ]
+ },
+ {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_prompt_invalid_max_attempts",
+    "asserts": "The prompt text \"N\" does not appear in the output, checked via `\"N\" not in result.output.replace(\"\\n\", \"\")`.",
+    "missing_or_conflicting": "The description does say no output is produced and nothing is shown. The assertion itself is fragile: the test runs inside a command, and the CliRunner output could contain other text with a capital N. The description does not pin this beyond 'no output'. Since the ValueError is caught inside the command and nothing is echoed, this is mostly pinned, but it is a weak check."
+   },
+   {
+    "test": "test_option_choice_and_intrange_count",
+    "asserts": "For IntRange(1,3) with input \"9\\n2\\n\" and prompt_max_attempts=2, exit code is 0 and \"2\" appears in the output.",
+    "missing_or_conflicting": "The description pins that a valid answer on the Nth attempt is returned. It does not state that an option-level IntRange failure on attempt 1 is echoed rather than raised. The behaviour follows from the rules, so it is pinned, but the assertion `\"2\" in output` is trivially true because the output contains the prompt and error text."
+   },
+   {
+    "test": "test_option_skips_prompt_when_value_given",
+    "asserts": "With env={\"X\": \"1\"} and input \"3\\n\", the option prompts and n=3.",
+    "missing_or_conflicting": "The env var X is unrelated to the option, which has no envvar. The description says an option's `envvar` value skips prompting, but this test sets an unrelated variable and expects prompting. That follows only implicitly, so the description does not clearly cover it. Also prompt_max_attempts=1 with input \"3\\n\" is valid, so it is fine."
+   },
+   {
+    "test": "test_bool_flag_unaffected",
+    "asserts": "A prompting `is_flag=True` option with input \"maybe\\ny\\n\" yields f=True.",
+    "missing_or_conflicting": "The description pins this behaviour. The exact re-ask message text for `maybe` is not asserted. No gap."
+   },
+   {
+    "test": "test_error_attributes",
+    "asserts": "exc.exit_code == 2 and the message, with a tautological ctx check.",
+    "missing_or_conflicting": "The test runs inside a command, so ctx is not None. The description says only that ctx is None outside a command context and not to rely on it inside one. The test is consistent with that, and the ctx assertion is vacuous. No real gap."
+   }
+  ]
+ },
+ {
   "verdict": "ok",
   "gaps": []
  }

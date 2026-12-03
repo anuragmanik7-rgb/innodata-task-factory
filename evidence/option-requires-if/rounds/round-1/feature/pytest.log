@@ -1,21 +1,2 @@
-................F...........                                             [100%]
-=================================== FAILURES ===================================
-____________________ test_argument_referenced_by_human_name ____________________
-
-    def test_argument_referenced_by_human_name():
-        @click.command()
-        @click.option("--a", needs_options=["src"])
-        @click.argument("src", required=False)
-        def cli(a, src):
-            pass
-    
-        r = CliRunner().invoke(cli, ["--a", "1"])
-        assert r.exit_code == 2
->       assert "Option '--a' requires 'SRC'." in r.output
-E       assert "Option '--a' requires 'SRC'." in "Usage: cli [OPTIONS] [SRC]\nTry 'cli --help' for help.\n\nError: Option '--a' requires 'src'.\n"
-E        +  where "Usage: cli [OPTIONS] [SRC]\nTry 'cli --help' for help.\n\nError: Option '--a' requires 'src'.\n" = <Result SystemExit(2)>.output
-
-tests/test_option_requires_if.py:190: AssertionError
-=========================== short test summary info ============================
-FAILED tests/test_option_requires_if.py::test_argument_referenced_by_human_name
-1 failed, 27 passed in 0.22s
+...............................                                          [100%]
+31 passed in 0.14s

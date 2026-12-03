@@ -1,0 +1,143 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..43891ad 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,9 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {func}`pass_parent_context` and {func}`pass_ancestor_param` decorators.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/commands-and-groups.md b/docs/commands-and-groups.md
+index 1ce9360..1fab413 100644
+--- a/docs/commands-and-groups.md
++++ b/docs/commands-and-groups.md
+@@ -265,6 +265,30 @@ invoked identically.
+ ## Context Object
+ The {class}`Context` object is how commands and groups communicate.
+ 
++### Accessing Parent Contexts
++
++{func}`pass_parent_context` passes the parent context as the first argument.
++{func}`pass_ancestor_param` passes the value of a parameter from the nearest
++ancestor context that has it; the current context is not searched. Pass
++`default=` to avoid a `RuntimeError` when no ancestor has the parameter.
++
++```python
++@click.group()
++@click.option("--verbose", is_flag=True)
++def cli(verbose):
++    pass
++
++@cli.command()
++@click.pass_ancestor_param("verbose")
++def sub(verbose):
++    click.echo(f"verbose={verbose}")
++
++@cli.command()
++@click.pass_parent_context
++def sub2(parent):
++    click.echo(parent.command.name)
++```
++
+ ### Auto Envvar Prefix
+ 
+ Automatically built environment variables are supported for options only. To
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..6050ddf 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -24,7 +24,9 @@ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+ from .decorators import option as option
+ from .decorators import pass_context as pass_context
++from .decorators import pass_ancestor_param as pass_ancestor_param
+ from .decorators import pass_obj as pass_obj
++from .decorators import pass_parent_context as pass_parent_context
+ from .decorators import password_option as password_option
+ from .decorators import version_option as version_option
+ from .exceptions import Abort as Abort
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..9a26243 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -48,6 +48,75 @@ def pass_obj(f: t.Callable[te.Concatenate[T, P], R]) -> t.Callable[P, R]:
+     return update_wrapper(new_func, f)
+ 
+ 
++_UNSET: t.Any = object()
++
++
++def pass_parent_context(
++    f: t.Callable[te.Concatenate[Context, P], R],
++) -> t.Callable[P, R]:
++    """Marks a callback as wanting to receive the parent context
++    object as first argument.
++
++    :raise RuntimeError: the current context has no parent.
++
++    .. versionadded:: 8.6.0
++    """
++
++    def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
++        ctx = get_current_context()
++
++        if ctx.parent is None:
++            raise RuntimeError("Context has no parent.")
++
++        return ctx.invoke(f, ctx.parent, *args, **kwargs)
++
++    return update_wrapper(new_func, f)
++
++
++def pass_ancestor_param(
++    name: str, *, default: t.Any = _UNSET
++) -> t.Callable[[t.Callable[te.Concatenate[t.Any, P], R]], t.Callable[P, R]]:
++    """Create a decorator that passes the value of a parameter from the
++    nearest ancestor context as the first argument. The current context
++    is not searched.
++
++    :param name: Name of the parameter, as in :attr:`Context.params`.
++    :param default: Value to pass if no ancestor has the parameter. If
++        not given, a :exc:`RuntimeError` is raised instead.
++
++    .. versionadded:: 8.6.0
++    """
++
++    def decorator(f: t.Callable[te.Concatenate[t.Any, P], R]) -> t.Callable[P, R]:
++        def new_func(*args: P.args, **kwargs: P.kwargs) -> R:
++            ctx = get_current_context()
++            found = False
++            value: t.Any = None
++            c = ctx.parent
++
++            while c is not None:
++                if name in c.params:
++                    value = c.params[name]
++                    found = True
++                    break
++
++                c = c.parent
++
++            if not found:
++                if default is _UNSET:
++                    raise RuntimeError(
++                        f"No ancestor context has parameter '{name}'."
++                    )
++
++                value = default
++
++            return ctx.invoke(f, value, *args, **kwargs)
++
++        return update_wrapper(new_func, f)
++
++    return decorator
++
++
+ def make_pass_decorator(
+     object_type: type[T], ensure: bool = False
+ ) -> t.Callable[[t.Callable[te.Concatenate[T, P], R]], t.Callable[P, R]]:

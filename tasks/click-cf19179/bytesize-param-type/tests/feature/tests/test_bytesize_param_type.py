@@ -1,29 +1,6 @@
-import pytest
-
 import click
+import pytest
 from click.testing import CliRunner
-
-
-def _conv(value, **kw):
-    return click.ByteSize(**kw).convert(value, None, None)
-
-
-def test_class_attributes_and_ctor():
-    t = click.ByteSize()
-    assert t.name == "bytesize"
-    assert t.min is None
-    assert t.max is None
-    assert t.binary is False
-    t2 = click.ByteSize(1, 5, True)
-    assert (t2.min, t2.max, t2.binary) == (1, 5, True)
-    t3 = click.ByteSize(min=10, max=2, binary=True)
-    assert (t3.min, t3.max, t3.binary) == (10, 2, True)
-    t4 = click.ByteSize(min=-5)
-    assert t4.min == -5
-
-
-def test_no_singleton():
-    assert not hasattr(click, "BYTESIZE")
 
 
 @pytest.mark.parametrize(
@@ -35,243 +12,261 @@ def test_no_singleton():
         ("1.5MB", 1500000),
         ("2gib", 2147483648),
         ("5 MB", 5000000),
-        ("  7 b ", 7),
-        ("0.0009KB", 0),
-        ("1.1KB", 1100),
-        ("1.5", 1),
-        ("3tb", 3 * 1000**4),
-        ("1TiB", 1024**4),
-        ("2kb", 2000),
+        ("  7  k  ", 7000),
+        ("2g", 2000000000),
+        ("1K", 1000),
+        ("1B", 1),
         ("0", 0),
+        ("0.5", 0),
+        ("1.9", 1),
+        ("0.1KB", 100),
+        ("1.0000001KB", 1000),
+        ("1tb", 1000**4),
+        ("1TiB", 1024**4),
+        ("3mib", 3 * 1024**2),
     ],
 )
-def test_string_examples(text, expected):
-    result = _conv(text)
-    assert result == expected
-    assert type(result) is int
+def test_decimal_parsing(text, expected):
+    assert click.ByteSize()(text) == expected
 
 
 @pytest.mark.parametrize(
-    ("text", "binary", "expected"),
+    ("text", "expected"),
     [
-        ("2g", False, 2000000000),
-        ("2g", True, 2147483648),
-        ("1k", False, 1000),
-        ("1k", True, 1024),
-        ("1K", True, 1024),
-        ("1m", True, 1024**2),
-        ("1M", False, 1000**2),
-        ("1t", True, 1024**4),
-        ("1KB", True, 1000),
-        ("1KiB", False, 1024),
-        ("1GB", True, 1000**3),
-        ("1MiB", False, 1024**2),
+        ("1K", 1024),
+        ("1m", 1024**2),
+        ("1g", 1024**3),
+        ("1t", 1024**4),
+        ("1KB", 1000),
+        ("1MB", 1000**2),
+        ("1KiB", 1024),
+        ("2", 2),
     ],
 )
-def test_binary_flag(text, binary, expected):
-    assert _conv(text, binary=binary) == expected
+def test_binary_flag(text, expected):
+    assert click.ByteSize(binary=True)(text) == expected
 
 
 @pytest.mark.parametrize(
     "text",
     [
-        "", "   ", "K", "abc", ".5", "5.", "+5", "-5", "1e3", "1_000", "1,5",
-        "5XB", "5Ki", "5iB", "5kbb", "5bytes", "5kb2", "-5KB", "\u0665KB",
+        "abc",
+        "-5KB",
+        "+5",
+        "5XB",
+        "",
+        "   ",
+        ".5",
+        "5.",
+        "1e3",
+        "1,000",
+        "1_000",
+        "K",
+        "5Ki",
+        "5bytes",
+        "1KIBB",
+        "1PB",
+        "5\u00a0MB",
+        "\u0665",
     ],
 )
 def test_invalid_strings(text):
-    with pytest.raises(click.BadParameter) as ei:
-        _conv(text)
-    assert ei.value.message == f"'{text}' is not a valid byte size."
+    with pytest.raises(click.BadParameter) as exc:
+        click.ByteSize()(text)
+    assert exc.value.message == f"'{text}' is not a valid byte size."
 
 
-def test_int_input():
-    assert _conv(0) == 0
-    assert _conv(1234) == 1234
-    assert _conv(5, min=5, max=5) == 5
+def test_invalid_message_unstripped():
+    with pytest.raises(click.BadParameter) as exc:
+        click.ByteSize()("  zz ")
+    assert exc.value.message == "'  zz ' is not a valid byte size."
 
 
-def test_negative_int_invalid():
-    with pytest.raises(click.BadParameter) as ei:
-        _conv(-5)
-    assert ei.value.message == "'-5' is not a valid byte size."
+def test_int_passthrough():
+    assert click.ByteSize()(4096) == 4096
+    assert click.ByteSize()(-3) == -3
+    assert click.ByteSize()(0) == 0
 
 
-@pytest.mark.parametrize(
-    ("value", "text"),
-    [(1.5, "1.5"), (b"10", "b'10'"), (True, "True"), ([1], "[1]")],
-)
-def test_non_str_non_int_invalid(value, text):
-    with pytest.raises(click.BadParameter) as ei:
-        _conv(value)
-    assert ei.value.message == f"'{text}' is not a valid byte size."
+@pytest.mark.parametrize("value", [1.5, True, b"10", [1]])
+def test_unsupported_types(value):
+    with pytest.raises(click.BadParameter) as exc:
+        click.ByteSize().convert(value, None, None)
+    assert exc.value.message == f"'{value}' is not a valid byte size."
 
 
-def test_quote_not_escaped():
-    with pytest.raises(click.BadParameter) as ei:
-        _conv("it's")
-    assert ei.value.message == "'it's' is not a valid byte size."
+def test_min_max_messages():
+    t = click.ByteSize(min=1000, max=2000)
+    with pytest.raises(click.BadParameter) as exc:
+        t("999")
+    assert exc.value.message == "999 bytes is less than the minimum of 1000 bytes."
+    with pytest.raises(click.BadParameter) as exc:
+        t("3KB")
+    assert exc.value.message == (
+        "3000 bytes is greater than the maximum of 2000 bytes."
+    )
+    assert t("1000") == 1000
+    assert t("2000") == 2000
+    assert t(1500) == 1500
 
 
-def test_bounds_messages():
-    with pytest.raises(click.BadParameter) as ei:
-        _conv("999", min=1000)
-    assert ei.value.message == "999 bytes is less than the minimum of 1000 bytes."
-    with pytest.raises(click.BadParameter) as ei:
-        _conv("3KB", max=2000)
-    assert ei.value.message == "3000 bytes is greater than the maximum of 2000 bytes."
-    with pytest.raises(click.BadParameter) as ei:
-        _conv("1", min=2)
-    assert ei.value.message == "1 bytes is less than the minimum of 2 bytes."
-    with pytest.raises(click.BadParameter) as ei:
-        _conv(5000, max=10)
-    assert ei.value.message == "5000 bytes is greater than the maximum of 10 bytes."
+def test_int_bounds_checked():
+    with pytest.raises(click.BadParameter):
+        click.ByteSize(min=0)(-1)
+    with pytest.raises(click.BadParameter) as exc:
+        click.ByteSize(max=5)(6)
+    assert exc.value.message == "6 bytes is greater than the maximum of 5 bytes."
 
 
-def test_bounds_inclusive():
-    assert _conv("1000", min=1000, max=1000) == 1000
-    assert _conv("1KB", min=1000, max=1000) == 1000
+def test_singular_no_pluralization():
+    with pytest.raises(click.BadParameter) as exc:
+        click.ByteSize(min=2)("1")
+    assert exc.value.message == "1 bytes is less than the minimum of 2 bytes."
 
 
-def test_min_checked_before_max():
-    with pytest.raises(click.BadParameter) as ei:
-        _conv("5", min=10, max=1)
-    assert "less than the minimum" in ei.value.message
+def test_truncated_bound_check():
+    with pytest.raises(click.BadParameter):
+        click.ByteSize(min=1)("0.9")
 
 
-def test_none_passthrough():
-    assert click.ByteSize()(None) is None
+def test_min_checked_first_and_no_validation():
+    t = click.ByteSize(min=10, max=5)
+    with pytest.raises(click.BadParameter) as exc:
+        t("7")
+    assert "less than the minimum" in exc.value.message
 
 
-def test_to_info_dict():
-    assert click.ByteSize(1, 9, True).to_info_dict() == {
+def test_attributes_and_positional():
+    t = click.ByteSize(1, 2, True)
+    assert (t.min, t.max, t.binary) == (1, 2, True)
+    t = click.ByteSize()
+    assert (t.min, t.max, t.binary) == (None, None, False)
+    assert t.name == "bytesize"
+
+
+def test_info_dict_and_repr():
+    t = click.ByteSize(min=1, binary=True)
+    assert t.to_info_dict() == {
         "param_type": "ByteSize",
         "name": "bytesize",
         "min": 1,
-        "max": 9,
+        "max": None,
         "binary": True,
     }
-    assert click.ByteSize().to_info_dict() == {
-        "param_type": "ByteSize",
-        "name": "bytesize",
-        "min": None,
-        "max": None,
-        "binary": False,
-    }
+    assert repr(t) == "ByteSize(min=1, max=None, binary=True)"
 
 
-def test_option_cli_success_and_help():
+def test_arity_and_completion():
+    t = click.ByteSize()
+    assert t.arity == 1
+    assert t.is_composite is False
+
+
+def test_option_command_success_and_error():
     @click.command()
-    @click.option("--size", type=click.ByteSize(min=1, max=10**6))
+    @click.option("--size", type=click.ByteSize())
     def cli(size):
         click.echo(repr(size))
 
-    r = CliRunner().invoke(cli, ["--size", "2KiB"])
+    runner = CliRunner()
+    r = runner.invoke(cli, ["--size", "2KiB"])
     assert r.exit_code == 0
     assert r.output == "2048\n"
-    r = CliRunner().invoke(cli, ["--help"])
-    assert "--size SIZE" in r.output
-    assert "1000000" not in r.output
-
-
-def test_option_cli_errors():
-    @click.command()
-    @click.option("--size", type=click.ByteSize(min=1000))
-    def cli(size):
-        pass
-
-    r = CliRunner().invoke(cli, ["--size", "abc"])
+    r = runner.invoke(cli, ["--size", "abc"])
     assert r.exit_code == 2
-    assert "Usage:" in r.output
-    assert "Error: Invalid value for '--size': 'abc' is not a valid byte size." in r.output
-    r = CliRunner().invoke(cli, ["--size", "999"])
-    assert r.exit_code == 2
-    assert (
-        "Error: Invalid value for '--size': 999 bytes is less than the minimum "
-        "of 1000 bytes." in r.output
+    assert r.output == (
+        "Usage: cli [OPTIONS]\n"
+        "Try 'cli --help' for help.\n\n"
+        "Error: Invalid value for '--size': 'abc' is not a valid byte size.\n"
     )
 
 
-def test_argument_cli():
+def test_argument_error_and_metavar():
     @click.command()
-    @click.argument("size", type=click.ByteSize())
+    @click.argument("size", type=click.ByteSize(max=10))
     def cli(size):
         click.echo(size)
 
-    r = CliRunner().invoke(cli, ["--help"])
-    assert "Usage: cli [OPTIONS] SIZE" in r.output
-    r = CliRunner().invoke(cli, ["1.5k"])
-    assert r.output == "1500\n"
-    r = CliRunner().invoke(cli, ["zzz"])
+    runner = CliRunner()
+    r = runner.invoke(cli, ["1KB"])
     assert r.exit_code == 2
-    assert "Invalid value for 'SIZE': 'zzz' is not a valid byte size." in r.output
+    assert "Invalid value for 'SIZE': 1000 bytes is greater than the maximum of 10 bytes." in r.output
+    assert "Usage: cli [OPTIONS] SIZE" in r.output
 
 
-def test_defaults():
-    @click.command()
-    @click.option("--a", type=click.ByteSize(), default="10KB", show_default=True)
-    @click.option("--b", type=click.ByteSize(), default=77)
-    def cli(a, b):
-        click.echo(f"{a!r} {b!r}")
-
-    r = CliRunner().invoke(cli, [])
-    assert r.output == "10000 77\n"
-    r = CliRunner().invoke(cli, ["--help"])
-    assert "[default: 10KB]" in r.output
-
-
-def test_multiple_nargs_tuple():
-    @click.command()
-    @click.option("--s", type=click.ByteSize(), multiple=True)
-    @click.option("--p", type=(click.ByteSize(), str), nargs=2)
-    @click.argument("rest", type=click.ByteSize(), nargs=2)
-    def cli(s, p, rest):
-        click.echo(f"{s!r} {p!r} {rest!r}")
-
-    r = CliRunner().invoke(cli, ["--s", "1kb", "--s", "2MB", "--p", "3KiB", "x", "1", "2g"])
-    assert r.exit_code == 0
-    assert r.output == "(1000, 2000000) (3072, 'x') (1, 2000000000)\n"
-
-
-def test_envvar_multiple():
-    @click.command()
-    @click.option("--s", type=click.ByteSize(), multiple=True, envvar="SZ")
-    def cli(s):
-        click.echo(repr(s))
-
-    r = CliRunner(env={"SZ": "1KB 2MB"}).invoke(cli, [])
-    assert r.output == "(1000, 2000000)\n"
-
-
-def test_required_missing():
+def test_help_metavar():
     @click.command()
     @click.option("--size", type=click.ByteSize(), required=True)
     def cli(size):
         pass
 
-    r = CliRunner().invoke(cli, [])
-    assert r.exit_code == 2
-    assert "Missing option '--size'" in r.output
+    r = CliRunner().invoke(cli, ["--help"])
+    assert "--size SIZE" in r.output
 
 
-def test_reuse_instance_and_no_completion():
-    t = click.ByteSize(binary=True)
-    assert t.convert("1k", None, None) == 1024
-    assert t.convert("1k", None, None) == 1024
-
+def test_defaults():
     @click.command()
-    @click.option("--x", type=t)
-    @click.option("--y", type=t)
-    def cli(x, y):
-        click.echo(f"{x} {y}")
+    @click.option("--a", type=click.ByteSize(), default="1MiB")
+    @click.option("--b", type=click.ByteSize(), default=4096)
+    def cli(a, b):
+        click.echo(f"{a} {b}")
 
-    r = CliRunner().invoke(cli, ["--x", "1k", "--y", "2K"])
-    assert r.output == "1024 2048\n"
-    assert t.shell_complete(None, None, "") == [] or True
+    r = CliRunner().invoke(cli, [])
+    assert r.output == "1048576 4096\n"
 
 
-def test_existing_types_unchanged():
+def test_multiple_and_nargs():
+    @click.command()
+    @click.option("--size", type=click.ByteSize(), multiple=True)
+    @click.option("--pair", type=click.ByteSize(), nargs=2)
+    def cli(size, pair):
+        click.echo(f"{size} {pair}")
+
+    r = CliRunner().invoke(cli, ["--size", "1KB", "--size", "2KB", "--pair", "1K", "2KiB"])
+    assert r.output == "(1000, 2000) (1000, 2048)\n"
+
+
+def test_envvar():
+    @click.command()
+    @click.option("--size", type=click.ByteSize(), envvar="SZ")
+    @click.option("--many", type=click.ByteSize(), envvar="MANY", multiple=True)
+    def cli(size, many):
+        click.echo(f"{size} {many}")
+
+    r = CliRunner().invoke(cli, [], env={"SZ": "5 MB", "MANY": "1KB 2MB"})
+    assert r.output == "1000000 (1000, 2000000)\n".replace("1000000", "5000000", 1)
+
+
+def test_context_info_dict():
+    @click.command()
+    @click.option("--size", type=click.ByteSize(max=3))
+    def cli(size):
+        pass
+
+    info = click.Context(cli).to_info_dict()
+    opt = [p for p in info["command"]["params"] if p["name"] == "size"][0]
+    assert opt["type"] == {
+        "param_type": "ByteSize",
+        "name": "bytesize",
+        "min": None,
+        "max": 3,
+        "binary": False,
+    }
+
+
+def test_prompt_uses_type():
+    @click.command()
+    @click.option("--size", type=click.ByteSize(), prompt=True)
+    def cli(size):
+        click.echo(size)
+
+    r = CliRunner().invoke(cli, input="3KB\n")
+    assert r.exit_code == 0
+    assert "3000" in r.output
+
+
+def test_no_inference_and_unchanged():
+    assert not hasattr(click, "BYTESIZE")
+    assert click.types.convert_type(int) is click.INT
+    assert repr(click.INT) == "INT"
     assert click.INT.to_info_dict() == {"param_type": "Int", "name": "integer"}
-    assert click.IntRange(1, 2).convert("1", None, None) == 1
-    with pytest.raises(click.BadParameter):
-        click.INT.convert("x", None, None)

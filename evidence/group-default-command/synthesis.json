@@ -1,0 +1,62 @@
+{
+ "candidate": "group-default-command",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "error": "EDIT of src/click/core.py, hunk 2: OLD text not found (starts with: \"will be the value returned by the group's callback, or an empty list if\"). Copy it exactly from the file and make it unique."
+  },
+  {
+   "round": 2,
+   "disputes": [],
+   "patch_lines": 178,
+   "feature_tests": {
+    "total": 35,
+    "failed": 3
+   },
+   "failed_ids": [
+    "tests/test_group_default_command.py::test_attribute_via_group_method",
+    "tests/test_group_default_command.py::test_double_dash_passes_flag",
+    "tests/test_group_default_command.py::test_ignore_unknown_options"
+   ]
+  },
+  {
+   "round": 3,
+   "disputes": [
+    "test_attribute_via_group_method: `Group.group(\"g\", fallback_command=\"x\")` is the decorator form, because it has keyword arguments and no function. It returns a decorator function, not a `Group`, so `sub.fallback_command` can never work. The test should apply the decorator to a function, or use `click.Group(\"g\", fallback_command=\"x\")`.",
+    "test_double_dash_passes_flag: the contract says `resolve_command` passes the original args on unchanged, so `run` receives `['--flag']` and parses it with its own parser. `run` has no `ignore_unknown_options`, so it correctly raises `NoSuchOption`. Making the test pass would need `--` re-inserted or extra context settings, and the contract rules out both.",
+    "test_ignore_unknown_options: `ignore_unknown_options` in the group's `context_settings` is not inherited by the subcommand's context. `run` therefore rejects `--flag`, which is what the contract's \"args passed on unchanged\" implies."
+   ],
+   "patch_lines": 182,
+   "feature_tests": {
+    "total": 35,
+    "failed": 3
+   },
+   "failed_ids": [
+    "tests/test_group_default_command.py::test_attribute_via_group_method",
+    "tests/test_group_default_command.py::test_double_dash_passes_flag",
+    "tests/test_group_default_command.py::test_ignore_unknown_options"
+   ],
+   "tests_revised": true
+  },
+  {
+   "round": 4,
+   "disputes": [
+    "test_attribute_via_group_method: `parent.group(\"g\", fallback_command=\"x\")` called without a function returns the decorator, not a Group, so `sub.fallback_command` can never exist. The test needs to apply the decorator to a function first.",
+    "test_double_dash_passes_flag: the contract says the fallback's own context parses `['--flag']`. This test's `run` command evidently does not set `ignore_unknown_options`, so `run` correctly rejects the flag. A fixture whose `run` ignores unknown options would pass.",
+    "test_ignore_unknown_options: same cause. The group keeps `--flag` and passes it on, and `run`'s own parser then rejects it because `run` does not ignore unknown options."
+   ],
+   "patch_lines": 185,
+   "feature_tests": {
+    "total": 43,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ]
+}

@@ -1,53 +1,57 @@
-# Contract: Named help sections for options (`help_section`)
+# Contract: named help sections for options (`help_section`)
 
 ## 1. New public surface
 
-The only new public name is a keyword argument. No new module, class, function, decorator, command-line flag or `__init__.py` export is added.
+No new modules, classes, functions or decorators. `src/click/__init__.py` is NOT changed.
 
-### `click.Option.__init__`
+### `click.core.Option.__init__` gains one keyword argument
 
-A new explicit keyword parameter `help_section: str | None = None`. Place it in the signature after `show_envvar` and before `deprecated`. It must be a named parameter, not swallowed by `**attrs`, so that it is NOT forwarded to `Parameter.__init__`.
+```python
+help_section: str | None = None
+```
 
-- Stored as the instance attribute `Option.help_section: str | None`.
-- `@click.option(..., help_section="Network options")` works with no change to `decorators.py`, because `option()` forwards `**attrs` to `Option`. Subclasses of `Option` that pass kwargs through also work.
-- `Argument` does NOT gain `help_section`. Passing it to `click.argument` raises the usual `TypeError` from `Parameter.__init__` for an unexpected keyword.
+- It is a named keyword parameter of `Option.__init__`, placed after `deprecated` and before `**attrs`. It is passed positionally by nobody; tests use it by keyword.
+- `@click.option(..., help_section="Network options")` works unchanged, because the decorator forwards keyword arguments to `Option`. It also works with `click.Option(...)` directly and with `Option` subclasses that pass `**attrs` up.
+- Only `Option` gets it. `Argument` and `Parameter` do not. `click.argument(..., help_section=...)` keeps failing with the existing `TypeError` for unknown keywords.
 
-### Validation (in `Option.__init__`)
+### New instance attribute
 
-- `help_section=""` raises `ValueError("help_section must not be empty.")`.
-- The check is exact: `help_section == ""` only. A whitespace-only string such as `" "` is accepted and used verbatim.
-- This check applies regardless of `__debug__`.
-- A non-str, non-None value (for example `3`) is not validated. No behaviour is specified for it.
-- The name is used verbatim, with no stripping and no case folding. `"Network"` and `"network"` are distinct sections.
+`Option.help_section: str | None`. It holds the value passed to the constructor, unmodified (no stripping, no case change). It is `None` by default. It is annotated at class level next to the other `Option` attributes.
 
-### `Option.to_info_dict`
+### Validation
 
-The returned dict gains the key `"help_section"` with the attribute value (`None` or a str). All existing keys are unchanged.
+In `Option.__init__`, `help_section == ""` (the exact empty string) raises:
 
-## 2. Observable behaviour
+```
+ValueError: help_section must not be empty.
+```
 
-`Command.format_options` is changed as follows.
+The check is unconditional, not guarded by `__debug__`. Any non-empty string is accepted, including whitespace-only strings such as `" "`. Nothing is validated for non-`str` values. That is not part of the contract and is not tested. `None` means "no section".
 
-1. Iterate `self.get_params(ctx)` in order. This includes the automatic help option, which is last.
-2. Skip `Argument` instances. Arguments are handled only by `format_arguments`, as today.
-3. Skip any param whose `get_help_record(ctx)` returns `None` (hidden options).
-4. Each remaining option goes into a bucket.
-   - The "main" bucket holds options whose `help_section` is `None`. It also holds the help option, which is always in the main bucket.
-   - Every other option goes into the bucket for its section name.
-5. Sections are keyed by exact string equality.
-   - Section buckets are ordered by the first appearance of the name in `get_params` order.
-   - Options within a bucket keep `get_params` order.
-   - Options with the same name that are not adjacent merge into the one bucket, which sits at the position of the first appearance.
-6. Rendering, in this order:
-   - If the main bucket is non-empty, render `with formatter.section(_("Options")): formatter.write_dl(main)`.
-   - Then, for each named bucket in order, render `with formatter.section(name): formatter.write_dl(rows)`. The heading is the name verbatim; `formatter.section` appends `:`. The name is NOT passed through gettext.
-   - Each `write_dl` call computes its own column widths, so widths are independent per section.
-7. A named section whose options are all hidden has no bucket and is omitted.
-8. The help option has `help_section=None`, so `--help` is always under `Options:`.
-   - If every user option is sectioned (or hidden), `Options:` still appears and contains only `--help`.
-   - If the command has `add_help_option=False` and no unsectioned visible options, no `Options:` section appears, as today.
+## 2. Help rendering
 
-`Group.format_options` is unchanged in code. It calls `super().format_options` and then `format_commands`, so `Commands:` comes after all option sections.
+`Command.format_options(ctx, formatter)` is changed. `Group.format_options` is not changed: it calls `super().format_options` and then `format_commands`, so commands naturally follow all option sections.
+
+Algorithm, over `self.get_params(ctx)` in order:
+
+1. Skip every parameter that is an `Argument`.
+2. For each remaining parameter, call `param.get_help_record(ctx)`. If it returns `None` (hidden options, or any custom parameter returning `None`), skip it.
+3. If the parameter is an `Option` whose `help_section` is not `None`, append the record to the bucket for that exact section name. Otherwise append it to the default bucket. Buckets for names are created in order of first appearance in `get_params` order.
+4. Render:
+   - If the default bucket is non-empty, render `with formatter.section(_("Options")): formatter.write_dl(records)`. This is exactly the existing behaviour.
+   - Then for each named bucket, in first-appearance order, render `with formatter.section(name): formatter.write_dl(records)`. The heading is the name followed by `:` (that is how `HelpFormatter.section` works), e.g. `Network options:`. The name is not passed through gettext.
+
+Consequences:
+
+- Options without `help_section` appear under `Options:` exactly as before, so output for code that does not use the feature is byte-for-byte identical.
+- The automatic help option has `help_section=None`, so `--help` is always under `Options:`. It comes last in the default bucket, as today, because `get_params` appends it last. If every user option is sectioned, `Options:` is still printed and contains only the help option. If the command has `add_help_option=False` (or all help names are taken) and the default bucket is empty, there is no `Options:` section, as today.
+- Within a section, options keep declaration order.
+- Sections are ordered by the first appearance of their name in the declaration order of the parameters. A name used by non-adjacent options is merged into a single section placed at its first appearance. It contains all its options in declaration order.
+- A section whose options are all hidden is omitted entirely (no heading). A section is never printed empty.
+- Names are matched exactly: case-sensitive and whitespace-sensitive. `"net"` and `"Net"` are two sections.
+- A section may be named `"Options"`, `"Commands"` or `"Positional arguments"`. It is then rendered as a separate section with that heading, and it is not merged with the built-in one. This is not an error.
+- Column widths are computed independently per section, because each section is written by its own `write_dl` call. An option with a long name in one section does not widen the columns of another.
+- Section order in a full help page: usage, help text, `Positional arguments` (if any), `Options:`, named sections, `Commands:` (groups only), epilog. Arguments are unaffected by the feature.
 
 ### Example
 
@@ -55,59 +59,72 @@ The returned dict gains the key `"help_section"` with the attribute value (`None
 @click.command()
 @click.option("--name", help="Your name.")
 @click.option("--host", help_section="Network options", help="Host.")
-@click.option("--color/--no-color", help_section="Display options")
+@click.option("--debug", is_flag=True, help_section="Debug options", help="Debug.")
 @click.option("--port", help_section="Network options", help="Port.")
-@click.option("--secret", help_section="Hidden stuff", hidden=True)
 def cli(**kw): ...
 ```
 
-Note that decorators are applied bottom-up, but click reverses the collected params, so declaration order is top to bottom as written. `--help` output sections, in order:
+`--help` prints, after the usage line:
 
-1. `Options:` with `--name` and `--help`.
-2. `Network options:` with `--host` then `--port`.
-3. `Display options:` with `--color / --no-color`.
+```
+Options:
+  --name TEXT  Your name.
+  --help       Show this message and exit.
 
-There is no `Hidden stuff:` section.
+Network options:
+  --host TEXT  Host.
+  --port TEXT  Port.
 
-## 3. Errors
+Debug options:
+  --debug  Debug.
+```
 
-- `ValueError("help_section must not be empty.")` at `Option` construction. It is raised before the command is used, so it is a plain Python exception, not a UsageError. Exit code and usage handling are not applicable.
-- No new runtime or usage messages are added.
+(Column widths and indentation come from the existing formatter; tests should assert on headings, line order and containment rather than on exact padding, except where widths are the point.)
 
-## 4. Interactions and edge cases
+With only sectioned options:
 
-- Parsing, envvars, defaults, `required`, `multiple`, prompts and shell completion are not affected. Completion lists options regardless of section.
-- Usage line, `Positional arguments:` and the epilog are unchanged.
-- The `Positional arguments:` section stays before the option sections, as today.
-- `show_default`, `show_envvar` and `required` suffixes are rendered in a section's rows exactly as they are in `Options:`.
-- Deprecated options keep their label and are sectioned normally.
-- The help text of an option with `help_section` set is unaffected.
-- An option duplicated across a custom `help_option_names` override behaves as before. Its sectioning follows the rules above.
-- Subclasses overriding `get_help_record` returning `None` are treated as hidden.
-- Two options sharing a parameter name (feature switches) are bucketed individually by their own `help_section`.
-- `Option.get_help_spec` is unchanged.
-- `Context.to_info_dict` includes the key through `Option.to_info_dict` only. `Parameter.to_info_dict` (for arguments) is unchanged and has no `help_section` key.
+```
+Options:
+  --help  Show this message and exit.
 
-## 5. Non-goals
+Network options:
+  --host TEXT  Host.
+```
 
-- No sections for arguments or commands.
-- No `help_section` on `Command` or `Group`, no section-level descriptions or ordering controls, no sorting of sections.
-- No new formatter API or `HelpFormatter` change.
-- No section headings in shell completion.
-- No translation of section names.
-- No `@click.option_group` decorator.
-- No new public export.
+## 3. Introspection
 
-## 6. Backwards compatibility
+`Option.to_info_dict()` adds the key `"help_section"` (value: the section string) ONLY when `self.help_section is not None`. When it is `None` the key is absent, so existing `to_info_dict()` results are unchanged for code that does not use the feature. `Parameter.to_info_dict`, `Argument.to_info_dict`, `Command.to_info_dict` and `Group.to_info_dict` are otherwise unchanged. The key goes in via `info_dict.update(...)` in `Option.to_info_dict`.
 
-- A command with no `help_section` produces byte-identical help output.
-- This includes the case where all options are hidden: no `Options:` section appears, only `--help`'s section if the help option exists.
-- `to_info_dict` only gains one key on options.
-- Any `Option` subclass constructor that passes `**attrs` through keeps working.
-- Existing test suites must keep passing.
+## 4. Errors and exit codes
 
-## 7. Documentation and changelog
+The only new error is the constructor `ValueError("help_section must not be empty.")` above. It is raised at option construction time (decoration/import time), not as a `UsageError`, so there is no usage message and no exit code. No new command-line flags exist. Help output is exit code 0 as before.
 
-- `docs/documentation.md`: add a short "Grouping Options into Sections" section with an example using `help_section`, next to the other help-page sections.
-- `CHANGES.md`: add one bullet under the top (Version 8.5.1) section describing the new `help_section` parameter on {class}`Option`.
-- Add a `.. versionchanged::` (or `versionadded`) note and a `:param help_section:` entry in the `Option` docstring.
+## 5. Interactions with existing features (all unchanged)
+
+- Parsing, envvars (`envvar`, `auto_envvar_prefix`, `show_envvar`), defaults, `default_map`, `required`, `multiple`, `count`, flags, prompts, callbacks, `deprecated` and `hidden` behave exactly as without the feature. `help_section` only affects where the help record is listed. The text of each record (default, envvar, required, range, deprecation label) is unchanged.
+- Usage line (`[OPTIONS]`, arguments) is unchanged.
+- Shell completion is unchanged: sectioned options are completed like any other. Hidden options remain excluded as before.
+- `repr` of options and commands is unchanged.
+- `get_help_record`, `get_help_spec`, `get_help_extra`, `Command.get_params` keep their signatures and results.
+- The help option reuse/override logic in `get_help_option_names` is unchanged. A user option that takes over `--help` and has a `help_section` is listed in its section like any option.
+- `CommandCollection` and chained groups render options sections the same way, via the inherited `Group.format_options`.
+
+## 6. Non-goals
+
+- No section descriptions, ordering control, nesting or sorting. No section for arguments or commands.
+- No `help_section` on `Command`, `Group`, `Argument` or `Parameter`, and no command-level default section.
+- No `help_section` for the automatic help option, and no setting to move it.
+- No normalization (strip, case-fold, title-case) of section names, and no translation of them.
+- No new `click.*` exports, no new `Context` or `HelpFormatter` settings, no changes to `HelpFormatter`.
+- No validation of non-string values.
+- Hidden-ness of options is not changed. Hidden options still never appear.
+
+## 7. Backwards compatibility
+
+For any program that does not pass `help_section`, the output of `get_help`, `get_usage`, `to_info_dict`, `repr` and all error messages is identical to before, and all existing tests keep passing. `Command.format_options` must produce exactly the same text in that case.
+
+## 8. Docs and changelog
+
+- `docs/documentation.md`: add a short section (e.g. "Option Sections") after "Documenting Arguments" or "Showing Environment Variables". It explains `help_section`, includes one `click:example` and `click:run` pair, and notes that `--help` stays under `Options:`.
+- `CHANGES.md`: add a bullet to the topmost version section stating that `Option` accepts `help_section` to list options under a named heading in the help page, and that `Option.to_info_dict` reports `help_section` when it is set.
+- `Option` docstring: add `:param help_section:` and a `versionadded` note matching the version of the top CHANGES section.

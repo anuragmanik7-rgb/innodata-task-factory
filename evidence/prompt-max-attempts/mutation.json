@@ -2,251 +2,132 @@
  "mutants": [
   {
    "file": "src/click/core.py",
-   "line": 133,
-   "operator": "negate if",
-   "status": "survived",
-   "source": "if isinstance(other, dict):"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 142,
-   "operator": "return None",
-   "status": "survived",
-   "source": "return NotImplemented"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 146,
-   "operator": "return None",
-   "status": "survived",
-   "source": "return result if result is NotImplemented else not result"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 3037,
+   "line": 3012,
    "operator": "negate if",
    "status": "killed",
    "source": "if prompt_max_attempts is not None and prompt_max_attempts < 1:"
   },
   {
    "file": "src/click/core.py",
-   "line": 3258,
-   "operator": "return None",
+   "line": 3232,
+   "operator": "negate if",
    "status": "killed",
-   "source": "return _OptionInfoDict(info_dict)"
+   "source": "if self.prompt_max_attempts is not None:"
   },
   {
    "file": "src/click/core.py",
-   "line": 141,
-   "operator": "return None",
-   "status": "survived",
-   "source": "return a == b"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 3037,
+   "line": 3012,
    "operator": "and/or",
    "status": "killed",
    "source": "if prompt_max_attempts is not None and prompt_max_attempts < 1:"
   },
   {
    "file": "src/click/core.py",
-   "line": 137,
-   "operator": "negate if",
-   "status": "survived",
-   "source": "if \"prompt_max_attempts\" not in o and ("
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 141,
+   "line": 3232,
    "operator": "compare",
-   "status": "survived",
-   "source": "return a == b"
+   "status": "killed",
+   "source": "if self.prompt_max_attempts is not None:"
   },
   {
    "file": "src/click/core.py",
-   "line": 146,
-   "operator": "compare",
-   "status": "survived",
-   "source": "return result if result is NotImplemented else not result"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 146,
-   "operator": "drop not",
-   "status": "survived",
-   "source": "return result if result is NotImplemented else not result"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 3037,
+   "line": 3012,
    "operator": "compare",
    "status": "killed",
    "source": "if prompt_max_attempts is not None and prompt_max_attempts < 1:"
   },
   {
    "file": "src/click/core.py",
-   "line": 3037,
+   "line": 3012,
    "operator": "compare",
    "status": "killed",
    "source": "if prompt_max_attempts is not None and prompt_max_attempts < 1:"
   },
   {
    "file": "src/click/core.py",
-   "line": 137,
-   "operator": "and/or",
-   "status": "survived",
-   "source": "if \"prompt_max_attempts\" not in o and ("
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 3037,
+   "line": 3012,
    "operator": "int",
    "status": "killed",
    "source": "if prompt_max_attempts is not None and prompt_max_attempts < 1:"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 137,
-   "operator": "compare",
-   "status": "survived",
-   "source": "if \"prompt_max_attempts\" not in o and ("
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 138,
-   "operator": "compare",
-   "status": "survived",
-   "source": "d.get(\"prompt_max_attempts\", 0) is None"
-  },
-  {
-   "file": "src/click/core.py",
-   "line": 138,
-   "operator": "int",
-   "status": "survived",
-   "source": "d.get(\"prompt_max_attempts\", 0) is None"
   },
   {
    "file": "src/click/termui.py",
-   "line": 247,
+   "line": 246,
    "operator": "negate if",
    "status": "killed",
    "source": "if max_attempts is not None and max_attempts < 1:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 247,
+   "line": 246,
    "operator": "and/or",
    "status": "killed",
    "source": "if max_attempts is not None and max_attempts < 1:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 275,
+   "line": 249,
    "operator": "int",
    "status": "killed",
    "source": "attempts = 0"
   },
   {
    "file": "src/click/termui.py",
-   "line": 278,
-   "operator": "return None",
-   "status": "killed",
-   "source": "return UsageError("
-  },
-  {
-   "file": "src/click/termui.py",
-   "line": 314,
+   "line": 254,
    "operator": "negate if",
    "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
+   "source": "if max_attempts is not None and attempts >= max_attempts:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 247,
+   "line": 246,
    "operator": "compare",
    "status": "killed",
    "source": "if max_attempts is not None and max_attempts < 1:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 247,
+   "line": 246,
    "operator": "compare",
    "status": "killed",
    "source": "if max_attempts is not None and max_attempts < 1:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 313,
+   "line": 253,
    "operator": "int",
    "status": "killed",
    "source": "attempts += 1"
   },
   {
    "file": "src/click/termui.py",
-   "line": 314,
+   "line": 254,
    "operator": "and/or",
    "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
+   "source": "if max_attempts is not None and attempts >= max_attempts:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 247,
+   "line": 246,
    "operator": "int",
    "status": "killed",
    "source": "if max_attempts is not None and max_attempts < 1:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 299,
-   "operator": "negate if",
-   "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
-  },
-  {
-   "file": "src/click/termui.py",
-   "line": 314,
+   "line": 254,
    "operator": "compare",
    "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
+   "source": "if max_attempts is not None and attempts >= max_attempts:"
   },
   {
    "file": "src/click/termui.py",
-   "line": 314,
+   "line": 254,
    "operator": "compare",
    "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
-  },
-  {
-   "file": "src/click/termui.py",
-   "line": 298,
-   "operator": "int",
-   "status": "killed",
-   "source": "attempts += 1"
-  },
-  {
-   "file": "src/click/termui.py",
-   "line": 299,
-   "operator": "and/or",
-   "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
-  },
-  {
-   "file": "src/click/termui.py",
-   "line": 299,
-   "operator": "compare",
-   "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
-  },
-  {
-   "file": "src/click/termui.py",
-   "line": 299,
-   "operator": "compare",
-   "status": "killed",
-   "source": "if max_attempts is not None and attempts == max_attempts:"
+   "source": "if max_attempts is not None and attempts >= max_attempts:"
   }
  ],
- "total": 35,
- "killed": 23,
- "score": 0.657
+ "total": 18,
+ "killed": 18,
+ "score": 1.0
 }

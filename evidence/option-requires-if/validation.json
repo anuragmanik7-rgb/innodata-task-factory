@@ -8,13 +8,13 @@
   "nop": {
     "agent": "nop",
     "reward": 0.0,
-    "seconds": 56.3,
+    "seconds": 52.9,
     "exit_code": 0
   },
   "oracle": {
     "agent": "oracle",
     "reward": 1.0,
-    "seconds": 56.5,
+    "seconds": 51.6,
     "exit_code": 0
   },
   "passed": true
