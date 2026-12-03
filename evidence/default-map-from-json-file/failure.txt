@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 67, in run
+    result = build_one(cand, state, repo, run_dir, tasks_root)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 29, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 329, in synthesize
+    patch, tests, rounds = solve(cand, contract, view, state["image"], tests, test_path, baseline_passing, evidence)
+                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 286, in solve
+    raise Rejected("reference solution did not converge: " + json.dumps(rounds[-1])[:400])
+tfactory.stages.synthesize.Rejected: reference solution did not converge: {"round": 5, "disputes": [], "patch_lines": 164, "feature_tests": {"total": 31, "failed": 0}, "regressions": 1}

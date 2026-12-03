@@ -56,6 +56,14 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
         mined = mine.mine(state, repo, run_dir, mine_count, attempt=1)
     queue = select.ordered_queue(mined["accepted"], run_dir)
 
+    # Keep the mining and selection outputs with the rest of the evidence (runs/ is not committed).
+    stage_dir = config.ROOT / "evidence" / "stages"
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    (stage_dir / "mining.json").write_text(json.dumps(mined, indent=1), encoding="utf-8")
+    (stage_dir / "ranked-queue.json").write_text(json.dumps([c["id"] for c in queue], indent=1), encoding="utf-8")
+    for stale in run_dir.glob("failure-*.txt"):  # tracebacks from earlier runs would be misleading
+        stale.unlink()
+
     accepted: list[dict] = []
     built: list[dict] = []
     log: list[dict] = []
@@ -70,7 +78,11 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
             result = build_one(cand, state, repo, run_dir, tasks_root)
         except Exception as exc:  # a failed candidate is replaced automatically, never hand-fixed
             log.append({"id": cand["id"], "status": "failed", "reason": f"{type(exc).__name__}: {str(exc)[:600]}"})
-            (run_dir / f"failure-{cand['id']}.txt").write_text(traceback.format_exc(), encoding="utf-8")
+            trace = traceback.format_exc()
+            (run_dir / f"failure-{cand['id']}.txt").write_text(trace, encoding="utf-8")
+            failed_dir = config.ROOT / "evidence" / cand["id"]  # the failure case is part of the validation evidence
+            failed_dir.mkdir(parents=True, exist_ok=True)
+            (failed_dir / "failure.txt").write_text(trace, encoding="utf-8")
             print(f"    failed: {str(exc)[:200]}", flush=True)
             continue
         accepted.append(cand)
