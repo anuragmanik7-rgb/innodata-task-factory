@@ -109,7 +109,10 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
   so it is more lenient than an exact-request cache). We replayed all five tasks end to end from a fresh clone with no key: for each, the regenerated task folder (12 files),
   test lists, mutation and offline results were identical to the committed ones and nop/oracle came out 0.0/1.0 again (`evidence/replay-check/`; the log shows six
   steps that used the fallback).
-* Docker images pin the base image tag and pytest; the task image clones click at the exact 40-character commit and verifies `HEAD`.
+* Docker images pin the base image tag and pytest; the task image clones click at the exact 40-character commit and verifies `HEAD`. The pipeline's own image pins its Python base image by digest
+  and the direct dependencies by version, but not the apt packages or transitive dependencies (`requirements-tested.txt` records the versions we used).
+* The pipeline can run in its own container (`Dockerfile`, `scripts/docker-run.*`; docker-outside-of-docker through the host socket). From a fresh clone in replay mode the container run
+  rebuilt the five committed tasks exactly (`evidence/container-check/`).
 
 ## 8. Assumptions and limits (stated plainly)
 
@@ -120,6 +123,7 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
 * The feature ideas, contracts, tests and patches are produced by one model family. The checks around it (execution in containers, regression suite, nop/oracle,
   fairness review, mutation score) are what we rely on, not the model's judgement alone.
 * Mutation survivors may be equivalent mutants; the score is indicative.
+* Everything was run with Docker Desktop (WSL2) on Windows 11 as the host. The pipeline code also ran on Linux inside its container, but a native Linux or macOS host has not been tried.
 * Manual fixes: see `docs/MANUAL_FIXES.md`.
 
 ## 9. Results of the final run (starting commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1, click 8.5.1)

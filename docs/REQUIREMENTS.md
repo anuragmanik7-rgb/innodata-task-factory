@@ -38,7 +38,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 
 ## C. Judging criteria -> what we show
 
-1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. Our pipeline runs on the host and uses Docker for the task and test containers; it is not itself packaged as a container, and it has been run only on Windows.
+1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. The pipeline runs on the host, or inside its own container (`Dockerfile`, `scripts/docker-run.*`) that starts the task and test containers on the host's Docker daemon. The full container run was reproduced from a fresh clone in replay mode (`evidence/container-check/`); the host was Windows with Docker Desktop, and a native Linux or macOS host has not been tried.
 2. **Validity & Evidence**: nop = 0.0 and oracle = 1.0 for all 5 tasks, with logs; test-suite integrity (B4).
 3. **Quality & Novelty**: realistic features, clear `instruction.md`, 5 meaningfully different behaviours.
 

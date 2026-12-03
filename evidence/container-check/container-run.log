@@ -1,0 +1,50 @@
+commit: 7de8740bcf0209a2ebaec15340686e0cd48b0840
+{
+  "repo_name": "click",
+  "repo_url": "https://github.com/pallets/click.git",
+  "repo_web": "https://github.com/pallets/click",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "tag": "8.5.1",
+  "license": "BSD-3-Clause",
+  "committed": "2026-11-05T22:25:43-08:00",
+  "image": "tfactory-click-cf19179:verifier"
+}
+baseline: {"runs": 3, "stable_passing": 2434, "skipped": 25}
+[1/5] bytesize-param-type (parameter-type) ...
+    built: f2p=76 p2p=2435 mutation=1.0 cost=$0.0
+[2/5] option-requires-if (option-rules) ...
+[replay] request for 'solve-option-requires-if-r2' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-option-requires-if-r3' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+    built: f2p=34 p2p=2435 mutation=0.926 cost=$0.0
+[3/5] group-default-command (group-behavior) ...
+[replay] request for 'solve-group-default-command-r2' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-group-default-command-r3' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-group-default-command-r4' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-group-default-command-r5' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+    failed: reference solution did not converge: {"round": 5, "disputes": ["test_command_path_and_envvar_prefix_and_default_map: the test prints `f\"{ctx.command_path} {ctx.info_name}\"` and expects `cli run x=5`
+[3/5] default-map-from-json-file (defaults-config) ...
+[replay] request for 'solve-default-map-from-json-file-r2' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+    failed: instruction still leaves test assertions unpinned after revisions
+[3/5] commands-help-sections (group-behavior) ...
+    built: f2p=26 p2p=2435 mutation=1.0 cost=$0.0
+[4/5] echo-table (output-utils) ...
+    built: f2p=29 p2p=2435 mutation=0.882 cost=$0.0
+[5/5] help-option-groups (help-rendering) ...
+[replay] request for 'solve-help-option-groups-r2' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-help-option-groups-r3' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-help-option-groups-r4' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+[replay] request for 'solve-help-option-groups-r5' differs from the recorded one (timings or set order in quoted test output); using the response recorded for the same step
+    built: f2p=23 p2p=2436 mutation=1.0 cost=$0.0
+{
+ "built": [
+  "bytesize-param-type",
+  "option-requires-if",
+  "commands-help-sections",
+  "echo-table",
+  "help-option-groups"
+ ],
+ "llm_spent_usd": 18.27089
+}
+/c/Users/AnuragManik7/replay-check/tf2/report/index.html
+exit=0 elapsed=1576s
+CONTAINER-DONE

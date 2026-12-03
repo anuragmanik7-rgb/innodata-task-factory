@@ -52,6 +52,28 @@ mutation results, `failure.txt` for discarded candidates), `evidence/stages/` (m
 
 Individual stages can be run on their own: `prepare`, `mine`, `build --id <candidate>`, `validate --task <dir>`, `report`.
 
+## Running the pipeline in its container
+
+The pipeline also runs inside a container (`Dockerfile`: Python 3.12 slim, the Docker CLI and the project's pinned dependencies). It starts the task
+and test containers on the host's Docker daemon through the mounted socket, so the repository and the click clone are mounted at the same absolute
+path inside and outside. The two scripts do this:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "..."                     # or TFACTORY_LLM_MODE=replay (no key; recorded responses)
+scripts\docker-run.ps1 all                          # prepare + run --count 5 + report at the pinned click commit
+scripts\docker-run.ps1 build --repo <click clone> --id echo-table       # any other tfactory command is passed through
+```
+
+```bash
+scripts/docker-run.sh all                           # Linux, macOS, WSL, Git Bash
+```
+
+`CLICK_SRC` names the click clone (default `../click-src`). On Linux the container runs as root, so files it writes into the checkout are owned by root.
+Checked: `scripts\docker-run.ps1 all` in replay mode, from a fresh clone, reproduced all five committed tasks exactly in about 26 minutes
+(`evidence/container-check/`). The host was Windows 11 with Docker Desktop; a native Linux or macOS host has not been tried, and `docker-run.sh` is untested.
+The image pins the Python base image by digest and the direct dependencies by version (`pyproject.toml`); `requirements-tested.txt` lists every package
+version of the environment the committed run used. The apt packages in the image and the transitive dependencies are not pinned.
+
 ## Re-running without an API key (replay)
 
 Every model response is stored in `llm_cache/`, keyed by the full request. `TFACTORY_LLM_MODE=replay` makes the pipeline
