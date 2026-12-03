@@ -1,26 +1,26 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:00:40 0:00:00
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:43 0:00:00
 adhoc • oracle
-┌────────┬────────────┬───────┐
-│ Trials │ Exceptions │  Mean │
-├────────┼────────────┼───────┤
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
 │      1 │          0 │ 1.000 │
 └────────┴────────────┴───────┘
 
-┌────────┬───────┐
-│ Reward │ Count │
-├────────┼───────┤
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
 │ 1.0    │     1 │
 └────────┴───────┘
 
 Job Info
-Total runtime: 40s
+Total runtime: 44s
 Results written to 
-C:\Users\AnuragManik7\innodata-task-factory\out\bytesize-param-type\oracle\2026
--12-03__16-30-57\result.json
+/c/Users/AnuragManik7/innodata-task-factory/out/bytesize-param-type/oracle/2026-
+12-03__12-24-56/result.json
 Inspect results by running `harbor view 
-C:\Users\AnuragManik7\innodata-task-factory\out\bytesize-param-type\oracle`
+/c/Users/AnuragManik7/innodata-task-factory/out/bytesize-param-type/oracle`
 Share results by running `harbor upload 
-C:\Users\AnuragManik7\innodata-task-factory\out\bytesize-param-type\oracle\2026
--12-03__16-30-57`
+/c/Users/AnuragManik7/innodata-task-factory/out/bytesize-param-type/oracle/2026-
+12-03__12-24-56`
 
 

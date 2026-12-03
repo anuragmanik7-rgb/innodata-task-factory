@@ -21,8 +21,11 @@ python /work/mutate_runner.py @@MAX@@ /out/mutation.json @@TESTS@@
 """
 
 
-def run(spec: dict, state: dict, evidence: Path, max_mutants: int = MAX_MUTANTS) -> dict:
-    image = f"tfactory-{spec['id']}:verifier"
+def run(spec: dict, state: dict, evidence: Path | None, max_mutants: int = MAX_MUTANTS, image: str | None = None) -> dict:
+    """Mutate the lines the reference solution adds and rerun the feature tests.
+
+    evidence=None skips writing mutation.json (used while a task is still being synthesized)."""
+    image = image or f"tfactory-{spec['id']}:verifier"
     with tempfile.TemporaryDirectory(prefix="tfactory-mut-") as tmp:
         work, out = Path(tmp) / "work", Path(tmp) / "out"
         work.mkdir()
@@ -40,6 +43,7 @@ def run(spec: dict, state: dict, evidence: Path, max_mutants: int = MAX_MUTANTS)
             result = {"total": 0, "killed": 0, "score": None, "error": (proc.stdout + proc.stderr)[-600:], "mutants": []}
         else:
             result = json.loads(result_file.read_text(encoding="utf-8"))
-    evidence.mkdir(parents=True, exist_ok=True)
-    (evidence / "mutation.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    if evidence is not None:
+        evidence.mkdir(parents=True, exist_ok=True)
+        (evidence / "mutation.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
     return result

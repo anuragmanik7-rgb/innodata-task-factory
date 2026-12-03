@@ -7,6 +7,9 @@ Requirements:
 - Deterministic and offline: no network, no sleeping, no real terminal, no dependence on the current working directory, environment or home directory beyond what you set via `monkeypatch`, `tmp_path` or CliRunner(env=...). pytest runs with warnings as errors, so nothing may trigger a warning.
 - Every test about the new feature must fail on the unmodified code base (the feature does not exist there) and pass on a correct implementation. Only the few guard tests for unchanged behaviour pass both before and after.
 - Never assert on a private attribute or on the implementation's internal structure.
+- Pin only what the contract states as user-visible behaviour. Do not assert the exact wording of a message unless the contract quotes it, do not assert that some word is absent, do not pin regular-expression details, whitespace or formatting the contract does not specify, and do not restate a rule with a long list of extra input cases.
+- Exercise every item the contract enumerates (each unit, option, mode, default, error case and interaction) with at least one test, so that deleting or changing any branch of a correct implementation makes some test fail.
+- Every assertion must be able to fail: never write tautologies such as `assert x is None or x is not None`, `assert True` or `assert x == x`.
 
 @@FEEDBACK@@
 

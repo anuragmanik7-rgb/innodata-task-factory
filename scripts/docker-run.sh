@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run the task factory inside its container (Linux, macOS, WSL, Git Bash).
+#
+#   scripts/docker-run.sh all                 prepare + run --count 5 + report, at the pinned click commit
+#   scripts/docker-run.sh <tfactory args...>  anything else is passed straight to the tfactory command
+#
+# Environment: CLICK_SRC (path of the click clone, default ../click-src), ANTHROPIC_API_KEY (or a .env file in the
+# repository), TFACTORY_LLM_MODE=replay to reuse the recorded model responses without a key.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CLICK="$(cd "${CLICK_SRC:-$REPO/../click-src}" && pwd)"
+COMMIT="cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"   # pallets/click 8.5.1
+
+docker build -q -t tfactory "$REPO" > /dev/null
+
+# Same absolute paths inside and outside: Harbor passes them to the host's Docker daemon as mount sources.
+run() {
+  docker run --rm \
+    -v /var/run/docker.sock:/var/run/docker.sock \
+    -v "$REPO:$REPO" -v "$CLICK:$CLICK" -w "$REPO" \
+    -e PYTHONPATH="$REPO" -e ANTHROPIC_API_KEY -e TFACTORY_LLM_MODE -e TFACTORY_BUDGET_USD -e TFACTORY_MODEL \
+    tfactory "$@"
+}
+
+if [ "${1:-}" = "all" ]; then
+  run prepare --repo "$CLICK" --commit "$COMMIT"
+  run run --repo "$CLICK" --count 5
+  run report
+else
+  run "$@"
+fi

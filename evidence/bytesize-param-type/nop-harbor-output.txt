@@ -1,26 +1,29 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:00:40 0:00:00
+Tip: There are many benchmarks available in Harbor's registry.
+Run `harbor datasets list` to see all available datasets.
+
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:40 0:00:00
 adhoc • nop
-┌────────┬────────────┬───────┐
-│ Trials │ Exceptions │  Mean │
-├────────┼────────────┼───────┤
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
 │      1 │          0 │ 0.000 │
 └────────┴────────────┴───────┘
 
-┌────────┬───────┐
-│ Reward │ Count │
-├────────┼───────┤
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
 │ 0.0    │     1 │
 └────────┴───────┘
 
 Job Info
-Total runtime: 40s
+Total runtime: 41s
 Results written to 
-C:\Users\AnuragManik7\innodata-task-factory\out\bytesize-param-type\nop\2026-12
--03__16-30-05\result.json
+/c/Users/AnuragManik7/innodata-task-factory/out/bytesize-param-type/nop/2026-12-
+03__12-24-03/result.json
 Inspect results by running `harbor view 
-C:\Users\AnuragManik7\innodata-task-factory\out\bytesize-param-type\nop`
+/c/Users/AnuragManik7/innodata-task-factory/out/bytesize-param-type/nop`
 Share results by running `harbor upload 
-C:\Users\AnuragManik7\innodata-task-factory\out\bytesize-param-type\nop\2026-12
--03__16-30-05`
+/c/Users/AnuragManik7/innodata-task-factory/out/bytesize-param-type/nop/2026-12-
+03__12-24-03`
 
 

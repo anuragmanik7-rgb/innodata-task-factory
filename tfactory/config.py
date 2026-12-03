@@ -10,8 +10,12 @@ TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 # Every generated task runs with the chosen repo's own language and test runner
 # (click: Python + pytest). These pins go into every generated Dockerfile.
-PYTHON_IMAGE = "python:3.12-slim"
+PYTHON_IMAGE = "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
 PYTEST_VERSION = "8.4.1"
+# pytest and its own dependencies, pinned to the versions the validated tasks ran with.
+PYTEST_PINS = ("pytest==8.4.1", "iniconfig==2.3.1", "packaging==26.4", "pluggy==1.7.0", "Pygments==2.21.0")
+# Who the generated task.toml names as author: the generator, not a person.
+TASK_AUTHOR = os.environ.get("TFACTORY_AUTHOR", "tfactory (automated task generation)")
 
 # Repeat counts for test-id derivation (stability across runs).
 STABILITY_RUNS = 3

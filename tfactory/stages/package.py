@@ -113,6 +113,7 @@ def package(spec: dict, state: dict, task_dir: Path, evidence_dir: Path) -> dict
             render.template("task.toml"),
             {
                 "TASK_ID": spec["id"],
+                "AUTHOR": config.TASK_AUTHOR,
                 "DESCRIPTION": render.toml_str(spec["summary"]),
                 "KEYWORDS": keywords,
                 "REPO_WEB": state["repo_web"],

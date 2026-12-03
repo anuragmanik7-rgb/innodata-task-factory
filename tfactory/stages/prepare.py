@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -89,4 +90,13 @@ def prepare(repo: Path, commit: str, run_dir: Path) -> dict:
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "state.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
     (run_dir / "baseline_passing.json").write_text(json.dumps(stable_pass), encoding="utf-8")
+
+    # The baseline proof ("all existing tests pass at the base commit") is part of the evidence.
+    keep = config.ROOT / "evidence" / "prepare"
+    shutil.rmtree(keep, ignore_errors=True)
+    shutil.copytree(run_dir / "logs", keep / "logs")
+    (keep / "baseline.json").write_text(
+        json.dumps({"commit": full, "tag": tag, **state["baseline"], "image_dockerfile": "tests/Dockerfile of every task"}, indent=1),
+        encoding="utf-8",
+    )
     return state

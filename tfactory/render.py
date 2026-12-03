@@ -32,6 +32,7 @@ def render_image_files(dest_env: Path, dest_tests: Path, state: dict) -> None:
     values = {
         "PYTHON_IMAGE": config.PYTHON_IMAGE,
         "PYTEST_VERSION": config.PYTEST_VERSION,
+        "PIP_PINS": " ".join(config.PYTEST_PINS),
         "BASE_COMMIT": state["commit"],
         "REPO_URL": state["repo_url"],
         "TAG": state.get("tag") or state["commit"][:12],

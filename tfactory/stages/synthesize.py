@@ -1,7 +1,8 @@
 """Stage 4: turn one candidate into a complete task spec.
 
 contract -> tests (from the contract only) -> reference patch (repair loop against the tests and
-the existing suite) -> instruction.md (from contract + tests) -> fairness review.
+the existing suite) -> mutation-guided test strengthening -> instruction.md (from the contract only)
+-> fairness review (each unpinned assertion is either described or dropped from the tests).
 
 Every model call goes through tfactory.llm (Claude Sonnet 5.5, ledgered, capped, cached).
 """
@@ -18,10 +19,13 @@ from pathlib import Path
 
 from .. import llm, runner, sandbox
 from ..repo import RepoView
-from . import mine, package
+from . import mine, mutate, package
 
 MAX_SOLVER_ROUNDS = 5
 MAX_REVIEW_ROUNDS = 2
+MAX_STRENGTHEN_ROUNDS = 1
+INSTRUCTION_TARGET_CHARS = 4500  # a feature request, not a transcript of the tests
+INSTRUCTION_MAX_CHARS = 6500
 MIN_FEATURE_TESTS = 8
 EDITABLE_PREFIXES = ("src/", "docs/")
 EDITABLE_FILES = ("CHANGES.md",)
@@ -191,14 +195,51 @@ def write_contract(cand: dict, view: RepoView, tag: str) -> dict:
     raise Rejected("could not obtain a contract")
 
 
+_COMPLEMENT = {ast.Is: ast.IsNot, ast.IsNot: ast.Is, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.In: ast.NotIn, ast.NotIn: ast.In}
+
+
+def tautologies(source: str) -> list[int]:
+    """Line numbers of assertions that can never fail, e.g. `assert x is None or x is not None`."""
+    bad = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, ast.Assert):
+            continue
+        test = node.test
+        if isinstance(test, ast.Constant) and test.value:
+            bad.append(node.lineno)
+        elif isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], (ast.Eq, ast.Is)) \
+                and ast.dump(test.left) == ast.dump(test.comparators[0]):
+            bad.append(node.lineno)
+        elif isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or):
+            seen = {}
+            for value in test.values:
+                if isinstance(value, ast.Compare) and len(value.ops) == 1 and type(value.ops[0]) in _COMPLEMENT:
+                    key = (ast.dump(value.left), ast.dump(value.comparators[0]))
+                    if _COMPLEMENT[type(value.ops[0])] in seen.get(key, set()):
+                        bad.append(node.lineno)
+                    seen.setdefault(key, set()).add(type(value.ops[0]))
+    return sorted(set(bad))
+
+
 def write_tests(cand: dict, contract: str, view: RepoView, test_path: str, feedback: str = "") -> dict[str, str]:
-    user = mine.prompt("tests", TEST_PATH=test_path, STYLE_EXAMPLE=_style_example(view),
-                       CONTRACT=contract, FEEDBACK=feedback)
-    text = _call(f"tests-{cand['id']}-{_h(feedback)}", user, max_tokens=24000)
-    _, files = parse_blocks(text)
-    if test_path not in files:
-        raise Rejected("test writer did not produce the requested file")
-    source = files[test_path]
+    for attempt in range(2):
+        user = mine.prompt("tests", TEST_PATH=test_path, STYLE_EXAMPLE=_style_example(view),
+                           CONTRACT=contract, FEEDBACK=feedback)
+        text = _call(f"tests-{cand['id']}-{_h(feedback)}", user, max_tokens=24000)
+        _, files = parse_blocks(text)
+        if test_path not in files:
+            raise Rejected("test writer did not produce the requested file")
+        source = files[test_path]
+        try:
+            bad = tautologies(source)
+        except SyntaxError:
+            bad = []  # reported below
+        if not bad:
+            break
+        feedback += ("\n\nThese assertions in your previous file can never fail (line numbers): " + ", ".join(map(str, bad))
+                     + ". Replace each with a real check of the contract or delete it. Previous file:\n" + source)
+    else:
+        raise Rejected(f"tests contain assertions that can never fail (lines {bad})")
     try:
         tree = ast.parse(source)
     except SyntaxError as exc:
@@ -207,6 +248,54 @@ def write_tests(cand: dict, contract: str, view: RepoView, test_path: str, feedb
     if n_tests < 6:
         raise Rejected(f"only {n_tests} test functions generated")
     return {test_path: source}
+
+
+def feature_tests_pass(state: dict, patch: str, tests: dict[str, str], test_path: str) -> bool:
+    outcomes = runner.run_suite(state["image"], patch=patch, feature_files=tests, targets=[test_path])
+    mine_ids = {k: v for k, v in outcomes.items() if k.startswith(test_path)}
+    return bool(mine_ids) and all(v == "passed" for v in mine_ids.values()) and len(mine_ids) >= MIN_FEATURE_TESTS
+
+
+def strengthen(cand: dict, contract: str, view: RepoView, state: dict, tests: dict[str, str], test_path: str,
+               patch: str) -> tuple[dict[str, str], list[dict]]:
+    """Mutation-guided test strengthening (best effort).
+
+    Break the reference solution one line at a time; every change no test notices points at behaviour the
+    tests do not pin (for example an enumerated unit that is never exercised). The test writer is shown the
+    survivors once and may add tests for those that follow from the contract. The new file is kept only if
+    it still passes with the reference solution.
+    """
+    log: list[dict] = []
+    for n in range(1, MAX_STRENGTHEN_ROUNDS + 1):
+        result = mutate.run({"id": cand["id"], "solution_patch": patch, "feature_files": tests}, state, None, image=state["image"])
+        survivors = [m for m in result["mutants"] if m["status"] == "survived"]
+        entry = {"round": n, "mutants": result["total"], "killed": result["killed"], "survivors": len(survivors)}
+        log.append(entry)
+        if not survivors:
+            break
+        listing = "\n".join(f"- {m['file']} line {m['line']} ({m['operator']}): {m['source']}" for m in survivors[:12])
+        feedback = (
+            "Your tests pass against the reference implementation, but mutation testing changed it in these small ways and no test "
+            "noticed:\n" + listing + "\n\nAdd tests for every one of these that reflects behaviour stated in the contract (for example "
+            "an enumerated unit, option, default, branch or error case that no test exercises). Skip a change only if it alters no "
+            "observable behaviour. Keep all existing tests that are correct. Your current file:\n" + tests[test_path]
+        )
+        try:
+            stronger = write_tests(cand, contract, view, test_path, feedback=feedback)
+        except Rejected as exc:
+            entry["note"] = f"strengthening skipped: {exc}"
+            break
+        if stronger == tests:
+            entry["note"] = "the test writer changed nothing (survivors judged equivalent or not stated in the contract)"
+            break
+        if feature_tests_pass(state, patch, stronger, test_path):
+            entry["accepted"] = True
+            tests = stronger
+        else:
+            entry["accepted"] = False
+            entry["note"] = "strengthened tests did not pass with the reference solution; kept the original tests"
+            break
+    return tests, log
 
 
 def solve(
@@ -289,17 +378,23 @@ def solve(
 def review_patch(contract: str, patch: str, cand_id: str, n: int) -> dict:
     """Maintainer-style review of the reference patch: reject workarounds that only exist to satisfy tests."""
     user = mine.prompt("patch_review", CONTRACT=contract, PATCH=patch)
-    try:
-        data = llm.extract_json(_call(f"patch-review-{cand_id}-{n}", user, max_tokens=8000, effort="medium"))
-    except (ValueError, json.JSONDecodeError):
-        return {"verdict": "ok", "issues": [], "note": "reviewer reply was not valid JSON; treated as ok"}
+    for attempt in range(2):
+        try:
+            data = llm.extract_json(_call(f"patch-review-{cand_id}-{n}{'b' * attempt}", user, max_tokens=8000, effort="medium"))
+            break
+        except (ValueError, json.JSONDecodeError):
+            user += "\n\nReply with the JSON object only.\n"
+    else:
+        raise Rejected("the patch reviewer did not return readable JSON twice; the patch is not accepted unreviewed")
     data.setdefault("issues", [])
     data["verdict"] = "ok" if not data["issues"] else "revise"
     return data
 
 
-def write_instruction(cand: dict, contract: str, tests: dict[str, str], tag: str, feedback: str = "") -> str:
-    user = mine.prompt("instruction", TAG=tag, CONTRACT=contract, TESTS="\n\n".join(tests.values()), FEEDBACK=feedback)
+def write_instruction(cand: dict, contract: str, tag: str, feedback: str = "") -> str:
+    """The description is written from the contract alone; the tests are never shown to the writer."""
+    user = mine.prompt("instruction", TAG=tag, CONTRACT=contract, FEEDBACK=feedback,
+                       TARGET_CHARS=str(INSTRUCTION_TARGET_CHARS), MAX_CHARS=str(INSTRUCTION_MAX_CHARS))
     text = _call(f"instruction-{cand['id']}-{_h(feedback)}", user, max_tokens=12000)
     return _strip_fence(text.strip()) + "\n"
 
@@ -328,8 +423,11 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
     tests = write_tests(cand, contract["contract"], view, test_path)
     patch, tests, rounds = solve(cand, contract, view, state["image"], tests, test_path, baseline_passing, evidence)
 
-    instruction = write_instruction(cand, contract["contract"], tests, tag)
+    tests, strengthening = strengthen(cand, contract["contract"], view, state, tests, test_path, patch)
+
+    instruction = write_instruction(cand, contract["contract"], tag)
     reviews = []
+    dropped_assertions: list[dict] = []
     for n in range(MAX_REVIEW_ROUNDS + 1):
         leak = None
         try:
@@ -339,24 +437,55 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
             })
         except ValueError as exc:
             leak = str(exc)
+        if not leak and len(instruction) > INSTRUCTION_MAX_CHARS:
+            leak = (f"the description is {len(instruction)} characters; it must stay under {INSTRUCTION_MAX_CHARS} (aim for "
+                    f"{INSTRUCTION_TARGET_CHARS}). Remove lists of scenarios and detail a maintainer would not write.")
         verdict = review(instruction, tests, cand["id"], n) if not leak else {"verdict": "revise", "gaps": [], "leak": leak}
         reviews.append(verdict)
         if verdict["verdict"] == "ok":
             break
         if n == MAX_REVIEW_ROUNDS:
             raise Rejected("instruction still leaves test assertions unpinned after revisions")
+        gaps = verdict["gaps"]
+        drop = [g for g in gaps if str(g.get("resolution", "describe")).lower() == "drop"]
+        describe = [g for g in gaps if g not in drop]
+        if drop:
+            # An incidental detail is not worth padding the description with: loosen or remove the assertion instead,
+            # and keep the change only if the tests still pass with the reference solution.
+            wanted = "\n".join(f"- {g.get('test')}: {g.get('asserts')} ({g.get('suggestion', 'remove or loosen')})" for g in drop)
+            try:
+                looser = write_tests(
+                    cand, contract["contract"], view, test_path,
+                    feedback="The task description will NOT mention the following details, so the tests must not pin them. Remove or loosen "
+                             "exactly these assertions and keep everything else unchanged:\n" + wanted + "\nYour current file:\n" + tests[test_path],
+                )
+                ok = looser != tests and feature_tests_pass(state, patch, looser, test_path)
+            except Rejected:
+                ok = False
+            if ok:
+                tests = looser
+                dropped_assertions += [{"test": g.get("test"), "asserts": g.get("asserts")} for g in drop]
+            else:
+                describe += drop  # could not loosen the tests safely: the description must carry the detail after all
+        if not describe and not leak and drop:
+            continue  # only the tests changed; review again
         problems = leak or "\n".join(
-            f"- {g.get('test')}: asserts {g.get('asserts')}; description lacks/contradicts: {g.get('missing_or_conflicting')}"
-            for g in verdict["gaps"]
+            f"- {g.get('test')}: asserts {g.get('asserts')}; description lacks/contradicts: {g.get('missing_or_conflicting')}. "
+            f"Suggested addition: {g.get('suggestion', '')}"
+            for g in describe
         )
         instruction = write_instruction(
-            cand, contract["contract"], tests, tag,
+            cand, contract["contract"], tag,
             feedback="A reviewer found problems with your previous description:\n" + problems
-            + "\nFix every one of them. Keep everything else. Previous description:\n" + instruction,
+            + "\nAdd one short, precise sentence or bullet per problem (do not list test scenarios) and keep the description under "
+            + f"{INSTRUCTION_TARGET_CHARS} characters. Keep everything else. Previous description:\n" + instruction,
         )
 
     (evidence / "review.json").write_text(json.dumps(reviews, indent=1), encoding="utf-8")
-    (evidence / "synthesis.json").write_text(json.dumps({"candidate": cand["id"], "rounds": rounds}, indent=1), encoding="utf-8")
+    (evidence / "synthesis.json").write_text(
+        json.dumps({"candidate": cand["id"], "rounds": rounds, "strengthening": strengthening,
+                    "assertions_dropped_as_unpinned": dropped_assertions, "instruction_chars": len(instruction)}, indent=1),
+        encoding="utf-8")
     return {
         "id": cand["id"],
         "title": cand["title"],

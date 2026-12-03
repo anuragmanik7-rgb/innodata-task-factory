@@ -111,6 +111,7 @@ for path in files:
     for i in range(len(sites(tree, LINES))):
         plan.append((path, LINES, original, tree, i))
 
+eligible = len(plan)
 if len(plan) > max_mutants:
     step = len(plan) / max_mutants
     plan = [plan[int(k * step)] for k in range(max_mutants)]
@@ -132,5 +133,6 @@ killed = sum(r["status"] in ("killed", "timeout") for r in results)
 total = len(results)
 with open(out_path, "w") as fh:
     json.dump({"mutants": results, "total": total, "killed": killed,
-               "score": round(killed / total, 3) if total else None}, fh, indent=1)
+               "score": round(killed / total, 3) if total else None,
+               "eligible": eligible, "capped": eligible > max_mutants}, fh, indent=1)
 print(f"mutation: {killed}/{total} killed")

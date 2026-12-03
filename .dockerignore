@@ -1,0 +1,12 @@
+.venv
+.git
+out
+runs
+llm_cache
+evidence
+tasks
+report
+demo-video
+golden
+specs
+**/__pycache__

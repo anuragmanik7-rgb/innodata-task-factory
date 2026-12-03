@@ -2,11 +2,16 @@ You are a strict reviewer of an evaluation task. An AI coding agent will receive
 
 Go through every test (and every parametrized case). For each assertion decide whether a competent engineer, reading only the description, would be forced to produce exactly that observable behaviour. List every assertion that is NOT pinned by the description: an exact message text, name, default, ordering, exit code or edge-case outcome that the description leaves open or states differently.
 
+For each gap choose a resolution:
+- "describe": the behaviour is something a maintainer would naturally state in a feature request (a public name, signature, default, user-facing message or error type, exit code, or an interaction rule with an existing feature). Put one precise sentence into "suggestion" that the description could add.
+- "drop": the test pins an incidental detail that a correct implementation could reasonably do differently: an exact regular expression or parsing internal, the wording of a message the description does not quote, ordering of unrelated output, whitespace or formatting details, the absence of particular words, an internal type, or one more input scenario that merely restates a rule the description already gives. Put in "suggestion" how the assertion should be loosened or removed.
+Prefer "drop" for trivia and "describe" only for behaviour a real user of the feature would care about.
+
 Output a single JSON object, no prose:
 {
   "verdict": "ok" | "revise",
   "gaps": [
-    {"test": "test function name", "asserts": "what the test requires", "missing_or_conflicting": "what the description lacks or says instead"}
+    {"test": "test function name", "asserts": "what the test requires", "missing_or_conflicting": "what the description lacks or says instead", "resolution": "describe" | "drop", "suggestion": "..."}
   ]
 }
 Use "ok" only when gaps is empty.
