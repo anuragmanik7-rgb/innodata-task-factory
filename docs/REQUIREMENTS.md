@@ -17,7 +17,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | A8 | 5 distinct tasks (behaviour/rules/interactions differ) | `select` diversity gate; 5 distinct areas, max file overlap 0.5, max vocabulary similarity 0.16 | done |
 | A9 | Tasks run with repo's own language, deps, test runner (`pip install -e .`, `pytest`) | task Dockerfile + `tests/test.sh` | done |
 | A10 | Harbor 0.25.x; Docker; Git; keys in env vars | Harbor 0.25.0, Docker Desktop (WSL2), key only in `.env`/environment (`README.md`) | done |
-| A11 | Folder: `instruction.md`, `solution/`, `tests/` (+`fail_to_pass.json`, `pass_to_pass.json`), `environment/Dockerfile`, `task.toml` (repo details, base commit, licensing) | package stage; `harbor lint` clean for all five | done |
+| A11 | Folder: `instruction.md`, `solution/`, `tests/` (+`fail_to_pass.json`, `pass_to_pass.json`), `environment/Dockerfile`, `task.toml` (repo details, base commit, licensing) | package stage (`harbor lint`, our own extra check, is also clean for all five) | done |
 | A12 | `instruction.md` is the only file the evaluated AI sees | feature tests live only in the verifier image; instruction checked for test/function names and diffs | done |
 | A13 | `nop` run -> reward 0.0 (exact judge command) | validate stage; `evidence/<task>/nop-*` | done |
 | A14 | `oracle` run -> reward 1.0 (exact judge command) | validate stage; `evidence/<task>/oracle-*` | done |
@@ -32,13 +32,13 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one task replayed from a fresh clone without a key (`evidence/replay-check/`) |
 | B2 | Sample task packages tagged to starting commit(s) | `tasks/click-cf19179/` (five tasks); git tag `tasks-click-8.5.1` |
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`) |
-| B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done (`evidence/<task>/mutation.json`; 16 to 40 mutants per task, 94 to 100 percent killed) |
+| B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done (`evidence/<task>/mutation.json`; 16 to 40 mutants per task, capped at 40, 95 to 100 percent killed; surviving mutants not yet classified) |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
 | B6 | Walkthrough video of pipeline end-to-end | todo (screen recordings exist; script in `docs/DEMO_SCRIPT.md`) |
 
 ## C. Judging criteria -> what we show
 
-1. **Implementation & Repeatability**: one-command run in a standard Docker env; automation over manual fixes.
+1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. Our pipeline runs on the host and uses Docker for the task and test containers; it is not itself packaged as a container, and it has been run only on Windows.
 2. **Validity & Evidence**: nop = 0.0 and oracle = 1.0 for all 5 tasks, with logs; test-suite integrity (B4).
 3. **Quality & Novelty**: realistic features, clear `instruction.md`, 5 meaningfully different behaviours.
 
@@ -48,6 +48,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 - LLM response caching so judges can re-run without our key.
 - Repeat runs to check test stability.
 - Offline re-run of the feature tests (`--network none`) as evidence for A16.
+- `harbor lint` on every task (the guide's validation matrix names only the nop and oracle runs).
 - Optional extras from earlier plan (blind-solver check, `harbor check`): dropped unless time remains.
 
 ## F. Consistency with our submitted idea (`Innodata _ IDEA SUBMISSION.pdf`)

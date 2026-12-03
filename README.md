@@ -60,7 +60,16 @@ are still needed). `auto` (default) uses the cache when it can and calls the mod
 
 Repair-loop prompts quote raw pytest output (timings, set orderings), so a fresh run can produce a slightly different request than the
 recorded one. In replay mode the pipeline then uses the response the ledger records for the same step and prints a `[replay]` warning.
-Checked on a fresh clone with no key: `tfactory build --repo ..\click-src --id bytesize-param-type` regenerated a task folder identical to the committed one
+On a fresh clone run `prepare` and `mine` first (they replay too), then build one task:
+
+```powershell
+$env:TFACTORY_LLM_MODE = "replay"
+.venv\Scripts\tfactory.exe prepare --repo ..\click-src --commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+.venv\Scripts\tfactory.exe mine --repo ..\click-src
+.venv\Scripts\tfactory.exe build --repo ..\click-src --id bytesize-param-type
+```
+
+Checked on a fresh clone with no key: that sequence regenerated a task folder identical to the committed one
 (`evidence/replay-check/bytesize-param-type.txt`). Only that one task has been replayed this way.
 
 ## Cost control

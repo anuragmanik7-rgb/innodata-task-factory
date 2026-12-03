@@ -10,7 +10,9 @@ code that meets it.
 | Item | Version / identifier | Used for |
 |---|---|---|
 | Claude Sonnet 5.5 (Anthropic API) | `claude-sonnet-5-5`, via the `anthropic` Python SDK | the pipeline's only generative model: candidate mining, ranking, interface contracts, tests, reference patches, task descriptions, fairness review |
-| Claude Code (desktop app, Claude Sonnet 5.5) | n/a | used by the team to write the pipeline's source code and these documents; it is not part of the pipeline at run time |
+| Claude Code (desktop app) with Claude Sonnet 5.5 | n/a | used by the team to write the pipeline's source code and these documents; it is not part of the pipeline at run time |
+| Claude Code with Claude Opus 5.5 | n/a | used for the initial repository scaffold and build plan (git commit `9177c7e`), and as an independent review agent that scored this submission against the guide's judging criteria; not part of the pipeline at run time |
+| ffmpeg | 9.0.1 | screen-recording the walkthrough video (`demo-video/tools/`); not part of the pipeline |
 | Harbor | 0.25.0 | `harbor lint` and the `nop` / `oracle` validation runs |
 | Docker Desktop (WSL2 backend) | engine running locally | task environments, verifier images, every test and mutation run |
 | Python | 3.12 inside the task images (`python:3.12-slim`); 3.11+ for the pipeline | |
@@ -18,7 +20,7 @@ code that meets it.
 | Git | any recent | reading the starter repository, producing real `git diff` patches |
 | Starter repository | pallets/click 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, BSD-3-Clause | the code base the tasks are built on |
 
-No other model is used. No image or video generation is used by the pipeline. No server-side model fallback is configured:
+The pipeline itself uses no other model. No image or video generation is used by the pipeline. No server-side model fallback is configured:
 every call is made to the model named above. The prohibited stacks named in the guide (Django, Flask, FastAPI, React, Java,
 Kotlin) are not used anywhere in the pipeline, the task packages or the report (a static HTML page written with the standard
 library).
@@ -36,7 +38,7 @@ prepare -> mine -> select -> [ synthesize -> package -> validate -> mutate ] x u
 | select | the model ranks candidates on realism, precise specifiability and testability | a diversity gate admits a candidate only if its feature area differs from every chosen one and source-file overlap and interface-vocabulary similarity stay under limits |
 | synthesize | contract, tests, reference patch, instruction, review (section 3) | the patch is a real `git diff`; tests run in the container; see below |
 | package | renders the Harbor task folder | linter-style spec checks; test lists derived inside the pinned image from repeated runs |
-| validate | `harbor lint`, then the judges' exact commands for `nop` and `oracle`; then the feature tests again with Docker networking disabled (`--network none`) | accepted only if lint is clean, `nop` = 0.0, `oracle` = 1.0 and every feature test passes offline |
+| validate | `harbor lint` (our own extra check, not in the guide), then the judges' exact commands for `nop` and `oracle`; then the feature tests again with Docker networking disabled (`--network none`) | accepted only if lint is clean, `nop` = 0.0, `oracle` = 1.0 and every feature test passes offline |
 | mutate | mutation testing of the reference solution | recorded as evidence |
 | report | static HTML summary | |
 
@@ -76,7 +78,8 @@ A candidate that fails at any point is discarded and the next candidate in the q
 ## 5. Mutation testing
 
 For each task the pipeline mutates, one change at a time, the Python lines that the reference solution adds (comparison swaps, `and`/`or`,
-dropped `not`, flipped booleans and integers, `return None`, negated `if`, `+`/`-`) and reruns the feature tests. A mutant counts as killed if any
+dropped `not`, flipped booleans and integers, `return None`, negated `if`, `+`/`-`) and reruns the feature tests, up to a cap of 40 mutants per task
+(`MAX_MUTANTS` in `tfactory/stages/mutate.py`). `bytesize-param-type` reached that cap, so its score is a sample of the possible mutants, not all of them. A mutant counts as killed if any
 test fails or the run times out. The score and the surviving mutants are stored in `evidence/<task>/mutation.json` and shown in the report. Surviving
 mutants can be equivalent mutants, so the score is evidence of how tightly the tests pin the behaviour, not a pass/fail gate.
 
@@ -119,7 +122,9 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
 | prompt-max-attempts | prompting | 26 | 2436 | 0.0 / 1.0 | 18 of 18 | 3 |
 | pass-parent-obj | context lifecycle | 26 | 2435 | 0.0 / 1.0 | 16 of 16 | 3 |
 
-* `harbor lint` is clean for all five; all feature tests also pass with the network disabled (`evidence/<task>/offline.json`).
+* Surviving mutants worth knowing about: in `bytesize-param-type` both mutants of the `gb` multiplier (`1000**3`) survive, i.e. no test covers the GB unit even though the
+  description specifies it. The survivors of the other tasks are listed in `evidence/<task>/mutation.json` and in the report; we have not classified them as equivalent or not.
+* `harbor lint` is clean for all five (lint is our own extra check; the guide's validation matrix is nop = 0.0 and oracle = 1.0); all feature tests also pass with the network disabled (`evidence/<task>/offline.json`).
 * Variation: five different feature areas; the largest pairwise overlap of changed source files is 0.5 and the largest interface-vocabulary similarity is 0.16.
 * Discarded candidates in this run (replaced automatically, listed with reasons in `evidence/run-summary.json`): `default-map-from-json-file` and
   `help-option-groups` (reference solution did not converge in five rounds), `echo-table` (description still left test assertions unpinned after revisions),
