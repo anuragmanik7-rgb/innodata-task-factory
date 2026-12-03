@@ -58,6 +58,11 @@ Every model response is stored in `llm_cache/`, keyed by the full request. `TFAC
 use only those stored responses and never call the API, so the whole run can be reproduced offline (Docker and Harbor
 are still needed). `auto` (default) uses the cache when it can and calls the model otherwise; `live` always calls.
 
+Repair-loop prompts quote raw pytest output (timings, set orderings), so a fresh run can produce a slightly different request than the
+recorded one. In replay mode the pipeline then uses the response the ledger records for the same step and prints a `[replay]` warning.
+Checked on a fresh clone with no key: `tfactory build --repo ..\click-src --id bytesize-param-type` regenerated a task folder identical to the committed one
+(`evidence/replay-check/bytesize-param-type.txt`). Only that one task has been replayed this way.
+
 ## Cost control
 
 `TFACTORY_BUDGET_USD` (default 50) is a hard client-side cap: before each call the worst-case cost (input estimate plus

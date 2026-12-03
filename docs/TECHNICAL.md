@@ -90,7 +90,10 @@ behaviour, rules and interactions, not wording. The report prints the pairwise o
 ## 7. Cost control and repeatability
 
 * All model calls pass one client (`tfactory/llm.py`): a ledger of every call, a hard cap of 50 USD enforced before each call by adding the call's
-  worst-case cost to the ledger total, and a record/replay cache so a judge can re-run the entire pipeline from `llm_cache/` without a key.
+  worst-case cost to the ledger total, and a record/replay cache so a judge can re-run the pipeline from `llm_cache/` without a key. Repair prompts quote pytest output
+  whose timings and set orderings change between runs; replay then falls back to the response recorded for the same step and says so. We replayed one task
+  (`bytesize-param-type`) end to end from a fresh clone with no key: the regenerated task folder, test lists, mutation and offline results were identical
+  to the committed ones (`evidence/replay-check/`). The other four tasks were not replayed.
 * Docker images pin the base image tag and pytest; the task image clones click at the exact 40-character commit and verifies `HEAD`.
 
 ## 8. Assumptions and limits (stated plainly)

@@ -29,7 +29,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 
 | # | Deliverable | Status |
 |---|---|---|
-| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); fresh-clone replay run still to be recorded |
+| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one task replayed from a fresh clone without a key (`evidence/replay-check/`) |
 | B2 | Sample task packages tagged to starting commit(s) | `tasks/click-cf19179/` (five tasks); git tag `tasks-click-8.5.1` |
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`) |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done (`evidence/<task>/mutation.json`; 16 to 40 mutants per task, 94 to 100 percent killed) |
