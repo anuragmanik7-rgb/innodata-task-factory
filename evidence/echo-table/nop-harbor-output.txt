@@ -1,0 +1,26 @@
+  1/1 Mean: 0.000 ---------------------------------------- 0:00:42 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 42s
+Results written to 
+C:\Users\AnuragManik7\innodata-task-factory\out\echo-table\nop\2026-12-03__18-3
+9-03\result.json
+Inspect results by running `harbor view 
+C:\Users\AnuragManik7\innodata-task-factory\out\echo-table\nop`
+Share results by running `harbor upload 
+C:\Users\AnuragManik7\innodata-task-factory\out\echo-table\nop\2026-12-03__18-3
+9-03`
+
+

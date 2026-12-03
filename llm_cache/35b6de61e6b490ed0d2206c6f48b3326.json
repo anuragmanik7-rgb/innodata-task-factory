@@ -1,0 +1,1 @@
+{"purpose": "patch-review-default-map-from-json-file-4", "model": "claude-sonnet-5-5", "text": "{\"verdict\": \"ok\", \"issues\": []}", "input_tokens": 6715, "output_tokens": 18}

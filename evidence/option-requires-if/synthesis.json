@@ -4,9 +4,38 @@
   {
    "round": 1,
    "disputes": [],
-   "patch_lines": 201,
+   "patch_lines": 205,
    "feature_tests": {
     "total": 31,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_option_requires_if.py::test_help_unchanged"
+   ]
+  },
+  {
+   "round": 2,
+   "disputes": [
+    "test_help_unchanged: it compares `--help` output of commands named `cli` and `plain`, so the \"Usage:\" lines differ by command name regardless of the feature; the contract only requires help to be unchanged, not identical across differently named commands."
+   ],
+   "patch_lines": 197,
+   "feature_tests": {
+    "total": 31,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_option_requires_if.py::test_help_unchanged"
+   ],
+   "tests_revised": true
+  },
+  {
+   "round": 3,
+   "disputes": [
+    "test_help_unchanged: it compares full help output of two commands named `cli` and `plain`, so the usage line necessarily differs by command name regardless of the feature; the contract only says help has no mention of the rules."
+   ],
+   "patch_lines": 169,
+   "feature_tests": {
+    "total": 35,
     "failed": 0
    },
    "regressions": 0,
@@ -16,5 +45,17 @@
    },
    "ok": true
   }
- ]
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 27,
+   "killed": 25,
+   "survivors": 2,
+   "accepted": false,
+   "note": "strengthened tests did not pass with the reference solution; kept the original tests"
+  }
+ ],
+ "assertions_dropped_as_unpinned": [],
+ "instruction_chars": 5297
 }

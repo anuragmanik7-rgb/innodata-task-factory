@@ -1,0 +1,30 @@
+.......F..................F............                                  [100%]
+=================================== FAILURES ===================================
+_______________ test_unknown_option_without_ignore_still_errors ________________
+
+    def test_unknown_option_without_ignore_still_errors():
+        cli, calls = make_cli()
+        result = CliRunner().invoke(cli, ["--nope"])
+        assert result.exit_code == 2
+>       assert "No such option: --nope" in result.output
+E       assert 'No such option: --nope' in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such option '--nope'.\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such option '--nope'.\n" = <Result SystemExit(2)>.output
+
+tests/test_group_default_command.py:94: AssertionError
+________________ test_fallback_group_kwarg_through_group_group _________________
+
+    def test_fallback_group_kwarg_through_group_group():
+        @click.group()
+        def root():
+            pass
+    
+        sub = root.group("sub", fallback_command="run")
+>       assert sub.fallback_command == "run"
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'function' object has no attribute 'fallback_command'
+
+tests/test_group_default_command.py:288: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_group_default_command.py::test_unknown_option_without_ignore_still_errors
+FAILED tests/test_group_default_command.py::test_fallback_group_kwarg_through_group_group
+2 failed, 37 passed in 0.16s

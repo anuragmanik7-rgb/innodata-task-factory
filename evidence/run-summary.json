@@ -8,15 +8,15 @@
    "task_dir": "tasks\\click-cf19179\\bytesize-param-type",
    "lists": {
     "task": "bytesize-param-type",
-    "fail_to_pass": 66,
+    "fail_to_pass": 76,
     "pass_to_pass": 2435,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
-   "mutation_score": 0.95,
-   "llm_cost_usd": 0.4999,
-   "seconds": 390
+   "mutation_score": 1.0,
+   "llm_cost_usd": 0.0,
+   "seconds": 260
   },
   {
    "id": "option-requires-if",
@@ -24,130 +24,110 @@
    "task_dir": "tasks\\click-cf19179\\option-requires-if",
    "lists": {
     "task": "option-requires-if",
-    "fail_to_pass": 29,
-    "pass_to_pass": 2436,
+    "fail_to_pass": 34,
+    "pass_to_pass": 2435,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
-   "mutation_score": 0.969,
-   "llm_cost_usd": 0.6894,
-   "seconds": 397
+   "mutation_score": 0.926,
+   "llm_cost_usd": 0.9411,
+   "seconds": 441
   },
   {
-   "id": "group-default-command",
+   "id": "commands-help-sections",
    "axis": "group-behavior",
-   "task_dir": "tasks\\click-cf19179\\group-default-command",
+   "task_dir": "tasks\\click-cf19179\\commands-help-sections",
    "lists": {
-    "task": "group-default-command",
-    "fail_to_pass": 42,
+    "task": "commands-help-sections",
+    "fail_to_pass": 26,
     "pass_to_pass": 2435,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
-   "mutation_score": 0.971,
-   "llm_cost_usd": 1.0186,
-   "seconds": 482
+   "mutation_score": 1.0,
+   "llm_cost_usd": 0.5132,
+   "seconds": 341
   },
   {
-   "id": "prompt-max-attempts",
-   "axis": "prompting",
-   "task_dir": "tasks\\click-cf19179\\prompt-max-attempts",
+   "id": "echo-table",
+   "axis": "output-utils",
+   "task_dir": "tasks\\click-cf19179\\echo-table",
    "lists": {
-    "task": "prompt-max-attempts",
-    "fail_to_pass": 26,
+    "task": "echo-table",
+    "fail_to_pass": 29,
+    "pass_to_pass": 2435,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation_score": 0.882,
+   "llm_cost_usd": 0.2456,
+   "seconds": 307
+  },
+  {
+   "id": "help-option-groups",
+   "axis": "help-rendering",
+   "task_dir": "tasks\\click-cf19179\\help-option-groups",
+   "lists": {
+    "task": "help-option-groups",
+    "fail_to_pass": 23,
     "pass_to_pass": 2436,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
    "mutation_score": 1.0,
-   "llm_cost_usd": 1.0179,
-   "seconds": 453
-  },
-  {
-   "id": "pass-parent-obj",
-   "axis": "context-lifecycle",
-   "task_dir": "tasks\\click-cf19179\\pass-parent-obj",
-   "lists": {
-    "task": "pass-parent-obj",
-    "fail_to_pass": 26,
-    "pass_to_pass": 2435,
-    "runs_each": 3
-   },
-   "nop": 0.0,
-   "oracle": 1.0,
-   "mutation_score": 1.0,
-   "llm_cost_usd": 0.5074,
-   "seconds": 374
+   "llm_cost_usd": 1.2777,
+   "seconds": 475
   }
  ],
  "log": [
   {
    "id": "bytesize-param-type",
    "status": "built",
-   "mutation_score": 0.95,
-   "llm_cost_usd": 0.4999,
-   "seconds": 390
+   "mutation_score": 1.0,
+   "llm_cost_usd": 0.0,
+   "seconds": 260
   },
   {
    "id": "option-requires-if",
    "status": "built",
-   "mutation_score": 0.969,
-   "llm_cost_usd": 0.6894,
-   "seconds": 397
+   "mutation_score": 0.926,
+   "llm_cost_usd": 0.9411,
+   "seconds": 441
   },
   {
    "id": "group-default-command",
-   "status": "built",
-   "mutation_score": 0.971,
-   "llm_cost_usd": 1.0186,
-   "seconds": 482
+   "status": "failed",
+   "reason": "Rejected: reference solution did not converge: {\"round\": 5, \"disputes\": [\"test_command_path_and_envvar_prefix_and_default_map: the test prints `f\\\"{ctx.command_path} {ctx.info_name}\\\"` and expects `cli run x=5`. The contract gives `command_path == \\\"cli run\\\"` and `info_name == \\\"run\\\"`, so a faithful implementation prints `cli run run x=5`.\", \"test_invoke_without_command_runs_group_once_and_result_callback: the test counts `\\\"run\\\\n\\\"` in the"
   },
   {
    "id": "default-map-from-json-file",
    "status": "failed",
-   "reason": "Rejected: reference solution did not converge: {\"round\": 5, \"disputes\": [], \"patch_lines\": 164, \"feature_tests\": {\"total\": 31, \"failed\": 0}, \"regressions\": 1}"
-  },
-  {
-   "id": "commands-help-sections",
-   "status": "skipped",
-   "reason": "not different enough from the tasks already built (diversity gate)"
-  },
-  {
-   "id": "echo-table",
-   "status": "failed",
    "reason": "Rejected: instruction still leaves test assertions unpinned after revisions"
   },
   {
+   "id": "commands-help-sections",
+   "status": "built",
+   "mutation_score": 1.0,
+   "llm_cost_usd": 0.5132,
+   "seconds": 341
+  },
+  {
+   "id": "echo-table",
+   "status": "built",
+   "mutation_score": 0.882,
+   "llm_cost_usd": 0.2456,
+   "seconds": 307
+  },
+  {
    "id": "help-option-groups",
-   "status": "failed",
-   "reason": "Rejected: reference solution did not converge: {\"round\": 5, \"disputes\": [], \"error\": \"EDIT of src/click/core.py, hunk 6: OLD text not found (starts with: '\\\"\\\"\\\"Writes all the options into the formatter if they exist.\\\"\\\"\\\"'). Copy it exactly from the file and make it unique.\"}"
-  },
-  {
-   "id": "prompt-max-attempts",
    "status": "built",
    "mutation_score": 1.0,
-   "llm_cost_usd": 1.0179,
-   "seconds": 453
-  },
-  {
-   "id": "option-deprecated-alias",
-   "status": "skipped",
-   "reason": "not different enough from the tasks already built (diversity gate)"
-  },
-  {
-   "id": "path-extensions-type",
-   "status": "skipped",
-   "reason": "not different enough from the tasks already built (diversity gate)"
-  },
-  {
-   "id": "pass-parent-obj",
-   "status": "built",
-   "mutation_score": 1.0,
-   "llm_cost_usd": 0.5074,
-   "seconds": 374
+   "llm_cost_usd": 1.2777,
+   "seconds": 475
   }
  ],
  "diversity": {
@@ -174,7 +154,7 @@
     ]
    },
    {
-    "id": "group-default-command",
+    "id": "commands-help-sections",
     "axis": "group-behavior",
     "kind": "feature",
     "files": [
@@ -184,31 +164,30 @@
     ]
    },
    {
-    "id": "prompt-max-attempts",
-    "axis": "prompting",
+    "id": "echo-table",
+    "axis": "output-utils",
     "kind": "feature",
     "files": [
      "src/click/termui.py",
-     "src/click/core.py",
-     "docs/prompts.md",
+     "src/click/__init__.py",
+     "docs/utils.md",
      "CHANGES.md"
     ]
    },
    {
-    "id": "pass-parent-obj",
-    "axis": "context-lifecycle",
+    "id": "help-option-groups",
+    "axis": "help-rendering",
     "kind": "feature",
     "files": [
-     "src/click/decorators.py",
-     "src/click/__init__.py",
-     "docs/commands-and-groups.md",
+     "src/click/core.py",
+     "docs/documentation.md",
      "CHANGES.md"
     ]
    }
   ],
   "distinct_axes": 5,
   "max_file_overlap": 0.5,
-  "max_interface_word_similarity": 0.16,
+  "max_interface_word_similarity": 0.3,
   "pairs": [
    {
     "a": "bytesize-param-type",
@@ -219,68 +198,68 @@
    },
    {
     "a": "bytesize-param-type",
-    "b": "group-default-command",
+    "b": "commands-help-sections",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.07,
+    "interface_word_similarity": 0.04,
     "same_axis": false
    },
    {
     "a": "bytesize-param-type",
-    "b": "prompt-max-attempts",
-    "file_overlap": 0.14,
+    "b": "echo-table",
+    "file_overlap": 0.33,
     "interface_word_similarity": 0.08,
     "same_axis": false
    },
    {
     "a": "bytesize-param-type",
-    "b": "pass-parent-obj",
-    "file_overlap": 0.33,
-    "interface_word_similarity": 0.06,
+    "b": "help-option-groups",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.03,
     "same_axis": false
    },
    {
     "a": "option-requires-if",
-    "b": "group-default-command",
+    "b": "commands-help-sections",
     "file_overlap": 0.5,
-    "interface_word_similarity": 0.16,
-    "same_axis": false
-   },
-   {
-    "a": "option-requires-if",
-    "b": "prompt-max-attempts",
-    "file_overlap": 0.4,
     "interface_word_similarity": 0.1,
     "same_axis": false
    },
    {
     "a": "option-requires-if",
-    "b": "pass-parent-obj",
+    "b": "echo-table",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.08,
+    "interface_word_similarity": 0.04,
     "same_axis": false
    },
    {
-    "a": "group-default-command",
-    "b": "prompt-max-attempts",
-    "file_overlap": 0.4,
-    "interface_word_similarity": 0.12,
+    "a": "option-requires-if",
+    "b": "help-option-groups",
+    "file_overlap": 0.5,
+    "interface_word_similarity": 0.15,
     "same_axis": false
    },
    {
-    "a": "group-default-command",
-    "b": "pass-parent-obj",
-    "file_overlap": 0.4,
-    "interface_word_similarity": 0.11,
+    "a": "commands-help-sections",
+    "b": "echo-table",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.07,
     "same_axis": false
    },
    {
-    "a": "prompt-max-attempts",
-    "b": "pass-parent-obj",
-    "file_overlap": 0.14,
-    "interface_word_similarity": 0.08,
+    "a": "commands-help-sections",
+    "b": "help-option-groups",
+    "file_overlap": 0.5,
+    "interface_word_similarity": 0.3,
+    "same_axis": false
+   },
+   {
+    "a": "echo-table",
+    "b": "help-option-groups",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.07,
     "same_axis": false
    }
   ]
  },
- "llm_spent_usd": 11.987594
+ "llm_spent_usd": 18.27089
 }

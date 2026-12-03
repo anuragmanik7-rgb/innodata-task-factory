@@ -1,0 +1,48 @@
+{
+ "candidate": "commands-help-sections",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 144,
+   "feature_tests": {
+    "total": 24,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 13,
+   "killed": 10,
+   "survivors": 3,
+   "accepted": true
+  }
+ ],
+ "assertions_dropped_as_unpinned": [
+  {
+   "test": "test_limit_uses_longest_name_across_sections",
+   "asserts": "get_short_help_str is called exactly once per visible command, with the limit passed as the first positional argument (the override signature is `limit=45`, so a keyword call would also work)"
+  },
+  {
+   "test": "test_limit_no_categories",
+   "asserts": "The limits list contains exactly the expected value for each of the two commands"
+  },
+  {
+   "test": "test_limit_longest_name_in_first_category_section",
+   "asserts": "limits == [expected]*3, which requires exactly one call per command"
+  },
+  {
+   "test": "test_sections_align_independently",
+   "asserts": "Exact lines `  a  short\\n` and `  longername  desc\\n`, and that the substring `\\n\\nCat:\\n` is present"
+  }
+ ],
+ "instruction_chars": 4849
+}

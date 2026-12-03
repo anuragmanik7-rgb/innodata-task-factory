@@ -1,0 +1,38 @@
+.........FFF......................                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_unknown_option_still_errors _______________________
+
+    def test_unknown_option_still_errors():
+        cli, calls = make_cli()
+        r = CliRunner().invoke(cli, ["--nope"])
+        assert r.exit_code == 2
+>       assert "No such option: --nope" in r.output
+E       assert 'No such option: --nope' in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such option '--nope'.\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such option '--nope'.\n" = <Result SystemExit(2)>.output
+
+tests/test_group_default_command.py:98: AssertionError
+_________________ test_ignore_unknown_options_goes_to_fallback _________________
+
+    def test_ignore_unknown_options_goes_to_fallback():
+        cli, calls = make_cli(context_settings={"ignore_unknown_options": True})
+        r = CliRunner().invoke(cli, ["--nope"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_group_default_command.py:104: AssertionError
+______________________ test_double_dash_goes_to_fallback _______________________
+
+    def test_double_dash_goes_to_fallback():
+        cli, calls = make_cli()
+        r = CliRunner().invoke(cli, ["--", "--weird"])
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_group_default_command.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_group_default_command.py::test_unknown_option_still_errors
+FAILED tests/test_group_default_command.py::test_ignore_unknown_options_goes_to_fallback
+FAILED tests/test_group_default_command.py::test_double_dash_goes_to_fallback
+3 failed, 31 passed in 0.14s

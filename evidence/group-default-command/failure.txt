@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 80, in run
+    result = build_one(cand, state, repo, run_dir, tasks_root)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 29, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 424, in synthesize
+    patch, tests, rounds = solve(cand, contract, view, state["image"], tests, test_path, baseline_passing, evidence)
+                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 375, in solve
+    raise Rejected("reference solution did not converge: " + json.dumps(rounds[-1])[:400])
+tfactory.stages.synthesize.Rejected: reference solution did not converge: {"round": 5, "disputes": ["test_command_path_and_envvar_prefix_and_default_map: the test prints `f\"{ctx.command_path} {ctx.info_name}\"` and expects `cli run x=5`. The contract gives `command_path == \"cli run\"` and `info_name == \"run\"`, so a faithful implementation prints `cli run run x=5`.", "test_invoke_without_command_runs_group_once_and_result_callback: the test counts `\"run\\n\"` in the

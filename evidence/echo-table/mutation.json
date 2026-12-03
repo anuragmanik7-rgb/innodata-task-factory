@@ -1,0 +1,247 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/termui.py",
+   "line": 389,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if head is not None:"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 420,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if head is not None:"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 354,
+   "operator": "bool",
+   "status": "killed",
+   "source": "err: bool = False,"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 381,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if a not in (\"left\", \"right\", \"center\"):"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 389,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if head is not None:"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 397,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if head is not None:"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 418,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return sep.join(out).rstrip()"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 420,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if head is not None:"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 378,
+   "operator": "compare",
+   "status": "killed",
+   "source": "aligns = list(align) if align is not None else []"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 381,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if a not in (\"left\", \"right\", \"center\"):"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 385,
+   "operator": "compare",
+   "status": "killed",
+   "source": "head = [str(c) for c in headers] if headers is not None else None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 386,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "ncols = max([len(r) for r in data] + [len(head) if head is not None else 0])"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "data = [r + [\"\"] * (ncols - len(r)) for r in data]"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 390,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "head = head + [\"\"] * (ncols - len(head))"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 397,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if head is not None:"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 410,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if mode == \"right\":"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 402,
+   "operator": "compare",
+   "status": "killed",
+   "source": "modes = [aligns[i] if i < len(aligns) else \"left\" for i in range(ncols)]"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 410,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if mode == \"right\":"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 412,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "elif mode == \"center\":"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "+/-",
+   "status": "survived",
+   "source": "data = [r + [\"\"] * (ncols - len(r)) for r in data]"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 390,
+   "operator": "+/-",
+   "status": "survived",
+   "source": "head = head + [\"\"] * (ncols - len(head))"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 400,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "widths.append(max([term_len(c) for c in cells] + [0]))"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 408,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "total = max(width - term_len(cell), 0)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 408,
+   "operator": "int",
+   "status": "killed",
+   "source": "total = max(width - term_len(cell), 0)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 412,
+   "operator": "compare",
+   "status": "killed",
+   "source": "elif mode == \"center\":"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 386,
+   "operator": "compare",
+   "status": "killed",
+   "source": "ncols = max([len(r) for r in data] + [len(head) if head is not None else 0])"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 386,
+   "operator": "int",
+   "status": "survived",
+   "source": "ncols = max([len(r) for r in data] + [len(head) if head is not None else 0])"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 411,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "out.append(\" \" * total + cell)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 400,
+   "operator": "int",
+   "status": "survived",
+   "source": "widths.append(max([term_len(c) for c in cells] + [0]))"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 413,
+   "operator": "int",
+   "status": "killed",
+   "source": "left = total // 2"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 414,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "out.append(\" \" * left + cell + \" \" * (total - left))"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 416,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "out.append(cell + \" \" * total)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 414,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "out.append(\" \" * left + cell + \" \" * (total - left))"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 414,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "out.append(\" \" * left + cell + \" \" * (total - left))"
+  }
+ ],
+ "total": 34,
+ "killed": 30,
+ "score": 0.882,
+ "eligible": 34,
+ "capped": false
+}

@@ -1,0 +1,28 @@
+...................F....                                                 [100%]
+=================================== FAILURES ===================================
+________________________ test_suffixes_inside_sections _________________________
+
+    def test_suffixes_inside_sections():
+        @click.command()
+        @click.option(
+            "--a",
+            default="x",
+            show_default=True,
+            envvar="MY_A_VAR",
+            show_envvar=True,
+            help_section="S",
+            help="A.",
+        )
+        @click.option("--b", required=True, help_section="S", help="B.")
+        def cli(a, b):
+            pass
+    
+        rows = _sections(_help(cli).output)[1][1]
+        text = "\n".join(rows)
+>       assert "[default: x]" in text
+E       AssertionError: assert '[default: x]' in '  --a TEXT  A.  [env var: MY_A_VAR; default: x]\n  --b TEXT  B.  [required]'
+
+tests/test_help_option_groups.py:292: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_help_option_groups.py::test_suffixes_inside_sections - Asse...
+1 failed, 23 passed in 0.11s

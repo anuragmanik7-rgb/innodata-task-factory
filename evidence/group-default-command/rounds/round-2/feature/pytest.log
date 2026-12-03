@@ -1,49 +1,38 @@
-..F........FF......................                                      [100%]
+.........FFF......................                                       [100%]
 =================================== FAILURES ===================================
-_______________________ test_attribute_via_group_method ________________________
+_______________________ test_unknown_option_still_errors _______________________
 
-    def test_attribute_via_group_method():
-        parent = click.Group("p")
-        sub = parent.group("g", fallback_command="x")
->       assert sub.fallback_command == "x"
-               ^^^^^^^^^^^^^^^^^^^^
-E       AttributeError: 'function' object has no attribute 'fallback_command'
+    def test_unknown_option_still_errors():
+        cli, calls = make_cli()
+        r = CliRunner().invoke(cli, ["--nope"])
+        assert r.exit_code == 2
+>       assert "No such option: --nope" in r.output
+E       assert 'No such option: --nope' in "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such option '--nope'.\n"
+E        +  where "Usage: cli [OPTIONS] COMMAND [ARGS]...\nTry 'cli --help' for help.\n\nError: No such option '--nope'.\n" = <Result SystemExit(2)>.output
 
-tests/test_group_default_command.py:44: AttributeError
-_________________________ test_double_dash_passes_flag _________________________
+tests/test_group_default_command.py:98: AssertionError
+_________________ test_ignore_unknown_options_goes_to_fallback _________________
 
-    def test_double_dash_passes_flag():
-        cli, calls = make_cli(fallback_command="run")
-        r = CliRunner().invoke(cli, ["--", "--flag"])
->       assert r.exit_code == 0, r.output
-E       AssertionError: Usage: cli run [OPTIONS] [ARGS]...
-E         Try 'cli run --help' for help.
-E         
-E         Error: No such option '--flag'.
-E         
+    def test_ignore_unknown_options_goes_to_fallback():
+        cli, calls = make_cli(context_settings={"ignore_unknown_options": True})
+        r = CliRunner().invoke(cli, ["--nope"])
+>       assert r.exit_code == 0
 E       assert 2 == 0
 E        +  where 2 = <Result SystemExit(2)>.exit_code
 
-tests/test_group_default_command.py:109: AssertionError
-_________________________ test_ignore_unknown_options __________________________
+tests/test_group_default_command.py:104: AssertionError
+______________________ test_double_dash_goes_to_fallback _______________________
 
-    def test_ignore_unknown_options():
-        cli, calls = make_cli(
-            fallback_command="run", context_settings={"ignore_unknown_options": True}
-        )
-        r = CliRunner().invoke(cli, ["--flag"])
->       assert r.exit_code == 0, r.output
-E       AssertionError: Usage: cli run [OPTIONS] [ARGS]...
-E         Try 'cli run --help' for help.
-E         
-E         Error: No such option '--flag'.
-E         
+    def test_double_dash_goes_to_fallback():
+        cli, calls = make_cli()
+        r = CliRunner().invoke(cli, ["--", "--weird"])
+>       assert r.exit_code == 0
 E       assert 2 == 0
 E        +  where 2 = <Result SystemExit(2)>.exit_code
 
-tests/test_group_default_command.py:118: AssertionError
+tests/test_group_default_command.py:111: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_group_default_command.py::test_attribute_via_group_method
-FAILED tests/test_group_default_command.py::test_double_dash_passes_flag - As...
-FAILED tests/test_group_default_command.py::test_ignore_unknown_options - Ass...
-3 failed, 32 passed in 0.20s
+FAILED tests/test_group_default_command.py::test_unknown_option_still_errors
+FAILED tests/test_group_default_command.py::test_ignore_unknown_options_goes_to_fallback
+FAILED tests/test_group_default_command.py::test_double_dash_goes_to_fallback
+3 failed, 31 passed in 0.14s

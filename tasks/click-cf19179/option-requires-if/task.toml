@@ -8,7 +8,7 @@ artifacts = ["/tmp/agent.patch"]
 name = "taskfactory/option-requires-if"
 version = "1.0.0"
 description = "Lets an Option declare other options it requires when it is given, and options it conflicts with. This removes hand-written validation callbacks for dependent options."
-authors = []
+authors = [{ name = "tfactory (automated task generation)" }]
 keywords = ["python", "pytest", "click", "option-rules", "feature"]
 
 [metadata]
@@ -16,8 +16,7 @@ repository = "https://github.com/pallets/click"
 base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 base_tag = "8.5.1"
 license = "BSD-3-Clause"
-author_name = "unknown"
-author_email = "unknown"
+author_name = "tfactory (automated task generation)"
 difficulty = "medium"
 category = "software_engineering"
 tags = ["python", "pytest", "click", "option-rules", "feature"]

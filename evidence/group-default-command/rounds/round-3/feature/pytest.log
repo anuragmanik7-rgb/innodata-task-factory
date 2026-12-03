@@ -1,49 +1,66 @@
-..F........FF......................                                      [100%]
+.....F...................F..F..                                          [100%]
 =================================== FAILURES ===================================
-_______________________ test_attribute_via_group_method ________________________
+___________________ test_unknown_token_help_goes_to_fallback ___________________
 
-    def test_attribute_via_group_method():
-        parent = click.Group("p")
-        sub = parent.group("g", fallback_command="x")
->       assert sub.fallback_command == "x"
-               ^^^^^^^^^^^^^^^^^^^^
-E       AttributeError: 'function' object has no attribute 'fallback_command'
-
-tests/test_group_default_command.py:44: AttributeError
-_________________________ test_double_dash_passes_flag _________________________
-
-    def test_double_dash_passes_flag():
-        cli, calls = make_cli(fallback_command="run")
-        r = CliRunner().invoke(cli, ["--", "--flag"])
->       assert r.exit_code == 0, r.output
-E       AssertionError: Usage: cli run [OPTIONS] [ARGS]...
-E         Try 'cli run --help' for help.
+    def test_unknown_token_help_goes_to_fallback():
+        cli, calls = make_cli()
+        result = CliRunner().invoke(cli, ["unknown", "--help"])
+        assert result.exit_code == 0
+        assert "Usage: cli run" in result.output
+>       assert calls == []
+E       AssertionError: assert [('group', 'run')] == []
 E         
-E         Error: No such option '--flag'.
-E         
-E       assert 2 == 0
-E        +  where 2 = <Result SystemExit(2)>.exit_code
+E         Left contains one more item: ('group', 'run')
+E         Use -v to get more diff
 
-tests/test_group_default_command.py:109: AssertionError
-_________________________ test_ignore_unknown_options __________________________
+tests/test_group_default_command.py:77: AssertionError
+________________________ test_command_collection_source ________________________
 
-    def test_ignore_unknown_options():
-        cli, calls = make_cli(
-            fallback_command="run", context_settings={"ignore_unknown_options": True}
-        )
-        r = CliRunner().invoke(cli, ["--flag"])
->       assert r.exit_code == 0, r.output
-E       AssertionError: Usage: cli run [OPTIONS] [ARGS]...
-E         Try 'cli run --help' for help.
+    def test_command_collection_source():
+        calls = []
+        src = click.Group()
+    
+        @src.command()
+        def run():
+            calls.append("run")
+    
+        coll = click.CommandCollection(sources=[src], fallback_command="run")
+        result = CliRunner().invoke(coll, ["whatever"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: root run [OPTIONS]
+E         Try 'root run --help' for help.
 E         
-E         Error: No such option '--flag'.
+E         Error: Got unexpected extra argument (whatever)
 E         
 E       assert 2 == 0
 E        +  where 2 = <Result SystemExit(2)>.exit_code
 
-tests/test_group_default_command.py:118: AssertionError
+tests/test_group_default_command.py:341: AssertionError
+_______________________ test_help_hidden_fallback_no_row _______________________
+
+    def test_help_hidden_fallback_no_row():
+        @click.group(fallback_command="run")
+        def cli():
+            pass
+    
+        @cli.command(hidden=True)
+        def run():
+            click.echo("ran")
+    
+        @cli.command()
+        def other():
+            """Other."""
+    
+        result = CliRunner().invoke(cli, ["--help"])
+        assert "[default]" not in result.output
+        result = CliRunner().invoke(cli, ["x"])
+>       assert result.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/test_group_default_command.py:385: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_group_default_command.py::test_attribute_via_group_method
-FAILED tests/test_group_default_command.py::test_double_dash_passes_flag - As...
-FAILED tests/test_group_default_command.py::test_ignore_unknown_options - Ass...
-3 failed, 32 passed in 0.22s
+FAILED tests/test_group_default_command.py::test_unknown_token_help_goes_to_fallback
+FAILED tests/test_group_default_command.py::test_command_collection_source - ...
+FAILED tests/test_group_default_command.py::test_help_hidden_fallback_no_row
+3 failed, 28 passed in 0.17s

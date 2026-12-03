@@ -1,2 +1,16 @@
-...............................                                          [100%]
-31 passed in 0.20s
+........................................F...                             [100%]
+=================================== FAILURES ===================================
+________________________________ test_info_dict ________________________________
+
+    def test_info_dict():
+        cmd = make_cli()
+        opt = [p for p in cmd.params if p.name == "config"][0]
+        info = opt.to_info_dict()
+>       assert info["is_eager"] is True
+               ^^^^^^^^^^^^^^^^
+E       KeyError: 'is_eager'
+
+tests/test_default_map_from_json_file.py:364: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_default_map_from_json_file.py::test_info_dict - KeyError: '...
+1 failed, 43 passed in 0.22s

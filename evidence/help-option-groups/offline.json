@@ -1,0 +1,6 @@
+{
+ "network": "disabled (docker run --network none)",
+ "tests": 25,
+ "failed": [],
+ "passed": true
+}
