@@ -26,10 +26,14 @@ def run_suite(
     keep_logs_in: Path | None = None,
     targets: list[str] | None = None,
     offline: bool = False,
+    fixed_hash_seed: bool = False,
 ) -> dict[str, str]:
     """Return {pytest node id: outcome}. Optionally apply a patch and add feature test files.
 
     targets: pytest paths to run (default: the whole `tests` directory).
+    fixed_hash_seed: run with PYTHONHASHSEED=0 so that set and dict-of-str orderings in failure output are the same on
+    every run. Used for the repair loop, whose pytest output is quoted to the model (exact replay needs identical
+    prompts); not used when test lists are derived, where varying seeds help expose order-dependent tests.
     """
     with tempfile.TemporaryDirectory(prefix="tfactory-") as tmp:
         work = Path(tmp) / "work"
@@ -46,7 +50,8 @@ def run_suite(
 
         script = _SCRIPT.replace("@@TARGETS@@", " ".join(targets or ["tests"]))
         proc = sandbox.run_script(
-            image, script, mounts={"/work": (work, True), "/out": (out, False)}, network=not offline
+            image, script, mounts={"/work": (work, True), "/out": (out, False)}, network=not offline,
+            env={"PYTHONHASHSEED": "0"} if fixed_hash_seed else None,
         )
         if proc.returncode == 97:
             raise RuntimeError("patch does not apply to the base commit")

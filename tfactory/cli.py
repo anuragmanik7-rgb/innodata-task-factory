@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -65,15 +66,30 @@ def cmd_build(args) -> int:
     cand = next(c for c in cands if c["id"] == args.id)
     result = orchestrate.build_one(cand, state, Path(args.repo), run, Path(args.out))
     print(json.dumps(result, indent=1))
+    _print_llm_sources()
     return 0
+
+
+def _print_llm_sources() -> None:
+    s = llm.STATS
+    print(f"model calls: {s['live']} live, {s['cache']} exact cache hits, {s['fallback']} replay fallbacks", file=sys.stderr)
 
 
 def cmd_run(args) -> int:
     from .stages import orchestrate
 
     summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count)
-    print(json.dumps({"built": [b["id"] for b in summary["built"]], "llm_spent_usd": summary["llm_spent_usd"]}, indent=1))
+    print(json.dumps({"built": [b["id"] for b in summary["built"]], "llm_this_run": summary["llm_this_run"]}, indent=1))
     return 0 if len(summary["built"]) >= args.count else 1
+
+
+def cmd_agent_run(args) -> int:
+    from .stages import agentrun
+
+    summary = agentrun.run(Path(args.task), args.agent, args.model, args.max_budget_usd, attempts=args.attempts)
+    print(json.dumps({k: summary[k] for k in ("task", "agent", "model", "seconds")}
+                     | {"rewards": [t["reward"] for t in summary["trials"]], "usage": [t["usage"] for t in summary["trials"]]}))
+    return 0
 
 
 def cmd_offline_check(args) -> int:
@@ -107,6 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     config.load_dotenv()
     parser = argparse.ArgumentParser(prog="tfactory", description="Automated Harbor task factory")
     parser.add_argument("--run-dir", help="working directory for a run (default: runs/current)")
+    parser.add_argument("--replay-fallback", action="store_true",
+                        help="in replay mode, answer a request that was not recorded exactly with the response recorded for the "
+                             "same step label (lenient; every use is counted and reported). Default: strict exact replay")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("prepare", help="verify the starting commit and baseline the test suite")
@@ -125,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("mine", help="propose candidate features and drop those that exist upstream")
     p.add_argument("--repo", required=True, help="local clone of the starter repository")
-    p.add_argument("--count", type=int, default=14, help="how many candidates to ask for")
+    p.add_argument("--count", type=int, default=16, help="how many candidates to ask for")
     p.set_defaults(fn=cmd_mine)
 
     p = sub.add_parser("build", help="build and validate one mined candidate by id")
@@ -148,10 +167,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default="tasks")
     p.set_defaults(fn=cmd_report)
 
+    p = sub.add_parser("agent-run", help="solver evidence: run a real agent on a task through harbor (needs a key)")
+    p.add_argument("--task", required=True, help="task directory")
+    p.add_argument("--agent", default="claude-code")
+    p.add_argument("--model", default="anthropic/claude-sonnet-5-5")
+    p.add_argument("--attempts", type=int, default=1)
+    p.add_argument("--max-budget-usd", type=float, default=3.0, help="spend cap per attempt, enforced by the agent")
+    p.set_defaults(fn=cmd_agent_run)
+
     p = sub.add_parser("llm-check", help="confirm the API key and model work (costs a fraction of a cent)")
     p.set_defaults(fn=cmd_llm_check)
 
     args = parser.parse_args(argv)
+    if args.replay_fallback:
+        os.environ["TFACTORY_REPLAY_FALLBACK"] = "1"
     return args.fn(args)
 
 

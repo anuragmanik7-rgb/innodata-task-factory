@@ -8,6 +8,10 @@ dependencies = [
     "harbor==0.25.0",
 ]
 
+[project.optional-dependencies]
+# the pipeline's own unit tests (tests/); the generated tasks pin their own pytest in their images
+dev = ["pytest==8.4.1"]
+
 [project.scripts]
 tfactory = "tfactory.cli:main"
 
@@ -20,3 +24,6 @@ include = ["tfactory*"]
 
 [tool.setuptools.package-data]
 tfactory = ["templates/*", "prompts/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

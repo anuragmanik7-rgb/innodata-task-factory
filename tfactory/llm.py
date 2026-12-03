@@ -9,9 +9,11 @@
 * Record/replay: responses are cached in llm_cache/ keyed by the full request. Modes via
   TFACTORY_LLM_MODE: auto (default: cache hit else live), live (always call), replay
   (cache only, never call, so judges can re-run the pipeline without a key).
-* Replay fallback: repair-loop prompts quote raw pytest output, which contains timings and
-  set orderings that change from run to run. If the exact request is not cached, replay mode
-  uses the response the ledger records for the same call label (purpose) and says so on stderr.
+* Replay is strict: a request is answered only by the response recorded for exactly that request
+  (same model, prompt, max_tokens and effort). A miss stops the run with ReplayMiss. The old
+  lenient behaviour (answer with the most recent response recorded for the same step label) is
+  available only on explicit opt-in (TFACTORY_REPLAY_FALLBACK=1 or `tfactory --replay-fallback`);
+  every fallback is counted in STATS and printed, and the run summary records the count.
 """
 
 from __future__ import annotations
@@ -53,6 +55,22 @@ class LLMTruncated(RuntimeError):
 
 class ReplayMiss(RuntimeError):
     pass
+
+
+# Where every request of this process was answered from: live API call, exact cache hit, or step-label fallback.
+STATS = {"live": 0, "cache": 0, "fallback": 0, "fallback_steps": []}
+CALLS: list[dict] = []
+
+
+def replay_fallback_allowed() -> bool:
+    return os.environ.get("TFACTORY_REPLAY_FALLBACK", "") == "1"
+
+
+def _note(purpose: str, key: str, source: str) -> None:
+    STATS[source] += 1
+    if source == "fallback":
+        STATS["fallback_steps"].append(purpose)
+    CALLS.append({"purpose": purpose, "request": key, "source": source})
 
 
 @dataclass
@@ -134,15 +152,21 @@ def complete(
 
     if mode != "live" and cache_file.exists():
         data = json.loads(cache_file.read_text(encoding="utf-8"))
+        _note(purpose, key, "cache")
         return LLMResult(data["text"], True, 0.0, data.get("input_tokens", 0), data.get("output_tokens", 0))
     if mode == "replay":
-        fallback = _recorded_for_purpose(purpose)
+        fallback = _recorded_for_purpose(purpose) if replay_fallback_allowed() else None
         if fallback is not None:
-            print(f"[replay] request for '{purpose}' differs from the recorded one (timings or set order in "
-                  f"quoted test output); using the response recorded for the same step", file=sys.stderr, flush=True)
+            print(f"[replay] FALLBACK for '{purpose}': the exact request is not recorded; using the response recorded "
+                  f"for the same step label (opt-in, not an exact reproduction)", file=sys.stderr, flush=True)
             data = json.loads(fallback.read_text(encoding="utf-8"))
+            _note(purpose, key, "fallback")
             return LLMResult(data["text"], True, 0.0, data.get("input_tokens", 0), data.get("output_tokens", 0))
-        raise ReplayMiss(f"no cached response for '{purpose}' ({key}); re-run with a key in auto/live mode")
+        raise ReplayMiss(
+            f"strict replay: no response recorded for exactly this request of step '{purpose}' (request {key}). "
+            "Either the inputs differ from the recorded run, or the run was recorded with other prompts. "
+            "Run with a key (TFACTORY_LLM_MODE=auto) or, to accept the step-label fallback, set TFACTORY_REPLAY_FALLBACK=1."
+        )
 
     spent, cap = spent_usd(), budget_usd()
     worst = _worst_case(system, user, max_tokens)
@@ -163,6 +187,7 @@ def complete(
         message = stream.get_final_message()
 
     cost = cost_of(message.usage)
+    _note(purpose, key, "live")
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     with LEDGER.open("a", encoding="utf-8", newline="\n") as fh:
         fh.write(
