@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import time
 import traceback
 from pathlib import Path
@@ -22,6 +23,8 @@ def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Pa
     task_dir = tasks_root / f"{state['repo_name']}-{state['commit'][:7]}" / cand["id"]
     spent0 = llm.spent_usd()
     t0 = time.time()
+    for stale in (evidence, config.ROOT / "out" / cand["id"]):  # a rebuild starts from clean evidence
+        shutil.rmtree(stale, ignore_errors=True)
 
     spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
     specs_dir = config.ROOT / "specs" / "generated"
@@ -72,6 +75,13 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
         log.append({"id": cand["id"], "status": "built", **{k: result[k] for k in ("mutation_score", "llm_cost_usd", "seconds")}})
         print(f"    built: f2p={result['lists']['fail_to_pass']} p2p={result['lists']['pass_to_pass']} "
               f"mutation={result['mutation_score']} cost=${result['llm_cost_usd']}", flush=True)
+
+    root = tasks_root / f"{state['repo_name']}-{state['commit'][:7]}"
+    keep = {b["id"] for b in built}
+    if root.exists() and len(built) >= count:
+        for child in root.iterdir():  # generated folders from earlier runs that are not part of this result
+            if child.is_dir() and child.name not in keep:
+                shutil.rmtree(child)
 
     summary = {
         "commit": state["commit"], "requested": count, "built": built, "log": log,

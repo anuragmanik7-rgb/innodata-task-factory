@@ -20,7 +20,7 @@ from .. import llm, runner, sandbox
 from ..repo import RepoView
 from . import mine, package
 
-MAX_SOLVER_ROUNDS = 4
+MAX_SOLVER_ROUNDS = 5
 MAX_REVIEW_ROUNDS = 2
 MIN_FEATURE_TESTS = 8
 EDITABLE_PREFIXES = ("src/", "docs/")
@@ -32,7 +32,11 @@ class Rejected(RuntimeError):
 
 
 # ---------------------------------------------------------------- parsing
-_BLOCK = re.compile(r"^=== (EDIT|FILE): (.+?) ===[ \t]*\n(.*?)^=== END ===", re.M | re.S)
+# The terminator is matched loosely: models sometimes write "===END===" or split it over two lines.
+_BLOCK = re.compile(
+    r"^=== (EDIT|FILE): (.+?) ===[ \t]*\n(.*?)(?:^===[ \t]*\n?[ \t]*END[ \t]*===|(?=^=== (?:EDIT|FILE): )|\Z)",
+    re.M | re.S,
+)
 _HUNK = re.compile(r"<<<<<<< OLD\n(.*?)\n=======\n(.*?)\n?>>>>>>> NEW", re.S)
 
 
@@ -101,10 +105,10 @@ def build_patch(view: RepoView, edits: dict, new_files: dict[str, str]) -> str:
         for path, content in new_files.items():
             _write(tmp / path, content)
         sandbox.git(tmp, "add", "-A")
-        patch = sandbox.git(tmp, "diff", "--cached", "--binary", "HEAD")
+        patch = sandbox.git(tmp, "diff", "--cached", "--binary", "HEAD", strip=False)
         if not patch.strip():
             raise ValueError("the edits produce no change")
-        return patch.replace("\r\n", "\n") + "\n"
+        return patch.replace("\r\n", "\n")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -130,6 +134,13 @@ def files_block(view: RepoView, paths: list[str], max_chars: int = 320_000) -> s
         used += len(text)
         parts.append(f"--- {p}{note} ---\n{text}")
     return "\n".join(parts)
+
+
+_ASCII_MAP = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "→": "->", "…": "...", " ": " "})
+
+
+def _ascii(text: str) -> str:
+    return text.translate(_ASCII_MAP)
 
 
 def _h(text: str) -> str:
@@ -259,9 +270,32 @@ def solve(
                 + "\n\nFix the implementation without changing existing behaviour."
             )
             continue
+        verdict = review_patch(contract["contract"], patch, cand["id"], n)
+        rd["patch_review"] = verdict
+        if verdict["verdict"] != "ok":
+            feedback = (
+                "Your change passes every test, but a code reviewer rejected it as unrealistic for a real pull request:\n"
+                + "\n".join(f"- {i.get('file')}: {i.get('what')} ({i.get('why')})" for i in verdict["issues"])
+                + "\n\nImplement the feature the way a maintainer would, without workarounds whose only purpose is to keep "
+                "tests passing. If an existing test truly cannot pass with a faithful implementation of the contract, "
+                "say so with a TEST-DISPUTE line."
+            )
+            continue
         rd["ok"] = True
         return patch, tests, rounds
     raise Rejected("reference solution did not converge: " + json.dumps(rounds[-1])[:400])
+
+
+def review_patch(contract: str, patch: str, cand_id: str, n: int) -> dict:
+    """Maintainer-style review of the reference patch: reject workarounds that only exist to satisfy tests."""
+    user = mine.prompt("patch_review", CONTRACT=contract, PATCH=patch)
+    try:
+        data = llm.extract_json(_call(f"patch-review-{cand_id}-{n}", user, max_tokens=8000, effort="medium"))
+    except (ValueError, json.JSONDecodeError):
+        return {"verdict": "ok", "issues": [], "note": "reviewer reply was not valid JSON; treated as ok"}
+    data.setdefault("issues", [])
+    data["verdict"] = "ok" if not data["issues"] else "revise"
+    return data
 
 
 def write_instruction(cand: dict, contract: str, tests: dict[str, str], tag: str, feedback: str = "") -> str:
@@ -284,6 +318,7 @@ def review(instruction: str, tests: dict[str, str], cand_id: str, n: int) -> dic
 def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_passing: set[str]) -> dict:
     view = RepoView(repo, state["commit"])
     tag = state.get("tag") or state["commit"][:7]
+    cand = {**cand, "title": _ascii(cand["title"]), "summary": _ascii(cand["summary"])}
     evidence.mkdir(parents=True, exist_ok=True)
     test_path = f"tests/test_{cand['id'].replace('-', '_')}.py"
 

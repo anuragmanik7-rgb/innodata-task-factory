@@ -1,0 +1,37 @@
+FAILED tests/test_prompt_max_attempts.py::test_option_without_prompt_stores_attr
+FAILED tests/test_prompt_max_attempts.py::test_to_info_dict_key - KeyError: '...
+FAILED tests/test_prompt_max_attempts.py::test_help_option_info_dict_has_key
+FAILED tests/test_prompt_max_attempts.py::test_help_unchanged - TypeError: Pa...
+29 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.39s
+feature tests passed: 0/29
+regression tests failing: 0/2436
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_cap_one_echoes_nothing -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_cap_reached_raises_usage_error -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_confirmation_mismatch_cap -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_confirmation_second_pair_ok -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_counter_per_call -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_default_fallback_not_counted -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_empty_input_not_counted -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_eof_aborts -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_eof_in_confirmation_aborts -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_err_true_intermediate_to_stderr -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_help_option_info_dict_has_key -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_help_unchanged -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_hide_input_message_has_no_input -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_invalid_default_counts -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_non_usage_error_propagates -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_cmdline_value_no_prompt -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_invalid_prompt_max_attempts[-2] -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_invalid_prompt_max_attempts[0] -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_non_standalone -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_standalone_exit_code -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_success -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_option_without_prompt_stores_attr -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_prompt_invalid_max_attempts[-1] -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_prompt_invalid_max_attempts[-5] -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_prompt_invalid_max_attempts[0] -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_shared_counter -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_shared_counter_hits_cap -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_success_before_cap -> failed
+  FEATURE-FAIL tests/test_prompt_max_attempts.py::test_to_info_dict_key -> failed
+reward: 0.0

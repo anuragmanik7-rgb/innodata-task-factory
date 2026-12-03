@@ -1,0 +1,55 @@
+...............F..F..F..........                                         [100%]
+=================================== FAILURES ===================================
+________________________ test_hidden_empty_line_masked _________________________
+
+    def test_hidden_empty_line_masked():
+        @click.command()
+        def cmd():
+            click.prompt("Pw", hide_input=True, default="")
+    
+        r = CliRunner().invoke(cmd, input="\n", record_prompts=True)
+>       assert r.prompts == [("Pw: ", "***")]
+E       AssertionError: assert [('Pw []: ', '***')] == [('Pw: ', '***')]
+E         
+E         At index 0 diff: ('Pw []: ', '***') != ('Pw: ', '***')
+E         Use -v to get more diff
+
+tests/test_runner_input_script.py:122: AssertionError
+______________________ test_eof_records_empty_and_aborts _______________________
+
+    def test_eof_records_empty_and_aborts():
+        @click.command()
+        def cmd():
+            click.prompt("Name")
+    
+        r = CliRunner().invoke(cmd, input="", record_prompts=True)
+        assert r.prompts == [("Name: ", "")]
+        assert r.exit_code == 1
+        assert isinstance(r.exception, SystemExit)
+>       assert r.output.endswith("Aborted!\n")
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0x7719753ab7b0>('Aborted!\n')
+E        +    where <built-in method endswith of str object at 0x7719753ab7b0> = 'Aborted!\nName: '.endswith
+E        +      where 'Aborted!\nName: ' = <Result SystemExit(1)>.output
+
+tests/test_runner_input_script.py:153: AssertionError
+_______________________ test_styled_prompt_not_stripped ________________________
+
+    def test_styled_prompt_not_stripped():
+        @click.command()
+        def cmd():
+            click.prompt(click.style("Name", bold=True))
+    
+        r = CliRunner().invoke(cmd, input="z\n", record_prompts=True, color=False)
+>       assert r.prompts[0][0] == click.style("Name", bold=True) + ": "
+E       AssertionError: assert 'Name: ' == '\x1b[1mName\x1b[0m: '
+E         
+E         - [1mName[0m: 
+E         + Name:
+
+tests/test_runner_input_script.py:182: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_runner_input_script.py::test_hidden_empty_line_masked - Ass...
+FAILED tests/test_runner_input_script.py::test_eof_records_empty_and_aborts
+FAILED tests/test_runner_input_script.py::test_styled_prompt_not_stripped - A...
+3 failed, 29 passed in 0.17s

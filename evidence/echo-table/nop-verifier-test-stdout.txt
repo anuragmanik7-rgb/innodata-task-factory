@@ -1,0 +1,49 @@
+FAILED tests/test_echo_table.py::test_err_true - AssertionError: assert '' ==...
+FAILED tests/test_echo_table.py::test_file_param - AttributeError: echo_table
+FAILED tests/test_echo_table.py::test_independent_calls - AttributeError: ech...
+FAILED tests/test_echo_table.py::test_header_aligned_like_rows - AssertionErr...
+41 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.01s
+feature tests passed: 0/41
+regression tests failing: 0/2435
+  FEATURE-FAIL tests/test_echo_table.py::test_align_longer_than_columns_ok -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_align_shorter_than_columns -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_ansi_color_false_strips_codes -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_ansi_color_none_stripped_under_runner -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_ansi_color_true_keeps_codes_and_width -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_ansi_right_align -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_basic_left -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_center_even_pad -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_center_in_middle_column -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_center_odd_pad_extra_right_stripped -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_custom_sep[ | -a | b\nc | d\n] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_custom_sep[--a-b\nc-d\n] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_custom_sep[-ab\ncd\n] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_empty_row_is_empty_line -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_empty_rows_with_headers -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_err_true -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_exported -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_file_param -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_first_invalid_reported -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_generator_rows -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_header_aligned_like_rows -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_headers_and_right_align -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_independent_calls -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[align0-Invalid alignment 'x'.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[align1-Invalid alignment 'Left'.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[align2-Invalid alignment 'Right'.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[align3-Invalid alignment 3.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[align4-Invalid alignment ' left'.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[align6-Invalid alignment 'bogus'.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align[right-Invalid alignment 'r'.] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_invalid_align_checked_even_if_empty -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_long_headers_pad_rows -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_none_and_ints_stringified -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_nothing_printed[rows0-None] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_nothing_printed[rows1-headers1] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_nothing_printed[rows2-None] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_nothing_printed[rows3-headers3] -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_ragged_rows_padded -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_returns_none -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_short_headers_extend_with_empty_cells -> failed
+  FEATURE-FAIL tests/test_echo_table.py::test_trailing_whitespace_stripped -> failed
+reward: 0.0

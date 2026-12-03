@@ -1,0 +1,296 @@
+{
+ "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "requested": 5,
+ "built": [
+  {
+   "id": "bytesize-param-type",
+   "axis": "parameter-type",
+   "task_dir": "tasks\\click-cf19179\\bytesize-param-type",
+   "lists": {
+    "task": "bytesize-param-type",
+    "fail_to_pass": 66,
+    "pass_to_pass": 2436,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation_score": 1.0,
+   "llm_cost_usd": 0.0857,
+   "seconds": 295
+  },
+  {
+   "id": "option-requires-if",
+   "axis": "option-rules",
+   "task_dir": "tasks\\click-cf19179\\option-requires-if",
+   "lists": {
+    "task": "option-requires-if",
+    "fail_to_pass": 33,
+    "pass_to_pass": 2435,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation_score": 1.0,
+   "llm_cost_usd": 1.1837,
+   "seconds": 474
+  },
+  {
+   "id": "echo-table",
+   "axis": "output-utils",
+   "task_dir": "tasks\\click-cf19179\\echo-table",
+   "lists": {
+    "task": "echo-table",
+    "fail_to_pass": 41,
+    "pass_to_pass": 2435,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation_score": 0.917,
+   "llm_cost_usd": 0.2682,
+   "seconds": 313
+  },
+  {
+   "id": "prompt-max-attempts",
+   "axis": "prompting",
+   "task_dir": "tasks\\click-cf19179\\prompt-max-attempts",
+   "lists": {
+    "task": "prompt-max-attempts",
+    "fail_to_pass": 29,
+    "pass_to_pass": 2436,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation_score": 0.657,
+   "llm_cost_usd": 0.7022,
+   "seconds": 379
+  },
+  {
+   "id": "context-close-order-hooks",
+   "axis": "context-lifecycle",
+   "task_dir": "tasks\\click-cf19179\\context-close-order-hooks",
+   "lists": {
+    "task": "context-close-order-hooks",
+    "fail_to_pass": 30,
+    "pass_to_pass": 2436,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation_score": 0.923,
+   "llm_cost_usd": 0.4594,
+   "seconds": 347
+  }
+ ],
+ "log": [
+  {
+   "id": "bytesize-param-type",
+   "status": "built",
+   "mutation_score": 1.0,
+   "llm_cost_usd": 0.0857,
+   "seconds": 295
+  },
+  {
+   "id": "option-requires-if",
+   "status": "built",
+   "mutation_score": 1.0,
+   "llm_cost_usd": 1.1837,
+   "seconds": 474
+  },
+  {
+   "id": "group-default-command",
+   "status": "failed",
+   "reason": "Rejected: test writer did not produce the requested file"
+  },
+  {
+   "id": "default-map-from-json-file",
+   "status": "failed",
+   "reason": "Rejected: reference solution did not converge: {\"round\": 4, \"disputes\": [\"test_to_info_dict: the test asserts `info[\\\"metavar\\\"] == \\\"FILE\\\"`, but `Parameter.to_info_dict()` and `Option.to_info_dict()` in core.py have no `metavar` key, and the contract forbids changing the `Option` class. The option does have `metavar=\\\"FILE\\\"` set, and `--help` shows it.\", \"test_merge_with_existing_default_map_is_shallow: the group callback in this test echoe"
+  },
+  {
+   "id": "commands-help-sections",
+   "status": "failed",
+   "reason": "Rejected: reference solution did not converge: {\"round\": 4, \"disputes\": [], \"patch_lines\": 132, \"feature_tests\": {\"total\": 23, \"failed\": 2}, \"failed_ids\": [\"tests/test_commands_help_sections.py::test_nested_group_category_and_chain\", \"tests/test_commands_help_sections.py::test_whitespace_category_accepted\"]}"
+  },
+  {
+   "id": "echo-table",
+   "status": "built",
+   "mutation_score": 0.917,
+   "llm_cost_usd": 0.2682,
+   "seconds": 313
+  },
+  {
+   "id": "help-option-groups",
+   "status": "failed",
+   "reason": "Rejected: reference solution did not converge: {\"round\": 4, \"disputes\": [\"test_no_help_option_and_all_sectioned_has_no_options_section: with `add_help_option=False` and `args=[]` the command just runs its callback and prints nothing, so there is no help output to parse. The test needs `--a` passed or the command invoked another way.\", \"test_no_help_option_unsectioned_only_gives_options: same problem, since `args=[]` never renders help for this"
+  },
+  {
+   "id": "prompt-max-attempts",
+   "status": "built",
+   "mutation_score": 0.657,
+   "llm_cost_usd": 0.7022,
+   "seconds": 379
+  },
+  {
+   "id": "option-deprecated-alias",
+   "status": "skipped",
+   "reason": "not different enough from the tasks already built (diversity gate)"
+  },
+  {
+   "id": "path-extensions-type",
+   "status": "skipped",
+   "reason": "not different enough from the tasks already built (diversity gate)"
+  },
+  {
+   "id": "pass-parent-obj",
+   "status": "failed",
+   "reason": "Rejected: test writer did not produce the requested file"
+  },
+  {
+   "id": "runner-input-script",
+   "status": "failed",
+   "reason": "Rejected: test writer did not produce the requested file"
+  },
+  {
+   "id": "context-close-order-hooks",
+   "status": "built",
+   "mutation_score": 0.923,
+   "llm_cost_usd": 0.4594,
+   "seconds": 347
+  }
+ ],
+ "diversity": {
+  "tasks": [
+   {
+    "id": "bytesize-param-type",
+    "axis": "parameter-type",
+    "kind": "feature",
+    "files": [
+     "src/click/types.py",
+     "src/click/__init__.py",
+     "docs/parameter-types.md",
+     "CHANGES.md"
+    ]
+   },
+   {
+    "id": "option-requires-if",
+    "axis": "option-rules",
+    "kind": "feature",
+    "files": [
+     "src/click/core.py",
+     "docs/options.md",
+     "CHANGES.md"
+    ]
+   },
+   {
+    "id": "echo-table",
+    "axis": "output-utils",
+    "kind": "feature",
+    "files": [
+     "src/click/termui.py",
+     "src/click/__init__.py",
+     "docs/utils.md",
+     "CHANGES.md"
+    ]
+   },
+   {
+    "id": "prompt-max-attempts",
+    "axis": "prompting",
+    "kind": "feature",
+    "files": [
+     "src/click/termui.py",
+     "src/click/core.py",
+     "docs/prompts.md",
+     "CHANGES.md"
+    ]
+   },
+   {
+    "id": "context-close-order-hooks",
+    "axis": "context-lifecycle",
+    "kind": "feature",
+    "files": [
+     "src/click/core.py",
+     "docs/api.md",
+     "CHANGES.md"
+    ]
+   }
+  ],
+  "distinct_axes": 5,
+  "max_file_overlap": 0.5,
+  "max_interface_word_similarity": 0.1,
+  "pairs": [
+   {
+    "a": "bytesize-param-type",
+    "b": "option-requires-if",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.05,
+    "same_axis": false
+   },
+   {
+    "a": "bytesize-param-type",
+    "b": "echo-table",
+    "file_overlap": 0.33,
+    "interface_word_similarity": 0.08,
+    "same_axis": false
+   },
+   {
+    "a": "bytesize-param-type",
+    "b": "prompt-max-attempts",
+    "file_overlap": 0.14,
+    "interface_word_similarity": 0.08,
+    "same_axis": false
+   },
+   {
+    "a": "bytesize-param-type",
+    "b": "context-close-order-hooks",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.05,
+    "same_axis": false
+   },
+   {
+    "a": "option-requires-if",
+    "b": "echo-table",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.04,
+    "same_axis": false
+   },
+   {
+    "a": "option-requires-if",
+    "b": "prompt-max-attempts",
+    "file_overlap": 0.4,
+    "interface_word_similarity": 0.1,
+    "same_axis": false
+   },
+   {
+    "a": "option-requires-if",
+    "b": "context-close-order-hooks",
+    "file_overlap": 0.5,
+    "interface_word_similarity": 0.06,
+    "same_axis": false
+   },
+   {
+    "a": "echo-table",
+    "b": "prompt-max-attempts",
+    "file_overlap": 0.33,
+    "interface_word_similarity": 0.1,
+    "same_axis": false
+   },
+   {
+    "a": "echo-table",
+    "b": "context-close-order-hooks",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.02,
+    "same_axis": false
+   },
+   {
+    "a": "prompt-max-attempts",
+    "b": "context-close-order-hooks",
+    "file_overlap": 0.4,
+    "interface_word_similarity": 0.09,
+    "same_axis": false
+   }
+  ]
+ },
+ "llm_spent_usd": 6.79917
+}

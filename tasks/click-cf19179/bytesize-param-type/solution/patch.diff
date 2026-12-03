@@ -1,0 +1,182 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..ddd90b6 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,9 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {class}`ByteSize` parameter type that parses human-readable sizes such as `10KB`, `1.5MiB` or `2g` into an integer number of bytes.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/parameter-types.md b/docs/parameter-types.md
+index 470eb07..0385c5a 100644
+--- a/docs/parameter-types.md
++++ b/docs/parameter-types.md
+@@ -17,6 +17,19 @@ local: true
+ 
+ ## Built-in Types Examples
+ 
++### ByteSize
++
++The {class}`ByteSize` type parses human-readable sizes such as `10KB`, `1.5MiB` or `2g` into an integer number of
++bytes. `KB` is 1000 bytes and `KiB` is 1024 bytes. With `binary=True`, bare `k`, `m`, `g` and `t` use powers of 1024.
++`min` and `max` bound the result in bytes.
++
++```python
++@click.command()
++@click.option("--size", type=click.ByteSize(min=1, binary=True))
++def upload(size):
++    click.echo(size)
++```
++
+ (choice-opts)=
+ 
+ ### Choice
+@@ -123,6 +136,11 @@ The supported parameter {ref}`click-api-types` are
+ - {data}`click.UUID`: A parameter that accepts UUID values. This is not automatically guessed but represented as
+   {class}`uuid.UUID`.
+ 
++```{eval-rst}
++*   .. autoclass:: ByteSize
++       :noindex:
++```
++
+ ```{eval-rst}
+ *   .. autoclass:: Choice
+        :noindex:
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..0392feb 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1430,6 +1430,115 @@ BOOL: t.Final[BoolParamType] = BoolParamType()
+ UUID: t.Final[UUIDParameterType] = UUIDParameterType()
+ 
+ 
++class ByteSizeInfoDict(ParamTypeInfoDict):
++    min: int | None
++    max: int | None
++    binary: bool
++
++
++_BYTE_UNITS: dict[str, int] = {
++    "": 1,
++    "b": 1,
++    "kb": 1000,
++    "mb": 1000**2,
++    "gb": 1000**3,
++    "tb": 1000**4,
++    "kib": 1024,
++    "mib": 1024**2,
++    "gib": 1024**3,
++    "tib": 1024**4,
++}
++_BYTE_LETTERS: dict[str, int] = {"k": 1, "m": 2, "g": 3, "t": 4}
++
++
++class ByteSize(ParamType[int]):
++    """Parses human-readable sizes such as ``10KB``, ``1.5MiB`` or ``2g``
++    into an integer number of bytes.
++
++    :param min: Minimum number of bytes, inclusive.
++    :param max: Maximum number of bytes, inclusive.
++    :param binary: Bare ``k``/``m``/``g``/``t`` units use powers of 1024
++        instead of 1000.
++
++    .. versionadded:: 8.5.1
++    """
++
++    name = "bytesize"
++
++    def __init__(
++        self,
++        min: int | None = None,
++        max: int | None = None,
++        binary: bool = False,
++    ) -> None:
++        self.min = min
++        self.max = max
++        self.binary = binary
++
++    def to_info_dict(self) -> ByteSizeInfoDict:
++        return {
++            "min": self.min,
++            "max": self.max,
++            "binary": self.binary,
++            **super().to_info_dict(),
++        }
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "SIZE"
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        result: int
++
++        if isinstance(value, int) and not isinstance(value, bool):
++            if value < 0:
++                self._fail_invalid(value, param, ctx)
++            result = value
++        elif isinstance(value, str):
++            import re
++            from decimal import Decimal
++
++            m = re.match(
++                r"^\s*([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z]*)\s*$", value, re.ASCII
++            )
++            if m is None:
++                self._fail_invalid(value, param, ctx)
++            unit = m.group(2).lower()
++            if unit in _BYTE_UNITS:
++                mult = _BYTE_UNITS[unit]
++            elif unit in _BYTE_LETTERS:
++                mult = (1024 if self.binary else 1000) ** _BYTE_LETTERS[unit]
++            else:
++                self._fail_invalid(value, param, ctx)
++            result = int(Decimal(m.group(1)) * mult)
++        else:
++            self._fail_invalid(value, param, ctx)
++
++        if self.min is not None and result < self.min:
++            self.fail(
++                f"{result} bytes is less than the minimum of {self.min} bytes.",
++                param,
++                ctx,
++            )
++        if self.max is not None and result > self.max:
++            self.fail(
++                f"{result} bytes is greater than the maximum of {self.max} bytes.",
++                param,
++                ctx,
++            )
++        return result
++
++    def _fail_invalid(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.NoReturn:
++        self.fail(
++            _("'{value}' is not a valid byte size.").format(value=str(value)),
++            param,
++            ctx,
++        )
++
++
+ class OptionHelpExtra(t.TypedDict, total=False):
+     envvars: tuple[str, ...]
+     default: str

@@ -1,0 +1,26 @@
+{
+ "candidate": "bytesize-param-type",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 201,
+   "feature_tests": {
+    "total": 68,
+    "failed": 0
+   },
+   "regressions": 1
+  },
+  {
+   "round": 2,
+   "disputes": [],
+   "patch_lines": 182,
+   "feature_tests": {
+    "total": 68,
+    "failed": 0
+   },
+   "regressions": 0,
+   "ok": true
+  }
+ ]
+}

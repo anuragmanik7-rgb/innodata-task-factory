@@ -1,0 +1,55 @@
+{
+ "candidate": "option-requires-if",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 187,
+   "feature_tests": {
+    "total": 28,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_option_requires_if.py::test_argument_referenced_by_human_name"
+   ]
+  },
+  {
+   "round": 2,
+   "disputes": [
+    "test_argument_referenced_by_human_name: the test expects `'SRC'` for an Argument hint, but the contract says an Argument's hint is `param.opts[0]` when the parameter has `opts`. An Argument stores its declaration (`\"src\"`) in `opts`, so the hint is `'src'` and the contract never reaches `human_readable_name` for arguments. The contract's own statement (\"A name that refers to an Argument therefore uses its human_readable_name\") contradicts its rule. I keep the literal rule, which the earlier output followed, so the test should be corrected."
+   ],
+   "patch_lines": 174,
+   "feature_tests": {
+    "total": 28,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_option_requires_if.py::test_argument_referenced_by_human_name"
+   ],
+   "tests_revised": true
+  },
+  {
+   "round": 3,
+   "disputes": [
+    "test_argument_referenced_by_human_name: The contract says an Argument hint is its `human_readable_name` (metavar or upper-cased name). The test expects `'SRC'`, which fits that rule. However, `Argument.human_readable_name` returns `self.name.upper()` only when the argument has no `opts`, and `Argument._parse_decls` always sets `opts=[arg]`. The contract also says the hint is `param.opts[0]` when the parameter has `opts`, so an argument's hint is `'src'`. The contract's two rules conflict for arguments, and the sibling test `test_argument_referenced_by_name` expects `'src'`, which contradicts this test. This test cannot pass together with that one."
+   ],
+   "patch_lines": 175,
+   "feature_tests": {
+    "total": 34,
+    "failed": 0
+   },
+   "regressions": 6
+  },
+  {
+   "round": 4,
+   "disputes": [],
+   "patch_lines": 207,
+   "feature_tests": {
+    "total": 34,
+    "failed": 0
+   },
+   "regressions": 0,
+   "ok": true
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+........................F...F........                                    [100%]
+=================================== FAILURES ===================================
+______________________________ test_to_info_dict _______________________________
+
+    def test_to_info_dict():
+        cmd = _make_cli()
+        param = next(p for p in cmd.params if p.name == "config")
+        info = param.to_info_dict()
+        assert info["name"] == "config"
+        assert info["opts"] == ["--config"]
+>       assert info["metavar"] == "FILE"
+               ^^^^^^^^^^^^^^^
+E       KeyError: 'metavar'
+
+tests/test_default_map_from_json_file.py:187: KeyError
+_______________ test_merge_with_existing_default_map_is_shallow ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_merge_with_existing_defau0')
+
+    def test_merge_with_existing_default_map_is_shallow(tmp_path):
+        f = _write(tmp_path, {"sub": {"a": 9}, "name": "filed"})
+        original = {"sub": {"a": 1, "b": 2}, "count": 7}
+    
+        @click.group(context_settings={"default_map": original})
+        @click.config_file_option()
+        @click.option("--name", default="x")
+        @click.option("--count", type=int, default=1)
+        def cli(name, count):
+            click.echo(f"{name} {count}")
+    
+        @cli.command()
+        @click.option("--a", type=int, default=0)
+        @click.option("--b", type=int, default=-1)
+        def sub(a, b):
+            click.echo(f"a={a} b={b}")
+    
+        result = CliRunner().invoke(cli, ["--config", f, "sub"])
+        assert result.exit_code == 0
+        # nested dict replaced wholesale: b not taken from the old map
+>       assert result.output == "a=9 b=-1\n"
+E       AssertionError: assert 'filed 7\na=9 b=-1\n' == 'a=9 b=-1\n'
+E         
+E         + filed 7
+E           a=9 b=-1
+
+tests/test_default_map_from_json_file.py:249: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_default_map_from_json_file.py::test_to_info_dict - KeyError...
+FAILED tests/test_default_map_from_json_file.py::test_merge_with_existing_default_map_is_shallow
+2 failed, 35 passed in 0.31s

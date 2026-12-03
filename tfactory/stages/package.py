@@ -27,6 +27,12 @@ def check_spec(spec: dict) -> None:
         if not rel.startswith("tests/") or not rel.endswith(".py"):
             raise ValueError(f"feature test path must be tests/*.py: {rel}")
 
+    # Harbor reads these files with the platform default encoding on Windows, so keep them ASCII.
+    for key in ("title", "summary", "instruction_md"):
+        if not spec[key].isascii():
+            bad = sorted({c for c in spec[key] if ord(c) > 127})[:6]
+            raise ValueError(f"{key} must be ASCII only; refer to other characters by code point (U+0665), not literally: {bad}")
+
     # instruction.md is the only thing the evaluated AI sees: no test names, no solution code.
     text = spec["instruction_md"]
     leaks = []

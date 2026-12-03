@@ -1,0 +1,175 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 2947,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return param.opts[0] if param.opts else param.human_readable_name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1387,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not ctx.resilient_parsing:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2941,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if key in (\"needs_options\", \"conflicts_with_options\"):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3072,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(needs_options, (str, bytes)):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3076,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(conflicts_with_options, (str, bytes)):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3302,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.needs_options:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3304,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.conflicts_with_options:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1387,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not ctx.resilient_parsing:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1408,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(param, Option):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1420,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return ctx.get_parameter_source(name) in given_sources"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1427,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(param, Option) or not is_given(param.name):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2941,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if key in (\"needs_options\", \"conflicts_with_options\"):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2942,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return []"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1408,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(param, Option):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1411,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if ref not in names:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1420,
+   "operator": "compare",
+   "status": "killed",
+   "source": "return ctx.get_parameter_source(name) in given_sources"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1427,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not isinstance(param, Option) or not is_given(param.name):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1430,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not is_given(ref):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1437,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if is_given(ref):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2947,
+   "operator": "int",
+   "status": "killed",
+   "source": "return param.opts[0] if param.opts else param.human_readable_name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1411,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if ref not in names:"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1427,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(param, Option) or not is_given(param.name):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1427,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(param, Option) or not is_given(param.name):"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1430,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not is_given(ref):"
+  }
+ ],
+ "total": 24,
+ "killed": 24,
+ "score": 1.0
+}

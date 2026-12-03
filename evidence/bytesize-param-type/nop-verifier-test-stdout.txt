@@ -1,0 +1,74 @@
+FAILED tests/test_bytesize_param_type.py::test_multiple_nargs_tuple - Attribu...
+FAILED tests/test_bytesize_param_type.py::test_envvar_multiple - AttributeErr...
+FAILED tests/test_bytesize_param_type.py::test_required_missing - AttributeEr...
+FAILED tests/test_bytesize_param_type.py::test_reuse_instance_and_no_completion
+66 failed, 2436 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.02s
+feature tests passed: 0/66
+regression tests failing: 0/2436
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_argument_cli -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1GB-True-1000000000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1K-True-1024] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1KB-True-1000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1KiB-False-1024] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1M-False-1000000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1MiB-False-1048576] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1k-False-1000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1k-True-1024] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1m-True-1048576] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[1t-True-1099511627776] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[2g-False-2000000000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_binary_flag[2g-True-2147483648] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_bounds_inclusive -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_bounds_messages -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_class_attributes_and_ctor -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_defaults -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_envvar_multiple -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_int_input -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[   ] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[+5] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[-5KB] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[-5] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[.5] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[1,5] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[1_000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[1e3] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5.] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5Ki] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5XB] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5bytes] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5iB] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5kb2] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[5kbb] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[K] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[\u0665KB] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_invalid_strings[abc] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_min_checked_before_max -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_multiple_nargs_tuple -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_negative_int_invalid -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_non_str_non_int_invalid[1.5-1.5] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_non_str_non_int_invalid[10-b'10'] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_non_str_non_int_invalid[True-True] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_non_str_non_int_invalid[value3-[1]] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_none_passthrough -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_option_cli_errors -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_option_cli_success_and_help -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_quote_not_escaped -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_required_missing -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_reuse_instance_and_no_completion -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[  7 b -7] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[0-0] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[0.0009KB-0] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[1.1KB-1100] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[1.5-1] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[1.5MB-1500000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[10-10] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[10KB-10000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[10KiB-10240] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[1TiB-1099511627776] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[2gib-2147483648] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[2kb-2000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[3tb-3000000000000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_string_examples[5 MB-5000000] -> failed
+  FEATURE-FAIL tests/test_bytesize_param_type.py::test_to_info_dict -> failed
+reward: 0.0

@@ -1,0 +1,41 @@
+FAILED tests/test_option_requires_if.py::test_flag_either_spelling_counts - T...
+FAILED tests/test_option_requires_if.py::test_count_not_passed_is_not_given
+FAILED tests/test_option_requires_if.py::test_group_options_not_visible_to_subcommand
+FAILED tests/test_option_requires_if.py::test_group_rules_enforced - TypeErro...
+33 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.95s
+feature tests passed: 0/33
+regression tests failing: 0/2435
+  FEATURE-FAIL tests/test_option_requires_if.py::test_argument_referenced_by_name -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_attribute_storage -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_conflict_failure_and_ok -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_count_not_passed_is_not_given -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_default_map_not_given -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_default_on_holder_does_not_trigger -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_default_on_required_does_not_satisfy -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_earlier_holder_conflict_beats_later_requirement -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_envvar_counts_as_given -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_first_missing_need_reported -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_flag_either_spelling_counts -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_group_options_not_visible_to_subcommand -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_group_rules_enforced -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_help_with_rules_exits_zero -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_hint_uses_first_opt_spelling -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_holder_from_envvar -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_info_dict_keys -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_need_checked_before_conflict -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_needs_failure_message -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_needs_success[args0-None|None\n] -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_needs_success[args1-None|1\n] -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_needs_success[args2-1|2\n] -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_needs_success[args3-1|2\n] -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_prompt_not_given -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_required_wins_over_rules -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_resilient_skips_rules -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_rules_before_extra_args_check -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_self_need_ok_and_self_conflict -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_string_rejected -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_symmetric_conflict_reported_once -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_unknown_conflict_name_typeerror -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_unknown_name_skipped_when_resilient -> failed
+  FEATURE-FAIL tests/test_option_requires_if.py::test_unknown_name_typeerror -> failed
+reward: 0.0

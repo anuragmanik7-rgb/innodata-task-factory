@@ -1,0 +1,6 @@
+{
+ "task": "bytesize-param-type",
+ "fail_to_pass": 66,
+ "pass_to_pass": 2436,
+ "runs_each": 3
+}

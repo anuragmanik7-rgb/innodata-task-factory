@@ -1,0 +1,2312 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+.......................................................................F [ 25%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+......sssssssssssssssssssss..................ss......................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.................................................s...................... [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+.....................................................                    [100%]
+=================================== FAILURES ===================================
+________________________________ test_exported _________________________________
+
+    def test_exported():
+>       assert callable(click.echo_table)
+                        ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_______________________________ test_basic_left ________________________________
+
+    def test_basic_left():
+>       assert run([["a", "bb"], ["ccc", "d"]]) == "a    bb\nccc  d\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'bb'], ['ccc', 'd']],), kwargs = {}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+______________________________ test_returns_none _______________________________
+
+    def test_returns_none():
+        buf = io.StringIO()
+>       assert click.echo_table([["a"]], file=buf) is None
+               ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_________________________ test_headers_and_right_align _________________________
+
+    def test_headers_and_right_align():
+>       out = run(
+            [["apple", 3], ["fig", 12]],
+            headers=["Name", "Qty"],
+            align=["left", "right"],
+        )
+
+tests/test_echo_table.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['apple', 3], ['fig', 12]],)
+kwargs = {'align': ['left', 'right'], 'headers': ['Name', 'Qty']}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+___________________ test_center_odd_pad_extra_right_stripped ___________________
+
+    def test_center_odd_pad_extra_right_stripped():
+>       assert run([["a"], ["abcd"]], align=["center"]) == " a\nabcd\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a'], ['abcd']],), kwargs = {'align': ['center']}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_________________________ test_center_in_middle_column _________________________
+
+    def test_center_in_middle_column():
+>       out = run([["a", "x"], ["abcd", "y"]], align=["center", "left"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'x'], ['abcd', 'y']],), kwargs = {'align': ['center', 'left']}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_____________________________ test_center_even_pad _____________________________
+
+    def test_center_even_pad():
+>       out = run([["ab", "x"], ["abcdef", "y"]], align=["center"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['ab', 'x'], ['abcdef', 'y']],), kwargs = {'align': ['center']}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+___________________________ test_ragged_rows_padded ____________________________
+
+    def test_ragged_rows_padded():
+>       assert run([["a", "b", "c"], ["d"]]) == "a  b  c\nd\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b', 'c'], ['d']],), kwargs = {}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_____________________ test_custom_sep[ | -a | b\nc | d\n] ______________________
+
+sep = ' | ', expected = 'a | b\nc | d\n'
+
+    @pytest.mark.parametrize(
+        ("sep", "expected"),
+        [(" | ", "a | b\nc | d\n"), ("", "ab\ncd\n"), ("-", "a-b\nc-d\n")],
+    )
+    def test_custom_sep(sep, expected):
+>       assert run([["a", "b"], ["c", "d"]], sep=sep) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b'], ['c', 'd']],), kwargs = {'sep': ' | '}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+__________________________ test_custom_sep[-ab\ncd\n] __________________________
+
+sep = '', expected = 'ab\ncd\n'
+
+    @pytest.mark.parametrize(
+        ("sep", "expected"),
+        [(" | ", "a | b\nc | d\n"), ("", "ab\ncd\n"), ("-", "a-b\nc-d\n")],
+    )
+    def test_custom_sep(sep, expected):
+>       assert run([["a", "b"], ["c", "d"]], sep=sep) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b'], ['c', 'd']],), kwargs = {'sep': ''}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+________________________ test_custom_sep[--a-b\nc-d\n] _________________________
+
+sep = '-', expected = 'a-b\nc-d\n'
+
+    @pytest.mark.parametrize(
+        ("sep", "expected"),
+        [(" | ", "a | b\nc | d\n"), ("", "ab\ncd\n"), ("-", "a-b\nc-d\n")],
+    )
+    def test_custom_sep(sep, expected):
+>       assert run([["a", "b"], ["c", "d"]], sep=sep) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b'], ['c', 'd']],), kwargs = {'sep': '-'}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+________________________ test_none_and_ints_stringified ________________________
+
+    def test_none_and_ints_stringified():
+>       assert run([["x", None]]) == "x  None\n"
+               ^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['x', None]],), kwargs = {}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_________________________ test_empty_rows_with_headers _________________________
+
+    def test_empty_rows_with_headers():
+>       assert run([], headers=["A", "BB"]) == "A  BB\n-  --\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([],), kwargs = {'headers': ['A', 'BB']}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_______________________ test_nothing_printed[rows0-None] _______________________
+
+rows = [], headers = None
+
+    @pytest.mark.parametrize(
+        ("rows", "headers"),
+        [([], None), ([], []), ([[], ()], None), ([[], ()], [])],
+    )
+    def test_nothing_printed(rows, headers):
+>       assert run(rows, headers=headers) == ""
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([],), kwargs = {'headers': None}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_____________________ test_nothing_printed[rows1-headers1] _____________________
+
+rows = [], headers = []
+
+    @pytest.mark.parametrize(
+        ("rows", "headers"),
+        [([], None), ([], []), ([[], ()], None), ([[], ()], [])],
+    )
+    def test_nothing_printed(rows, headers):
+>       assert run(rows, headers=headers) == ""
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([],), kwargs = {'headers': []}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_______________________ test_nothing_printed[rows2-None] _______________________
+
+rows = [[], ()], headers = None
+
+    @pytest.mark.parametrize(
+        ("rows", "headers"),
+        [([], None), ([], []), ([[], ()], None), ([[], ()], [])],
+    )
+    def test_nothing_printed(rows, headers):
+>       assert run(rows, headers=headers) == ""
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([[], ()],), kwargs = {'headers': None}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_____________________ test_nothing_printed[rows3-headers3] _____________________
+
+rows = [[], ()], headers = []
+
+    @pytest.mark.parametrize(
+        ("rows", "headers"),
+        [([], None), ([], []), ([[], ()], None), ([[], ()], [])],
+    )
+    def test_nothing_printed(rows, headers):
+>       assert run(rows, headers=headers) == ""
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([[], ()],), kwargs = {'headers': []}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_____________________________ test_generator_rows ______________________________
+
+    def test_generator_rows():
+        gen = ([str(i), i * 10] for i in range(1, 3))
+>       assert run(gen) == "1  10\n2  20\n"
+               ^^^^^^^^
+
+tests/test_echo_table.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<generator object test_generator_rows.<locals>.<genexpr> at 0x7f03dc2086c0>,)
+kwargs = {}, cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+__________________ test_short_headers_extend_with_empty_cells __________________
+
+    def test_short_headers_extend_with_empty_cells():
+>       out = run([["a", "b", "c"]], headers=["H"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b', 'c']],), kwargs = {'headers': ['H']}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+__________________________ test_long_headers_pad_rows __________________________
+
+    def test_long_headers_pad_rows():
+>       out = run([["a"]], headers=["H1", "H2"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a']],), kwargs = {'headers': ['H1', 'H2']}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+_______________________ test_align_shorter_than_columns ________________________
+
+    def test_align_shorter_than_columns():
+>       out = run([["a", "b"], ["ccc", "dd"]], align=["right"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b'], ['ccc', 'dd']],), kwargs = {'align': ['right']}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+______________________ test_align_longer_than_columns_ok _______________________
+
+    def test_align_longer_than_columns_ok():
+>       out = run([["a"], ["bb"]], align=["right", "left", "center"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a'], ['bb']],), kwargs = {'align': ['right', 'left', 'center']}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+______________ test_invalid_align[align0-Invalid alignment 'x'.] _______________
+
+align = ['x'], msg = "Invalid alignment 'x'."
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_____________ test_invalid_align[align1-Invalid alignment 'Left'.] _____________
+
+align = ['Left'], msg = "Invalid alignment 'Left'."
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+____________ test_invalid_align[align2-Invalid alignment 'Right'.] _____________
+
+align = ['left', 'Right'], msg = "Invalid alignment 'Right'."
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_______________ test_invalid_align[align3-Invalid alignment 3.] ________________
+
+align = [3], msg = 'Invalid alignment 3.'
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+____________ test_invalid_align[align4-Invalid alignment ' left'.] _____________
+
+align = ['left', ' left'], msg = "Invalid alignment ' left'."
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_______________ test_invalid_align[right-Invalid alignment 'r'.] _______________
+
+align = 'right', msg = "Invalid alignment 'r'."
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+____________ test_invalid_align[align6-Invalid alignment 'bogus'.] _____________
+
+align = ['left', 'right', 'bogus'], msg = "Invalid alignment 'bogus'."
+
+    @pytest.mark.parametrize(
+        ("align", "msg"),
+        [
+            (["x"], "Invalid alignment 'x'."),
+            (["Left"], "Invalid alignment 'Left'."),
+            (["left", "Right"], "Invalid alignment 'Right'."),
+            ([3], "Invalid alignment 3."),
+            (["left", " left"], "Invalid alignment ' left'."),
+            ("right", "Invalid alignment 'r'."),
+            (["left", "right", "bogus"], "Invalid alignment 'bogus'."),
+        ],
+    )
+    def test_invalid_align(align, msg):
+        buf = io.StringIO()
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a", "b"]], align=align, file=buf)
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+___________________ test_invalid_align_checked_even_if_empty ___________________
+
+    def test_invalid_align_checked_even_if_empty():
+        with pytest.raises(ValueError, match="Invalid alignment 'nope'."):
+>           click.echo_table([], align=["nope"])
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_________________________ test_first_invalid_reported __________________________
+
+    def test_first_invalid_reported():
+        with pytest.raises(ValueError) as exc:
+>           click.echo_table([["a"]], align=["up", "down"])
+            ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+_________________________ test_empty_row_is_empty_line _________________________
+
+    def test_empty_row_is_empty_line():
+>       assert run([["a"], [""], ["b"]]) == "a\n\nb\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:144: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a'], [''], ['b']],), kwargs = {}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+______________________ test_trailing_whitespace_stripped _______________________
+
+    def test_trailing_whitespace_stripped():
+>       assert run([["a", "b "], ["c", "d"]]) == "a  b\nc  d\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['a', 'b '], ['c', 'd']],), kwargs = {}, cmd = <Command cmd>
+result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+__________________ test_ansi_color_true_keeps_codes_and_width __________________
+
+    def test_ansi_color_true_keeps_codes_and_width():
+        red = click.style("ab", fg="red")
+        buf = io.StringIO()
+>       click.echo_table([[red, "x"], ["abcd", "y"]], file=buf, color=True)
+        ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+______________________ test_ansi_color_false_strips_codes ______________________
+
+    def test_ansi_color_false_strips_codes():
+        red = click.style("ab", fg="red")
+        buf = io.StringIO()
+>       click.echo_table([[red, "x"], ["abcd", "y"]], file=buf, color=False)
+        ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:161: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+__________________ test_ansi_color_none_stripped_under_runner __________________
+
+    def test_ansi_color_none_stripped_under_runner():
+        red = click.style("ab", fg="red")
+>       assert run([[red, "x"], ["abcd", "y"]]) == "ab    x\nabcd  y\n"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['\x1b[31mab\x1b[0m', 'x'], ['abcd', 'y']],), kwargs = {}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+____________________________ test_ansi_right_align _____________________________
+
+    def test_ansi_right_align():
+        red = click.style("ab", fg="red")
+        buf = io.StringIO()
+>       click.echo_table([[red], ["abcd"]], align=["right"], file=buf, color=True)
+        ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+________________________________ test_err_true _________________________________
+
+    def test_err_true():
+        @click.command()
+        def cmd():
+            click.echo_table([["a", "b"]], err=True)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.stderr == "a  b\n"
+E       AssertionError: assert '' == 'a  b\n'
+E         
+E         - a  b
+
+tests/test_echo_table.py:183: AssertionError
+_______________________________ test_file_param ________________________________
+
+    def test_file_param():
+        buf = io.StringIO()
+>       click.echo_table([["a", "b"]], headers=["x", "y"], file=buf)
+        ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+____________________________ test_independent_calls ____________________________
+
+    def test_independent_calls():
+        buf = io.StringIO()
+>       click.echo_table([["a"]], headers=["LONGER"], file=buf)
+        ^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'echo_table'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: echo_table
+
+src/click/__init__.py:144: AttributeError
+________________________ test_header_aligned_like_rows _________________________
+
+    def test_header_aligned_like_rows():
+>       out = run([["1"], ["1000"]], headers=["N"], align=["right"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_echo_table.py:201: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ([['1'], ['1000']],), kwargs = {'align': ['right'], 'headers': ['N']}
+cmd = <Command cmd>, result = <Result AttributeError('echo_table')>
+@py_assert1 = AttributeError('echo_table'), @py_assert4 = None
+@py_assert3 = False
+@py_format6 = "AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+@py_format8 = "AttributeError('echo_table')\n>assert AttributeError('echo_table')\n{AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception\n} is None"
+
+    def run(*args, **kwargs):
+        """Call echo_table inside a command and return the output."""
+    
+        @click.command()
+        def cmd():
+            click.echo_table(*args, **kwargs)
+    
+        result = CliRunner().invoke(cmd, [])
+>       assert result.exception is None, result.exception
+E       AssertionError: AttributeError('echo_table')
+E       assert AttributeError('echo_table') is None
+E        +  where AttributeError('echo_table') = <Result AttributeError('echo_table')>.exception
+
+tests/test_echo_table.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_echo_table.py::test_exported - AttributeError: echo_table
+FAILED tests/test_echo_table.py::test_basic_left - AssertionError: AttributeE...
+FAILED tests/test_echo_table.py::test_returns_none - AttributeError: echo_table
+FAILED tests/test_echo_table.py::test_headers_and_right_align - AssertionErro...
+FAILED tests/test_echo_table.py::test_center_odd_pad_extra_right_stripped - A...
+FAILED tests/test_echo_table.py::test_center_in_middle_column - AssertionErro...
+FAILED tests/test_echo_table.py::test_center_even_pad - AssertionError: Attri...
+FAILED tests/test_echo_table.py::test_ragged_rows_padded - AssertionError: At...
+FAILED tests/test_echo_table.py::test_custom_sep[ | -a | b\nc | d\n] - Assert...
+FAILED tests/test_echo_table.py::test_custom_sep[-ab\ncd\n] - AssertionError:...
+FAILED tests/test_echo_table.py::test_custom_sep[--a-b\nc-d\n] - AssertionErr...
+FAILED tests/test_echo_table.py::test_none_and_ints_stringified - AssertionEr...
+FAILED tests/test_echo_table.py::test_empty_rows_with_headers - AssertionErro...
+FAILED tests/test_echo_table.py::test_nothing_printed[rows0-None] - Assertion...
+FAILED tests/test_echo_table.py::test_nothing_printed[rows1-headers1] - Asser...
+FAILED tests/test_echo_table.py::test_nothing_printed[rows2-None] - Assertion...
+FAILED tests/test_echo_table.py::test_nothing_printed[rows3-headers3] - Asser...
+FAILED tests/test_echo_table.py::test_generator_rows - AssertionError: Attrib...
+FAILED tests/test_echo_table.py::test_short_headers_extend_with_empty_cells
+FAILED tests/test_echo_table.py::test_long_headers_pad_rows - AssertionError:...
+FAILED tests/test_echo_table.py::test_align_shorter_than_columns - AssertionE...
+FAILED tests/test_echo_table.py::test_align_longer_than_columns_ok - Assertio...
+FAILED tests/test_echo_table.py::test_invalid_align[align0-Invalid alignment 'x'.]
+FAILED tests/test_echo_table.py::test_invalid_align[align1-Invalid alignment 'Left'.]
+FAILED tests/test_echo_table.py::test_invalid_align[align2-Invalid alignment 'Right'.]
+FAILED tests/test_echo_table.py::test_invalid_align[align3-Invalid alignment 3.]
+FAILED tests/test_echo_table.py::test_invalid_align[align4-Invalid alignment ' left'.]
+FAILED tests/test_echo_table.py::test_invalid_align[right-Invalid alignment 'r'.]
+FAILED tests/test_echo_table.py::test_invalid_align[align6-Invalid alignment 'bogus'.]
+FAILED tests/test_echo_table.py::test_invalid_align_checked_even_if_empty - A...
+FAILED tests/test_echo_table.py::test_first_invalid_reported - AttributeError...
+FAILED tests/test_echo_table.py::test_empty_row_is_empty_line - AssertionErro...
+FAILED tests/test_echo_table.py::test_trailing_whitespace_stripped - Assertio...
+FAILED tests/test_echo_table.py::test_ansi_color_true_keeps_codes_and_width
+FAILED tests/test_echo_table.py::test_ansi_color_false_strips_codes - Attribu...
+FAILED tests/test_echo_table.py::test_ansi_color_none_stripped_under_runner
+FAILED tests/test_echo_table.py::test_ansi_right_align - AttributeError: echo...
+FAILED tests/test_echo_table.py::test_err_true - AssertionError: assert '' ==...
+FAILED tests/test_echo_table.py::test_file_param - AttributeError: echo_table
+FAILED tests/test_echo_table.py::test_independent_calls - AttributeError: ech...
+FAILED tests/test_echo_table.py::test_header_aligned_like_rows - AssertionErr...
+41 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.01s

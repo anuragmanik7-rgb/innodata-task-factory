@@ -1,0 +1,16 @@
+{
+ "candidate": "context-close-order-hooks",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 140,
+   "feature_tests": {
+    "total": 32,
+    "failed": 0
+   },
+   "regressions": 0,
+   "ok": true
+  }
+ ]
+}

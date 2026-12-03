@@ -1,0 +1,6 @@
+{
+ "task": "context-close-order-hooks",
+ "fail_to_pass": 30,
+ "pass_to_pass": 2436,
+ "runs_each": 3
+}

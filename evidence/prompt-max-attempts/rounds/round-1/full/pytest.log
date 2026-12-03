@@ -1,0 +1,493 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+....................................................FF.FFFF............. [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+...................................................................sssss [ 63%]
+ssssssssssssssss..................ss.................................... [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+......................................s................................. [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+..........................................                               [100%]
+=================================== FAILURES ===================================
+____________________________ test_parameter[Option] ____________________________
+
+obj = <Option number>
+expect = {'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(
+                click.types.FuncParamType(range),
+                {"param_type": "Func", "name": "range", "func": range},
+                id="Func ParamType",
+            ),
+            pytest.param(
+                click.UNPROCESSED,
+                {"param_type": "Unprocessed", "name": "text"},
+                id="UNPROCESSED ParamType",
+            ),
+            pytest.param(*STRING_PARAM_TYPE, id="STRING ParamType"),
+            pytest.param(
+                click.Choice(("a", "b")),
+                {
+                    "param_type": "Choice",
+                    "name": "choice",
+                    "choices": ("a", "b"),
+                    "case_sensitive": True,
+                },
+                id="Choice ParamType",
+            ),
+            pytest.param(
+                click.DateTime(["%Y-%m-%d"]),
+                {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]},
+                id="DateTime ParamType",
+            ),
+            pytest.param(*INT_PARAM_TYPE, id="INT ParamType"),
+            pytest.param(
+                click.IntRange(0, 10, clamp=True),
+                {
+                    "param_type": "IntRange",
+                    "name": "integer range",
+                    "min": 0,
+                    "max": 10,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": True,
+                },
+                id="IntRange ParamType",
+            ),
+            pytest.param(
+                click.FLOAT, {"param_type": "Float", "name": "float"}, id="FLOAT ParamType"
+            ),
+            pytest.param(
+                click.FloatRange(-0.5, 0.5),
+                {
+                    "param_type": "FloatRange",
+                    "name": "float range",
+                    "min": -0.5,
+                    "max": 0.5,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": False,
+                },
+                id="FloatRange ParamType",
+            ),
+            pytest.param(*BOOL_PARAM_TYPE, id="Bool ParamType"),
+            pytest.param(
+                click.UUID, {"param_type": "UUID", "name": "uuid"}, id="UUID ParamType"
+            ),
+            pytest.param(
+                click.File(),
+                {"param_type": "File", "name": "filename", "mode": "r", "encoding": None},
+                id="File ParamType",
+            ),
+            pytest.param(
+                click.Path(),
+                {
+                    "param_type": "Path",
+                    "name": "path",
+                    "exists": False,
+                    "file_okay": True,
+                    "dir_okay": True,
+                    "writable": False,
+                    "readable": True,
+                    "allow_dash": False,
+                },
+                id="Path ParamType",
+            ),
+            pytest.param(
+                click.Tuple((click.STRING, click.INT)),
+                {
+                    "param_type": "Tuple",
+                    "name": "<text integer>",
+                    "types": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],
+                },
+                id="Tuple ParamType",
+            ),
+            pytest.param(*NUMBER_OPTION, id="Option"),
+            pytest.param(
+                click.Option(["--cache/--no-cache", "-c/-u"]),
+                {
+                    "name": "cache",
+                    "param_type_name": "option",
+                    "opts": ["--cache", "-c"],
+                    "secondary_opts": ["--no-cache", "-u"],
+                    "type": BOOL_PARAM_TYPE[1],
+                    "required": False,
+                    "nargs": 1,
+                    "multiple": False,
+                    "default": False,
+                    "envvar": None,
+                    "help": None,
+                    "prompt": None,
+                    "is_flag": True,
+                    "flag_value": True,
+                    "count": False,
+                    "hidden": False,
+                },
+                id="Flag Option",
+            ),
+            pytest.param(*NAME_ARGUMENT, id="Argument"),
+        ],
+    )
+    def test_parameter(obj, expect):
+        out = obj.to_info_dict()
+>       assert out == expect
+E       AssertionError: assert {'count': Fal...e': None, ...} == {'count': Fal...e': None, ...}
+E         
+E         Omitting 16 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'prompt_max_attempts': None}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:214: AssertionError
+_________________________ test_parameter[Flag Option] __________________________
+
+obj = <Option cache>
+expect = {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(
+                click.types.FuncParamType(range),
+                {"param_type": "Func", "name": "range", "func": range},
+                id="Func ParamType",
+            ),
+            pytest.param(
+                click.UNPROCESSED,
+                {"param_type": "Unprocessed", "name": "text"},
+                id="UNPROCESSED ParamType",
+            ),
+            pytest.param(*STRING_PARAM_TYPE, id="STRING ParamType"),
+            pytest.param(
+                click.Choice(("a", "b")),
+                {
+                    "param_type": "Choice",
+                    "name": "choice",
+                    "choices": ("a", "b"),
+                    "case_sensitive": True,
+                },
+                id="Choice ParamType",
+            ),
+            pytest.param(
+                click.DateTime(["%Y-%m-%d"]),
+                {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]},
+                id="DateTime ParamType",
+            ),
+            pytest.param(*INT_PARAM_TYPE, id="INT ParamType"),
+            pytest.param(
+                click.IntRange(0, 10, clamp=True),
+                {
+                    "param_type": "IntRange",
+                    "name": "integer range",
+                    "min": 0,
+                    "max": 10,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": True,
+                },
+                id="IntRange ParamType",
+            ),
+            pytest.param(
+                click.FLOAT, {"param_type": "Float", "name": "float"}, id="FLOAT ParamType"
+            ),
+            pytest.param(
+                click.FloatRange(-0.5, 0.5),
+                {
+                    "param_type": "FloatRange",
+                    "name": "float range",
+                    "min": -0.5,
+                    "max": 0.5,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": False,
+                },
+                id="FloatRange ParamType",
+            ),
+            pytest.param(*BOOL_PARAM_TYPE, id="Bool ParamType"),
+            pytest.param(
+                click.UUID, {"param_type": "UUID", "name": "uuid"}, id="UUID ParamType"
+            ),
+            pytest.param(
+                click.File(),
+                {"param_type": "File", "name": "filename", "mode": "r", "encoding": None},
+                id="File ParamType",
+            ),
+            pytest.param(
+                click.Path(),
+                {
+                    "param_type": "Path",
+                    "name": "path",
+                    "exists": False,
+                    "file_okay": True,
+                    "dir_okay": True,
+                    "writable": False,
+                    "readable": True,
+                    "allow_dash": False,
+                },
+                id="Path ParamType",
+            ),
+            pytest.param(
+                click.Tuple((click.STRING, click.INT)),
+                {
+                    "param_type": "Tuple",
+                    "name": "<text integer>",
+                    "types": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],
+                },
+                id="Tuple ParamType",
+            ),
+            pytest.param(*NUMBER_OPTION, id="Option"),
+            pytest.param(
+                click.Option(["--cache/--no-cache", "-c/-u"]),
+                {
+                    "name": "cache",
+                    "param_type_name": "option",
+                    "opts": ["--cache", "-c"],
+                    "secondary_opts": ["--no-cache", "-u"],
+                    "type": BOOL_PARAM_TYPE[1],
+                    "required": False,
+                    "nargs": 1,
+                    "multiple": False,
+                    "default": False,
+                    "envvar": None,
+                    "help": None,
+                    "prompt": None,
+                    "is_flag": True,
+                    "flag_value": True,
+                    "count": False,
+                    "hidden": False,
+                },
+                id="Flag Option",
+            ),
+            pytest.param(*NAME_ARGUMENT, id="Argument"),
+        ],
+    )
+    def test_parameter(obj, expect):
+        out = obj.to_info_dict()
+>       assert out == expect
+E       AssertionError: assert {'count': Fal...e': True, ...} == {'count': Fal...e': True, ...}
+E         
+E         Omitting 16 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'prompt_max_attempts': None}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:214: AssertionError
+____________________________ test_command[Command] _____________________________
+
+obj = <Command hello>
+expect = {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+        out = obj.to_info_dict(ctx)
+>       assert out == expect
+E       AssertionError: assert {'deprecated'...': False, ...} == {'deprecated'...': False, ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'params': [{'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}, {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': 1, 'envvar': None, 'flag_value': None, ...}, {'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:256: AssertionError
+_____________________________ test_command[Group] ______________________________
+
+obj = <Group cli>
+expect = {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+        out = obj.to_info_dict(ctx)
+>       assert out == expect
+E       AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}
+E         {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:256: AssertionError
+__________________________ test_command[Nested Group] __________________________
+
+obj = <Group base>
+expect = {'chain': False, 'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'hel...: {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}, 'deprecated': False, 'epilog': None, ...}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(*HELLO_COMMAND, id="Command"),
+            pytest.param(*HELLO_GROUP, id="Group"),
+            pytest.param(
+                click.Group(
+                    "base",
+                    [click.Command("test", params=[NAME_ARGUMENT[0]]), HELLO_GROUP[0]],
+                ),
+                {
+                    "name": "base",
+                    "params": [HELP_OPTION[1]],
+                    "help": None,
+                    "epilog": None,
+                    "short_help": None,
+                    "hidden": False,
+                    "deprecated": False,
+                    "commands": {
+                        "cli": HELLO_GROUP[1],
+                        "test": {
+                            "name": "test",
+                            "params": [NAME_ARGUMENT[1], HELP_OPTION[1]],
+                            "help": None,
+                            "epilog": None,
+                            "short_help": None,
+                            "hidden": False,
+                            "deprecated": False,
+                        },
+                    },
+                    "chain": False,
+                },
+                id="Nested Group",
+            ),
+        ],
+    )
+    def test_command(obj, expect):
+        ctx = click.Context(obj)
+        out = obj.to_info_dict(ctx)
+>       assert out == expect
+E       AssertionError: assert {'chain': Fal...g': None, ...} == {'chain': Fal...g': None, ...}
+E         
+E         Omitting 7 identical items, use -vv to show
+E         Differing items:
+E         {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]} != {'params': [{'count': False, 'default': False, 'envvar': None, 'flag_value': True, ...}]}
+E         {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog': None, 'help': None, 'hidde...ated': False, 'epilog': None, ...}, 'test': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}} != {'commands': {'cli': {'chain': False, 'commands': {'hello': {'deprecated': False, 'epilog':...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests/test_info_dict.py:256: AssertionError
+_________________________________ test_context _________________________________
+
+    def test_context():
+        ctx = click.Context(HELLO_COMMAND[0])
+        out = ctx.to_info_dict()
+>       assert out == {
+            "command": HELLO_COMMAND[1],
+            "info_name": None,
+            "allow_extra_args": False,
+            "allow_interspersed_args": True,
+            "ignore_unknown_options": False,
+            "auto_envvar_prefix": None,
+        }
+E       AssertionError: assert {'allow_extra...se, ...}, ...} == {'allow_extra...se, ...}, ...}
+E         
+E         Omitting 5 identical items, use -vv to show
+E         Differing items:
+E         {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}} != {'command': {'deprecated': False, 'epilog': None, 'help': None, 'hidden': False, ...}}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:262: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_info_dict.py::test_parameter[Option] - AssertionError: asse...
+FAILED tests/test_info_dict.py::test_parameter[Flag Option] - AssertionError:...
+FAILED tests/test_info_dict.py::test_command[Command] - AssertionError: asser...
+FAILED tests/test_info_dict.py::test_command[Group] - AssertionError: assert ...
+FAILED tests/test_info_dict.py::test_command[Nested Group] - AssertionError: ...
+FAILED tests/test_info_dict.py::test_context - AssertionError: assert {'allow...
+6 failed, 2459 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.10s

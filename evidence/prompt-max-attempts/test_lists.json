@@ -1,0 +1,6 @@
+{
+ "task": "prompt-max-attempts",
+ "fail_to_pass": 29,
+ "pass_to_pass": 2436,
+ "runs_each": 3
+}

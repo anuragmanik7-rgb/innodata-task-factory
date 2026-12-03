@@ -26,8 +26,9 @@ def harbor_version() -> str:
 
 
 def lint(task_dir: Path) -> dict:
-    proc = subprocess.run([harbor_bin(), "lint", str(task_dir)], capture_output=True, text=True)
-    return {"ok": proc.returncode == 0, "output": (proc.stdout + proc.stderr).strip()}
+    proc = subprocess.run([harbor_bin(), "lint", str(task_dir)], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"})
+    return {"ok": proc.returncode == 0, "output": ((proc.stdout or "") + (proc.stderr or "")).strip()}
 
 
 def run_agent(task_dir: Path, agent: str, out_dir: Path, evidence: Path) -> dict:
@@ -40,7 +41,7 @@ def run_agent(task_dir: Path, agent: str, out_dir: Path, evidence: Path) -> dict
         text=True,
         encoding="utf-8",
         errors="replace",
-        env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
     )
     elapsed = round(time.time() - started, 1)
     evidence.mkdir(parents=True, exist_ok=True)

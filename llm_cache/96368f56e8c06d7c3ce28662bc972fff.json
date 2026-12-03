@@ -1,0 +1,1 @@
+{"purpose": "review-bytesize-param-type-1", "model": "claude-sonnet-5-5", "text": "{\n  \"verdict\": \"ok\",\n  \"gaps\": []\n}", "input_tokens": 8145, "output_tokens": 24}
