@@ -47,7 +47,8 @@ git -C ..\click-src checkout 8.5.1                      # commit cf19179e8e2fd54
 ```
 
 Outputs: `tasks/click-cf19179/<task-id>/` (the Harbor task folders), `evidence/<task-id>/` (logs, rewards, test lists,
-mutation results), `evidence/run-summary.json`, `evidence/llm_ledger.jsonl`, `report/index.html`.
+mutation results, `failure.txt` for discarded candidates), `evidence/stages/` (mined candidates and ranked queue),
+`evidence/run-summary.json`, `evidence/llm_ledger.jsonl`, `report/index.html`.
 
 Individual stages can be run on their own: `prepare`, `mine`, `build --id <candidate>`, `validate --task <dir>`, `report`.
 

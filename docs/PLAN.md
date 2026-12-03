@@ -1,6 +1,6 @@
 # Innodata AI Hackathon — Track 1: Coding Task Factory — Build Plan
 
-Deadline: **6 Dec 2026, 11:55 PM IST** (submit with a buffer, target 5 Dec night). Finalists present 20 Dec.
+Deadline: **not stated in the organizer guide** (an earlier note of "6 Dec 2026, 11:55 PM IST" was never verified; confirm it on the organizers' page and submit with a buffer). The guide only says finalists present live on 20 Dec.
 Plan written 2 Dec 2026. Build on the **laptop** with Claude Code, in a **new repo** (not `sentiment`).
 
 ---
