@@ -65,7 +65,11 @@ def parse_blocks(text: str) -> tuple[dict[str, list[tuple[str, str]]], dict[str,
                 raise ValueError(f"EDIT block for {path} has no OLD/NEW hunk")
             edits.setdefault(path, []).extend(hunks)
         else:
-            files[path] = _strip_fence(body).rstrip("\n") + "\n"
+            # a stray separator line before the terminator ("===" on its own line) is not part of the file
+            lines = _strip_fence(body).rstrip("\n").split("\n")
+            while lines and re.fullmatch(r"[ \t]*=+[ \t]*", lines[-1]):
+                lines.pop()
+            files[path] = "\n".join(lines).rstrip("\n") + "\n"
     return edits, files
 
 
@@ -235,7 +239,8 @@ def write_tests(cand: dict, contract: str, view: RepoView, facts: dict, test_pat
             bad = lint.tautologies(source)
             pins = lint.implementation_pins(source, facts["PACKAGE"])
         except SyntaxError as exc:
-            raise Rejected(f"generated tests are not valid Python: {exc}") from exc
+            feedback += f"\n\nYour previous file is not valid Python ({exc}). Output the complete corrected file.\nPrevious file:\n" + source
+            continue
         if not bad and not pins:
             break
         problems = []
@@ -248,9 +253,12 @@ def write_tests(cand: dict, contract: str, view: RepoView, facts: dict, test_pat
                             + "\n".join(f"- line {ln}: {why}" for ln, why in pins))
         feedback += "\n\n" + "\n".join(problems) + "\nPrevious file:\n" + source
     else:
-        raise Rejected(f"tests still fail the static checks after {MAX_TEST_ATTEMPTS} attempts "
-                       f"(never-failing lines {lint.tautologies(source)}, implementation pins "
-                       f"{lint.implementation_pins(source, facts['PACKAGE'])[:5]})")
+        try:
+            detail = (f"never-failing lines {lint.tautologies(source)}, implementation pins "
+                      f"{lint.implementation_pins(source, facts['PACKAGE'])[:5]}")
+        except SyntaxError as exc:
+            detail = f"not valid Python: {exc}"
+        raise Rejected(f"tests still fail the static checks after {MAX_TEST_ATTEMPTS} attempts ({detail})")
     tree = ast.parse(source)
     n_tests = sum(isinstance(n, ast.FunctionDef) and n.name.startswith("test") for n in ast.walk(tree))
     if n_tests < MIN_TEST_FUNCTIONS:
