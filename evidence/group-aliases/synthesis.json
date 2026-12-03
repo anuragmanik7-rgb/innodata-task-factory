@@ -1,0 +1,140 @@
+{
+ "candidate": "group-aliases",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 271,
+   "feature_tests": {
+    "total": 33,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "revise",
+    "issues": [
+     {
+      "file": "src/click/core.py",
+      "what": "Group.__init__ now sets self._aliases and self._alias_map, but resolve_command was not changed. Group.resolve_command is unchanged, so the typed name is never passed through. After alias resolution it probably still uses cmd.name or the resolved name for the sub-context's info_name and for invoked_subcommand, and the patch does not show the alias-aware handling the contract requires. Normalization via token_normalize_func against aliases is also not implemented in the visible diff, because the new lookup only goes through get_command with the exact token.",
+      "why": "The contract requires ctx.invoked_subcommand and info_name to be the typed alias, and requires `RM` to resolve through token_normalize_func against aliases. The Group.get_command alias lookup in the patch would handle the normalized token when resolve_command calls it. But NoSuchCommand suggestions, which are computed from list_commands, are fine, so this is a risk to verify, not a certainty. The main concrete defect is below."
+     },
+     {
+      "file": "src/click/core.py",
+      "what": "add_command validates `name in self._alias_map` and alias conflicts only after `_check_nested_chain(..., register=True)`, and `_check_nested_chain` with register=True may have side effects (registering the nested chain state) before alias validation can fail. Also the 'alias in self.commands' check does not exempt the name being re-registered, which is correct, but the check order puts the name-versus-alias check before the type check of the elements, matching the contract only partially: the contract's step (a) is the type of `aliases`, and the code is okay there, yet a failing alias call after _check_nested_chain(register=True) can leave state modified.",
+      "why": "The contract says validation happens before any state changes, so a failing call leaves the group completely unchanged. If _check_nested_chain with register=True records state, a later ValueError or TypeError leaves the group modified, which violates the contract."
+     },
+     {
+      "file": "src/click/core.py",
+      "what": "_complete_visible_commands calls multi.get_command(ctx, name) once and yields the same command for aliases. It also calls multi.aliases_of(name) for every listed command, including on Group subclasses or CommandCollection whose list_commands returns names from sources. That is acceptable, but the alias lookups happen before the hidden check and add work for all commands.",
+      "why": "Minor. This is the weakest point and could be dropped if it is not a real problem."
+     }
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "disputes": [],
+   "patch_lines": 335,
+   "feature_tests": {
+    "total": 33,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 97,
+   "eligible": 97,
+   "killed": 88,
+   "survivors": 9,
+   "accepted": true,
+   "attempts": 1
+  }
+ ],
+ "assertions_dropped_as_unpinned": [
+  {
+   "test": "test_command_callable_with_aliases_rejected",
+   "asserts": "Calling cli.command(callable, aliases=[...]) raises AssertionError whose message contains 'aliases'"
+  },
+  {
+   "test": "test_group_callable_with_aliases_rejected",
+   "asserts": "Calling cli.group(callable, aliases=[...]) raises AssertionError whose message contains 'aliases'"
+  },
+  {
+   "test": "test_primary_takes_precedence",
+   "asserts": "If commands['x'] is set directly to a command while 'x' is an alias of another command, get_command returns the directly set command"
+  },
+  {
+   "test": "test_commands_dict_has_no_aliases_and_guard",
+   "asserts": "A Group built with commands={...} has aliases_of == []; add_command(cmd, 'c') registers under 'c'"
+  },
+  {
+   "test": "test_help_listing",
+   "asserts": "The exact row '  remove (rm, del)  Remove an item.' and '  add               Plain.' with two-space padding to the widest first column"
+  },
+  {
+   "test": "test_decorator_returns_command",
+   "asserts": "The `command`/`group` decorators return a Command/Group object, and `cli.commands['sub'] is sub`"
+  },
+  {
+   "test": "test_completion_chain_alias_keeps_primary",
+   "asserts": "In chain mode, after typing `remove` it is no longer offered, while `other` is."
+  },
+  {
+   "test": "test_help_listing",
+   "asserts": "Exact alignment `  add               Plain.` and `  remove (rm, del)  Remove an item.`, which relies on a two-space column gap and padding"
+  },
+  {
+   "test": "test_no_such_command_suggestions",
+   "asserts": "The output contains 'remove' and not 'remvv'"
+  },
+  {
+   "test": "test_chain_mode_error_first",
+   "asserts": "After the RuntimeError, `inner.aliases_of('sub') == []`"
+  }
+ ],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [
+    "has 19 bullet points; group related rules (a feature request, not a list of test cases)"
+   ],
+   "chars": 5973
+  },
+  {
+   "round": 1,
+   "issues": [],
+   "chars": 5206
+  },
+  {
+   "round": 2,
+   "issues": [],
+   "chars": 5270
+  },
+  {
+   "round": 3,
+   "issues": [],
+   "chars": 5270
+  }
+ ],
+ "instruction_chars": 5270,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/commands-and-groups.md",
+   "src/click/core.py"
+  ],
+  "changed_lines": 195,
+  "source_files": [
+   "src/click/core.py"
+  ],
+  "source_changed_lines": 164
+ }
+}

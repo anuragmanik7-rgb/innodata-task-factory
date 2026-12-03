@@ -1,0 +1,34 @@
+....................F.............                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_group_own_params_checked_before_subcommand ________________
+
+runner = <click.testing.CliRunner object at 0x7e2eb932a300>
+
+    def test_group_own_params_checked_before_subcommand(runner):
+        @click.group()
+        @click.option("--a")
+        @click.option("--b")
+        @click.exclusive_options("a", "b")
+        def grp(a, b):
+            click.echo("grp")
+    
+        @grp.command()
+        def sub():
+            click.echo("sub")
+    
+        result = runner.invoke(grp, ["--a", "1", "--b", "2", "sub"])
+        assert result.exit_code == 2
+>       assert "grp" not in result.output.replace("mutually", "")
+E       assert 'grp' not in "Usage: grp ...a', '--b'.\n"
+E         
+E         'grp' is contained here:
+E           Usage: grp [OPTIONS] COMMAND [ARGS]...
+E         ?        +++
+E           Try 'grp --help' for help.
+E           
+E           Error: Options are  exclusive: '--a', '--b'.
+
+tests/test_mutually_exclusive_group.py:221: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mutually_exclusive_group.py::test_group_own_params_checked_before_subcommand
+1 failed, 33 passed in 0.15s

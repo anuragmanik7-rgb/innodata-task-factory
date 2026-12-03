@@ -1,0 +1,861 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 75,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "candidates = [",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 84,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "command = multi.get_command(ctx, name)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1762,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._aliases: dict[str, list[str]] = {}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1764,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._alias_map: dict[str, str] = {}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1801,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "aliases: dict[str, list[str]] = {}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1859,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "seen: set[str] = set()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2085,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "cmd = self.commands.get(cmd_name)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 82,
+   "operator": "delete stmt",
+   "status": "survived",
+   "source": "continue",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 81,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not candidates:",
+   "mutated": "not not candidates"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 86,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if command is not None and not command.hidden:",
+   "mutated": "not (command is not None and (not command.hidden))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1814,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "command_aliases = self.aliases_of(name)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1822,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "info_dict[\"aliases\"] = aliases",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1821,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if aliases:",
+   "mutated": "not aliases"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1850,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "alias_list: list[str] = []",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1849,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if aliases is None:",
+   "mutated": "not aliases is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1857,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(f\"Command name {name!r} conflicts with an existing alias.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1856,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if name in self._alias_map:",
+   "mutated": "not name in self._alias_map"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1878,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "seen.add(alias)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1882,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "del self._alias_map[old_alias]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1887,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._aliases[name] = alias_list",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1886,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if alias_list:",
+   "mutated": "not alias_list"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1899,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return list(self._aliases.get(cmd_name, ()))",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2088,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "primary = self._alias_map.get(cmd_name)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2087,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if cmd is None:",
+   "mutated": "not cmd is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2093,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return cmd",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2121,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "label = subcommand",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2122,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "command_aliases = self.aliases_of(subcommand)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2127,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "commands.append((label, cmd))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 81,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not candidates:",
+   "mutated": "not not candidates"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 84,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "command = multi.get_command(ctx, name)",
+   "mutated": "multi.get_command(ctx)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 86,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if command is not None and not command.hidden:",
+   "mutated": "command is not None or not command.hidden"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 88,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "yield candidate, command",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1817,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "aliases[name] = command_aliases",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1816,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if command_aliases:",
+   "mutated": "not command_aliases"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1849,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if aliases is None:",
+   "mutated": "aliases is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1852,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(\"'aliases' must be a sequence of strings, not a string.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1854,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "alias_list = list(aliases)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1851,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "elif isinstance(aliases, str):",
+   "mutated": "not isinstance(aliases, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1856,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if name in self._alias_map:",
+   "mutated": "name not in self._alias_map"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1863,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1862,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(alias, str):",
+   "mutated": "not not isinstance(alias, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1868,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(\"Alias must not be empty.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1867,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not alias:",
+   "mutated": "not not alias"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1876,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(f\"Alias {alias!r} conflicts with an existing command.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1870,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if (",
+   "mutated": "not (alias == name or alias in self.commands or self._alias_map.get(alias, name) != name or (alias in seen))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1881,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "for old_alias in self._aliases.pop(name, []):",
+   "mutated": "self._aliases.pop(name)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1890,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._alias_map[alias] = name",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1943,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "assert func is None or aliases is None, (",
+   "mutated": "func is None and aliases is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1944,
+   "operator": "string",
+   "status": "killed",
+   "source": "\"Use 'command(aliases=...)(callable)' to provide aliases.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1954,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.add_command(cmd)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1956,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.add_command(cmd, aliases=aliases)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1953,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if aliases is None:",
+   "mutated": "not aliases is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2007,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "assert func is None or aliases is None, (",
+   "mutated": "func is None and aliases is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2008,
+   "operator": "string",
+   "status": "killed",
+   "source": "\"Use 'group(aliases=...)(callable)' to provide aliases.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2021,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.add_command(cmd)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2023,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.add_command(cmd, aliases=aliases)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2020,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if aliases is None:",
+   "mutated": "not aliases is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2087,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if cmd is None:",
+   "mutated": "cmd is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2091,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "cmd = self.commands.get(primary)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2090,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if primary is not None:",
+   "mutated": "not primary is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2125,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "label = f\"{subcommand} ({', '.join(command_aliases)})\"",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2124,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if command_aliases:",
+   "mutated": "not command_aliases"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2136,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "rows.append((label, help))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 86,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if command is not None and not command.hidden:",
+   "mutated": "command is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 86,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if command is not None and not command.hidden:",
+   "mutated": "not not command.hidden"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1851,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "elif isinstance(aliases, str):",
+   "mutated": "isinstance(aliases)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1862,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(alias, str):",
+   "mutated": "not not isinstance(alias, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1867,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not alias:",
+   "mutated": "not not alias"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1871,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "alias == name",
+   "mutated": "alias == name and alias in self.commands and (self._alias_map.get(alias, name) != name) and (alias in seen)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1899,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "return list(self._aliases.get(cmd_name, ()))",
+   "mutated": "self._aliases.get(cmd_name)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1943,
+   "operator": "compare",
+   "status": "killed",
+   "source": "assert func is None or aliases is None, (",
+   "mutated": "func is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1943,
+   "operator": "compare",
+   "status": "killed",
+   "source": "assert func is None or aliases is None, (",
+   "mutated": "aliases is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1953,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if aliases is None:",
+   "mutated": "aliases is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2007,
+   "operator": "compare",
+   "status": "killed",
+   "source": "assert func is None or aliases is None, (",
+   "mutated": "func is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2007,
+   "operator": "compare",
+   "status": "killed",
+   "source": "assert func is None or aliases is None, (",
+   "mutated": "aliases is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2020,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if aliases is None:",
+   "mutated": "aliases is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2090,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if primary is not None:",
+   "mutated": "primary is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1822,
+   "operator": "string",
+   "status": "killed",
+   "source": "info_dict[\"aliases\"] = aliases",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1862,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(alias, str):",
+   "mutated": "isinstance(alias)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1871,
+   "operator": "compare",
+   "status": "killed",
+   "source": "alias == name",
+   "mutated": "alias != name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1872,
+   "operator": "compare",
+   "status": "killed",
+   "source": "or alias in self.commands",
+   "mutated": "alias not in self.commands"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1873,
+   "operator": "compare",
+   "status": "killed",
+   "source": "or self._alias_map.get(alias, name) != name",
+   "mutated": "self._alias_map.get(alias, name) == name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1874,
+   "operator": "compare",
+   "status": "killed",
+   "source": "or alias in seen",
+   "mutated": "alias not in seen"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1956,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "self.add_command(cmd, aliases=aliases)",
+   "mutated": "self.add_command(cmd)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2023,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "self.add_command(cmd, aliases=aliases)",
+   "mutated": "self.add_command(cmd)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1852,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(\"'aliases' must be a sequence of strings, not a string.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1857,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(f\"Command name {name!r} conflicts with an existing alias.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1857,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(f\"Command name {name!r} conflicts with an existing alias.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1868,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(\"Alias must not be empty.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1873,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "or self._alias_map.get(alias, name) != name",
+   "mutated": "self._alias_map.get(alias)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2125,
+   "operator": "string",
+   "status": "killed",
+   "source": "label = f\"{subcommand} ({', '.join(command_aliases)})\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2125,
+   "operator": "string",
+   "status": "killed",
+   "source": "label = f\"{subcommand} ({', '.join(command_aliases)})\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1864,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Alias must be a string, got {type(alias).__name__}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1864,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Alias must be a string, got {type(alias).__name__}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1876,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(f\"Alias {alias!r} conflicts with an existing command.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1876,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(f\"Alias {alias!r} conflicts with an existing command.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 2125,
+   "operator": "string",
+   "status": "killed",
+   "source": "label = f\"{subcommand} ({', '.join(command_aliases)})\"",
+   "mutated": "''"
+  }
+ ],
+ "total": 97,
+ "killed": 96,
+ "score": 0.99,
+ "eligible": 97,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "and/or": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 15,
+   "sampled": 15,
+   "killed": 15,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 34,
+   "sampled": 34,
+   "killed": 33,
+   "survived": 1
+  },
+  "drop arg": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "drop keyword": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 16,
+   "sampled": 16,
+   "killed": 16,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 14,
+   "sampled": 14,
+   "killed": 14,
+   "survived": 0
+  }
+ },
+ "survivor_triage": {
+  "method": "model judgement (claude-sonnet-5-5) from the contract and the patch; not a proof",
+  "survivors": [
+   {
+    "mutant": 7,
+    "file": "src/click/core.py",
+    "line": 82,
+    "operator": "delete stmt",
+    "source": "continue",
+    "mutated": "pass",
+    "class": "real-gap",
+    "reason": "Group subclass overriding get_command to record calls or raise for non-matching names (e.g. completing 'r' with a command 'other'): the original never calls get_command for it, the mutant does."
+   }
+  ],
+  "counts": {
+   "real-gap": 1
+  }
+ }
+}

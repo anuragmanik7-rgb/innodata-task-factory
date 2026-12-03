@@ -1,0 +1,96 @@
+{
+ "candidate": "mutually-exclusive-group",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 243,
+   "feature_tests": {
+    "total": 34,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_mutually_exclusive_group.py::test_group_own_params_checked_before_subcommand"
+   ]
+  },
+  {
+   "round": 2,
+   "disputes": [
+    "test_group_own_params_checked_before_subcommand: it asserts `\"grp\"` is absent from the output after removing \"mutually\". The contract requires the usual `UsageError` display, which starts with `Usage: grp [OPTIONS] COMMAND [ARGS]...` and `Try 'grp --help' for help.`, so \"grp\" always appears. The group callback does not run, which is what the test is meant to check, but its assertion cannot hold with a faithful implementation. My implementation is unchanged from the contract: the group's own parameters are checked before any subcommand is resolved."
+   ],
+   "patch_lines": 238,
+   "feature_tests": {
+    "total": 34,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_mutually_exclusive_group.py::test_group_own_params_checked_before_subcommand"
+   ],
+   "tests_revised": true
+  },
+  {
+   "round": 3,
+   "disputes": [
+    "tests/test_mutually_exclusive_group.py::test_group_own_params_checked_before_subcommand: the failing version asserts `\"grp\" not in result.output.replace(\"mutually\", \"\")`. The `UsageError` output always includes `Usage: grp [OPTIONS] COMMAND [ARGS]...` and `Try 'grp --help' for help.`, so any faithful implementation contains \"grp\". The contract only requires the group callback not to run. The reference version of this test checks `\"grp\" not in lines` (whole-line matching), which the change below passes."
+   ],
+   "patch_lines": 243,
+   "feature_tests": {
+    "total": 32,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 90,
+   "eligible": 90,
+   "killed": 87,
+   "survivors": 3,
+   "accepted": true,
+   "attempts": 1
+  }
+ ],
+ "assertions_dropped_as_unpinned": [
+  {
+   "test": "test_command_twice_no_duplicate",
+   "asserts": "After click.command()(f) is called twice on the same function, the first command has the set and the second command has exclusive_sets == [] (the declaration is consumed from the function)."
+  }
+ ],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [],
+   "chars": 5811
+  },
+  {
+   "round": 1,
+   "issues": [],
+   "chars": 5811
+  }
+ ],
+ "instruction_chars": 5811,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/api.md",
+   "docs/options.md",
+   "src/click/__init__.py",
+   "src/click/core.py",
+   "src/click/decorators.py"
+  ],
+  "changed_lines": 157,
+  "source_files": [
+   "src/click/__init__.py",
+   "src/click/core.py",
+   "src/click/decorators.py"
+  ],
+  "source_changed_lines": 121
+ }
+}

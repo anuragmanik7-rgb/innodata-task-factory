@@ -1,0 +1,714 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/types.py",
+   "line": 1147,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.suffix_case_sensitive = suffix_case_sensitive",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1152,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "suffixes_tuple = tuple(suffixes) if suffixes is not None else ()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1161,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.suffixes = suffixes_tuple or None",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1171,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "rv: PathInfoDict = {",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1188,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "text = os.fsdecode(value)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1189,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "ext = os.path.splitext(text)[1]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1059,
+   "operator": "bool",
+   "status": "survived",
+   "source": "class PathInfoDict(_PathInfoDictBase, total=False):",
+   "mutated": "True"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1150,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "suffixes = (suffixes,)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1149,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(suffixes, str):",
+   "mutated": "not isinstance(suffixes, str)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1182,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "rv[\"suffixes\"] = list(self.suffixes)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1181,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.suffixes:",
+   "mutated": "not self.suffixes"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1184,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return rv",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1192,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "text = text.casefold()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1193,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "ext = ext.casefold()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1191,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not self.suffix_case_sensitive:",
+   "mutated": "not not self.suffix_case_sensitive"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1205,
+   "operator": "return None",
+   "status": "survived",
+   "source": "return False",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1232,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not is_dash and self.suffixes:",
+   "mutated": "not (not is_dash and self.suffixes)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1136,
+   "operator": "bool",
+   "status": "killed",
+   "source": "suffix_case_sensitive: bool = False,",
+   "mutated": "True"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1149,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if isinstance(suffixes, str):",
+   "mutated": "isinstance(suffixes)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1156,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "not (not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != '.')"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1161,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "self.suffixes = suffixes_tuple or None",
+   "mutated": "suffixes_tuple and None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1187,
+   "operator": "compare",
+   "status": "killed",
+   "source": "assert self.suffixes is not None",
+   "mutated": "self.suffixes is None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1191,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not self.suffix_case_sensitive:",
+   "mutated": "not not self.suffix_case_sensitive"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1197,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "suffix = suffix.casefold()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1196,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not self.suffix_case_sensitive:",
+   "mutated": "not not self.suffix_case_sensitive"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1199,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if suffix.count(\".\") == 1:",
+   "mutated": "not suffix.count('.') == 1"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1205,
+   "operator": "bool",
+   "status": "killed",
+   "source": "return False",
+   "mutated": "True"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1232,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not is_dash and self.suffixes:",
+   "mutated": "not is_dash or self.suffixes"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1234,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "is_dir = stat.S_ISDIR(os.stat(value).st_mode)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1239,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.fail(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1238,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not is_dir and not self._has_valid_suffix(value):",
+   "mutated": "not (not is_dir and (not self._has_valid_suffix(value)))"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1152,
+   "operator": "compare",
+   "status": "killed",
+   "source": "suffixes_tuple = tuple(suffixes) if suffixes is not None else ()",
+   "mutated": "suffixes is None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "not isinstance(suffix, str) and len(suffix) < 2 and (suffix[0] != '.')"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1189,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "ext = os.path.splitext(text)[1]",
+   "mutated": "2"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1189,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "ext = os.path.splitext(text)[1]",
+   "mutated": "0"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1196,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not self.suffix_case_sensitive:",
+   "mutated": "not not self.suffix_case_sensitive"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1199,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if suffix.count(\".\") == 1:",
+   "mutated": "suffix.count('.') != 1"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1200,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if ext == suffix:",
+   "mutated": "not ext == suffix"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1202,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "elif text.endswith(suffix):",
+   "mutated": "not text.endswith(suffix)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1232,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not is_dash and self.suffixes:",
+   "mutated": "not not is_dash"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1236,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "is_dir = False",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1238,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not is_dir and not self._has_valid_suffix(value):",
+   "mutated": "not is_dir or not self._has_valid_suffix(value)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "not not isinstance(suffix, str)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "len(suffix) >= 2"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "boundary",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "len(suffix) <= 2"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "suffix[0] == '.'"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1182,
+   "operator": "string",
+   "status": "killed",
+   "source": "rv[\"suffixes\"] = list(self.suffixes)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1199,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if suffix.count(\".\") == 1:",
+   "mutated": "2"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1199,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if suffix.count(\".\") == 1:",
+   "mutated": "0"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1200,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if ext == suffix:",
+   "mutated": "ext != suffix"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1201,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return True",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1203,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return True",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1238,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not is_dir and not self._has_valid_suffix(value):",
+   "mutated": "not not is_dir"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1238,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not is_dir and not self._has_valid_suffix(value):",
+   "mutated": "not not self._has_valid_suffix(value)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1239,
+   "operator": "drop arg",
+   "status": "survived",
+   "source": "self.fail(",
+   "mutated": "self.fail(_('{name} {filename!r} must end with one of: {suffixes}.').format(name=self.name.title(), filename=format_filename(value), suffixe"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "isinstance(suffix)"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "3"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "string",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1199,
+   "operator": "string",
+   "status": "killed",
+   "source": "if suffix.count(\".\") == 1:",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1201,
+   "operator": "bool",
+   "status": "killed",
+   "source": "return True",
+   "mutated": "False"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1203,
+   "operator": "bool",
+   "status": "killed",
+   "source": "return True",
+   "mutated": "False"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1236,
+   "operator": "bool",
+   "status": "killed",
+   "source": "is_dir = False",
+   "mutated": "True"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1240,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "_(\"{name} {filename!r} must end with one of: {suffixes}.\").format(",
+   "mutated": "_('{name} {filename!r} must end with one of: {suffixes}.').format(filename=format_filename(value), suffixes=', '.join(self.suffixes))"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1240,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "_(\"{name} {filename!r} must end with one of: {suffixes}.\").format(",
+   "mutated": "_('{name} {filename!r} must end with one of: {suffixes}.').format(name=self.name.title(), suffixes=', '.join(self.suffixes))"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1240,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "_(\"{name} {filename!r} must end with one of: {suffixes}.\").format(",
+   "mutated": "_('{name} {filename!r} must end with one of: {suffixes}.').format(name=self.name.title(), filename=format_filename(value))"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1155,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if not isinstance(suffix, str) or len(suffix) < 2 or suffix[0] != \".\":",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1157,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Invalid suffix {suffix!r}: suffixes must be strings\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1157,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Invalid suffix {suffix!r}: suffixes must be strings\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1240,
+   "operator": "string",
+   "status": "killed",
+   "source": "_(\"{name} {filename!r} must end with one of: {suffixes}.\").format(",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/types.py",
+   "line": 1243,
+   "operator": "string",
+   "status": "killed",
+   "source": "suffixes=\", \".join(self.suffixes),",
+   "mutated": "''"
+  }
+ ],
+ "total": 73,
+ "killed": 70,
+ "score": 0.959,
+ "eligible": 73,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "and/or": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "bool": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 5,
+   "survived": 1
+  },
+  "boundary": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 15,
+   "sampled": 15,
+   "killed": 15,
+   "survived": 0
+  },
+  "drop arg": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 2,
+   "survived": 1
+  },
+  "drop keyword": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "int +1": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "int -1": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 10,
+   "sampled": 10,
+   "killed": 10,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 3,
+   "survived": 1
+  },
+  "string": {
+   "eligible": 7,
+   "sampled": 7,
+   "killed": 7,
+   "survived": 0
+  }
+ },
+ "survivor_triage": {
+  "method": "model judgement (claude-sonnet-5-5) from the contract and the patch; not a proof",
+  "survivors": [
+   {
+    "mutant": 6,
+    "file": "src/click/types.py",
+    "line": 1059,
+    "operator": "bool",
+    "source": "class PathInfoDict(_PathInfoDictBase, total=False):",
+    "mutated": "True",
+    "class": "equivalent",
+    "reason": "The patch line is a class definition, and replacing it with `True` is a mutation of a TypedDict declaration (`total=False`) that only affects static typing and does not change any runtime behaviour reachable through the public API."
+   },
+   {
+    "mutant": 15,
+    "file": "src/click/types.py",
+    "line": 1205,
+    "operator": "return None",
+    "source": "return False",
+    "mutated": "return None",
+    "class": "equivalent",
+    "reason": "`_has_valid_suffix` is only used in a boolean `not` test, so returning `None` instead of `False` gives the same truthiness and the same `convert` behaviour for every input."
+   },
+   {
+    "mutant": 55,
+    "file": "src/click/types.py",
+    "line": 1239,
+    "operator": "drop arg",
+    "source": "self.fail(",
+    "mutated": "self.fail(_('{name} {filename!r} must end with one of: {suffixes}.').format(name=self.name.title(), filename=format_filename(value), suffixe",
+    "class": "real-gap",
+    "reason": "The mutated line drops the `param, ctx` arguments to `self.fail`, so the resulting BadParameter carries no param_hint or ctx; a test that invokes a command with `--cfg data.txt` and asserts the full `Error: Invalid value for '--cfg': Path 'data.txt' must end with one of: .json, .yaml.` message would differ."
+   }
+  ],
+  "counts": {
+   "equivalent": 2,
+   "real-gap": 1
+  }
+ }
+}

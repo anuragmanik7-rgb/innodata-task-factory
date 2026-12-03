@@ -1,0 +1,6 @@
+{
+ "task": "path-extensions",
+ "fail_to_pass": 50,
+ "pass_to_pass": 2435,
+ "runs_each": 3
+}

@@ -1,0 +1,614 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/termui.py",
+   "line": 379,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "echo(text, err=err)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 384,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "prompt = \"Choice\"",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 389,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "prompt += prompt_suffix",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 390,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "folded = [item.casefold() for item in items]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 374,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(\"items must not be empty\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 373,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not items:",
+   "mutated": "not not items"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 377,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(\"default must be one of items\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 376,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if default is not None and default not in items:",
+   "mutated": "not (default is not None and default not in items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 382,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "echo(f\"  {number}) {item}\", err=err)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "prompt += f\" [{items.index(default) + 1}]\"",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 386,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if default is not None:",
+   "mutated": "not default is not None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 410,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "key = value.casefold()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 415,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "echo(\"Error: invalid selection\", err=err)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 352,
+   "operator": "bool",
+   "status": "killed",
+   "source": "err: bool = False,",
+   "mutated": "True"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 353,
+   "operator": "string",
+   "status": "killed",
+   "source": "prompt_suffix: str = \": \",",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 373,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not items:",
+   "mutated": "not not items"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 376,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if default is not None and default not in items:",
+   "mutated": "default is not None or default not in items"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 379,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "echo(text, err=err)",
+   "mutated": "echo(text)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 381,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "for number, item in enumerate(items, 1):",
+   "mutated": "enumerate(items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 384,
+   "operator": "string",
+   "status": "killed",
+   "source": "prompt = \"Choice\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 386,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if default is not None:",
+   "mutated": "default is None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 392,
+   "operator": "bool",
+   "status": "killed",
+   "source": "while True:",
+   "mutated": "False"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 394,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "value = _readline_prompt(visible_prompt_func, prompt, err).strip()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 402,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "continue",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 398,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not value:",
+   "mutated": "not not value"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 405,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "number = int(value)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 404,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if value.isascii() and value.isdigit():",
+   "mutated": "not (value.isascii() and value.isdigit())"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 412,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if key in folded:",
+   "mutated": "not key in folded"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 376,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if default is not None and default not in items:",
+   "mutated": "default is None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 376,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if default is not None and default not in items:",
+   "mutated": "default in items"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 381,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "for number, item in enumerate(items, 1):",
+   "mutated": "2"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 381,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "for number, item in enumerate(items, 1):",
+   "mutated": "0"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 382,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "echo(f\"  {number}) {item}\", err=err)",
+   "mutated": "echo(f'  {number}) {item}')"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 396,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise Abort() from None",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 398,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not value:",
+   "mutated": "not not value"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 399,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if default is not None:",
+   "mutated": "not default is not None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 404,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if value.isascii() and value.isdigit():",
+   "mutated": "value.isascii() or value.isdigit()"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "not 1 <= number <= len(items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 412,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if key in folded:",
+   "mutated": "key not in folded"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 413,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return items[folded.index(key)]",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 415,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "echo(\"Error: invalid selection\", err=err)",
+   "mutated": "echo('Error: invalid selection')"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 374,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(\"items must not be empty\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 377,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(\"default must be one of items\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "string",
+   "status": "killed",
+   "source": "prompt += f\" [{items.index(default) + 1}]\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "string",
+   "status": "killed",
+   "source": "prompt += f\" [{items.index(default) + 1}]\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 399,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if default is not None:",
+   "mutated": "default is None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 400,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return default",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "1 > number <= len(items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "boundary",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "1 < number <= len(items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "1 <= number > len(items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "boundary",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "1 <= number < len(items)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 408,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return items[number - 1]",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 415,
+   "operator": "string",
+   "status": "killed",
+   "source": "echo(\"Error: invalid selection\", err=err)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 382,
+   "operator": "string",
+   "status": "killed",
+   "source": "echo(f\"  {number}) {item}\", err=err)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 382,
+   "operator": "string",
+   "status": "killed",
+   "source": "echo(f\"  {number}) {item}\", err=err)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "prompt += f\" [{items.index(default) + 1}]\"",
+   "mutated": "items.index(default) - 1"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "2"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 407,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if 1 <= number <= len(items):",
+   "mutated": "0"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "prompt += f\" [{items.index(default) + 1}]\"",
+   "mutated": "2"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 387,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "prompt += f\" [{items.index(default) + 1}]\"",
+   "mutated": "0"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 394,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "value = _readline_prompt(visible_prompt_func, prompt, err).strip()",
+   "mutated": "_readline_prompt(visible_prompt_func, prompt)"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 408,
+   "operator": "+/-",
+   "status": "killed",
+   "source": "return items[number - 1]",
+   "mutated": "number + 1"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 408,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "return items[number - 1]",
+   "mutated": "2"
+  },
+  {
+   "file": "src/click/termui.py",
+   "line": 408,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "return items[number - 1]",
+   "mutated": "0"
+  }
+ ],
+ "total": 64,
+ "killed": 64,
+ "score": 1.0,
+ "eligible": 64,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "+/-": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "and/or": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "bool": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "boundary": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 7,
+   "sampled": 7,
+   "killed": 7,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 14,
+   "sampled": 14,
+   "killed": 14,
+   "survived": 0
+  },
+  "drop arg": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "drop keyword": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "int +1": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "int -1": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 8,
+   "sampled": 8,
+   "killed": 8,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 9,
+   "sampled": 9,
+   "killed": 9,
+   "survived": 0
+  }
+ },
+ "survivor_triage": {
+  "method": "none needed (no survivors)",
+  "survivors": [],
+  "counts": {}
+ }
+}

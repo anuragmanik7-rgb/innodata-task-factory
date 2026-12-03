@@ -1,0 +1,1 @@
+{"purpose": "novelty-bytesize-type", "model": "claude-sonnet-5-5", "text": "{\"exists\":\"no\",\"evidence\":\"\",\"reason\":\"Click has no built-in byte-size type; the closest patterns are IntRange and custom ParamType subclasses described in docs/parameter-types.md, which do not parse unit suffixes.\"}", "input_tokens": 8755, "output_tokens": 81}

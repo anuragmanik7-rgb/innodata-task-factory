@@ -1,0 +1,1 @@
+{"purpose": "review-size-param-type-1", "model": "claude-sonnet-5-5", "text": "{\"verdict\":\"ok\",\"gaps\":[]}", "input_tokens": 6657, "output_tokens": 19}

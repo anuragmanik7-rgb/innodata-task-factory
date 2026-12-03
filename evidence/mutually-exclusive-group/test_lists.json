@@ -1,0 +1,6 @@
+{
+ "task": "mutually-exclusive-group",
+ "fail_to_pass": 35,
+ "pass_to_pass": 2435,
+ "runs_each": 3
+}

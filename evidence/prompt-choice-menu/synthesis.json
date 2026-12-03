@@ -1,0 +1,141 @@
+{
+ "candidate": "prompt-choice-menu",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 133,
+   "feature_tests": {
+    "total": 33,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_prompt_choice_menu.py::test_same_object_and_export"
+   ]
+  },
+  {
+   "round": 2,
+   "disputes": [
+    "test_same_object_and_export: the base `click/__init__.py` defines no `__all__`, and its module `__getattr__` raises AttributeError for it. The contract only requires that `prompt_menu` be a public export and that `from click import prompt_menu` works, so the test's `click.__all__` check goes beyond it. Adding an `__all__` listing every public name would be a broader change than the contract describes, so I did not add one. The `from .termui import prompt_menu as prompt_menu` re-export is the package's existing way of marking a name public."
+   ],
+   "patch_lines": 135,
+   "feature_tests": {
+    "total": 33,
+    "failed": 1
+   },
+   "failed_ids": [
+    "tests/test_prompt_choice_menu.py::test_same_object_and_export"
+   ],
+   "tests_revised": true
+  },
+  {
+   "round": 3,
+   "disputes": [
+    "tests/test_prompt_choice_menu.py::test_same_object_and_export: it asserts `\"prompt_menu\" in click.__all__`, but `click/__init__.py` defines no `__all__` at the base commit. The contract only requires `from click import prompt_menu` to work, so I did not add a package-wide `__all__` (it would change `from click import *` and the module's export convention). I added the explicit `from .termui import prompt_menu as prompt_menu` re-export, which is how every other public name is exported."
+   ],
+   "patch_lines": 146,
+   "feature_tests": {
+    "total": 33,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "revise",
+    "issues": [
+     {
+      "file": "src/click/termui.py",
+      "what": "prompt_menu calls `_readline_prompt(visible_prompt_func, prompt, err)`, a helper that the patch does not define. In click 8.x the line-reading logic is an inner function of `prompt()` and no module-level `_readline_prompt` exists.",
+      "why": "If the helper does not exist at the base commit, every call to prompt_menu raises NameError, so the feature is unusable. A maintainer would reject the patch until the helper is defined or the reading logic is implemented in the patch."
+     }
+    ]
+   }
+  },
+  {
+   "round": 4,
+   "disputes": [],
+   "patch_lines": 140,
+   "feature_tests": {
+    "total": 33,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "revise",
+    "issues": [
+     {
+      "file": "src/click/termui.py",
+      "what": "prompt_menu calls `_readline_prompt(visible_prompt_func, prompt_text, err)`, but the patch does not define this helper. click.prompt reads input through an inner `prompt_func` closure and does not use a module-level `_readline_prompt`.",
+      "why": "If the helper does not exist at the base commit, every call to prompt_menu raises NameError after the menu is printed, so the feature does not work. The patch should either define the helper or reproduce the logic that click.prompt uses to read a line."
+     }
+    ]
+   }
+  },
+  {
+   "round": 5,
+   "disputes": [],
+   "patch_lines": 129,
+   "feature_tests": {
+    "total": 33,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 64,
+   "eligible": 64,
+   "killed": 63,
+   "survivors": 1,
+   "accepted": true,
+   "attempts": 1
+  }
+ ],
+ "assertions_dropped_as_unpinned": [
+  {
+   "test": "test_default_err_false_goes_to_stdout / test_err_true_all_to_stderr",
+   "asserts": "r.stderr == \"\" with err=False, and r.stdout/r.stderr are separate streams"
+  },
+  {
+   "test": "test_eof_aborts / test_eof_after_invalid_aborts",
+   "asserts": "\"Aborted!\" in r.output and exit code 1"
+  },
+  {
+   "test": "test_casefold_semantics",
+   "asserts": "The input \"STRASSE\" matches the item \"Stra\u00dfe\""
+  }
+ ],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [],
+   "chars": 4497
+  },
+  {
+   "round": 1,
+   "issues": [],
+   "chars": 4497
+  }
+ ],
+ "instruction_chars": 4497,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/prompts.md",
+   "src/click/__init__.py",
+   "src/click/termui.py"
+  ],
+  "changed_lines": 88,
+  "source_files": [
+   "src/click/__init__.py",
+   "src/click/termui.py"
+  ],
+  "source_changed_lines": 71
+ }
+}

@@ -1,0 +1,164 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..0c88ff2 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {meth}`Result.assert_success`, {meth}`Result.assert_exit_code`,
++  {meth}`Result.assert_output_contains` and {meth}`Result.assert_failed_with`
++  to `click.testing.Result`. They are chainable and report the exit code,
++  exception and output on failure.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/testing.md b/docs/testing.md
+index f4ee0cb..ee9c964 100644
+--- a/docs/testing.md
++++ b/docs/testing.md
+@@ -53,6 +53,25 @@ def test_hello_world():
+   assert result.output == 'Hello Peter!\n'
+ ```
+ 
++## Assertion Helpers
++
++{class}`Result` has helper methods that raise {exc}`AssertionError` with the
++exit code, exception and output in the message. Each returns the result, so
++calls can be chained:
++
++```python
++result = runner.invoke(hello, ['Peter'])
++result.assert_success().assert_output_contains('Hello Peter')
++```
++
++Use {meth}`Result.assert_exit_code`, {meth}`Result.assert_output_contains`
++(with `stream` set to `"output"`, `"stdout"` or `"stderr"`) and
++{meth}`Result.assert_failed_with`. A {exc}`SystemExit` never counts as an
++exception for `assert_failed_with`.
++
++```{versionadded} 8.6.0
++```
++
+ ## Subcommands
+ 
+ A subcommand name must be specified in the `args` parameter
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..f1b551c 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -309,6 +309,112 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def _failure_message(self, headline: str) -> str:
++        return (
++            f"{headline}\n"
++            f"exit code: {self.exit_code}\n"
++            f"exception: {self.exception!r}\n"
++            f"output:\n"
++            f"{self.output}"
++        )
++
++    def assert_success(self) -> Result:
++        """Assert that the command exited with code ``0``.
++
++        :return: This result, so calls can be chained.
++        :raises AssertionError: If the exit code is not ``0``.
++
++        .. versionadded:: 8.6.0
++        """
++        if self.exit_code != 0:
++            raise AssertionError(
++                self._failure_message(f"Expected exit code 0, got {self.exit_code}.")
++            )
++        return self
++
++    def assert_exit_code(self, code: int) -> Result:
++        """Assert that the command exited with exactly ``code``.
++
++        :param code: The expected exit code.
++        :return: This result, so calls can be chained.
++        :raises AssertionError: If the exit code differs.
++
++        .. versionadded:: 8.6.0
++        """
++        if self.exit_code != code:
++            raise AssertionError(
++                self._failure_message(
++                    f"Expected exit code {code}, got {self.exit_code}."
++                )
++            )
++        return self
++
++    def assert_output_contains(self, text: str, stream: str = "output") -> Result:
++        """Assert that ``text`` is a substring of the chosen stream.
++
++        :param text: The text to look for. The check is case-sensitive.
++        :param stream: One of ``"output"`` (mixed), ``"stdout"`` or
++            ``"stderr"``.
++        :return: This result, so calls can be chained.
++        :raises ValueError: If ``stream`` is not valid.
++        :raises AssertionError: If the text is not found.
++
++        .. versionadded:: 8.6.0
++        """
++        if stream == "output":
++            value = self.output
++        elif stream == "stdout":
++            value = self.stdout
++        elif stream == "stderr":
++            value = self.stderr
++        else:
++            raise ValueError(
++                f"Invalid stream {stream!r}. Choose from 'output', 'stdout'"
++                " or 'stderr'."
++            )
++        if text not in value:
++            raise AssertionError(
++                self._failure_message(f"Expected {stream} to contain {text!r}.")
++            )
++        return self
++
++    def assert_failed_with(
++        self,
++        exception_type: type[BaseException] | tuple[type[BaseException], ...],
++    ) -> Result:
++        """Assert that the command raised an exception of the given type.
++
++        A :exc:`SystemExit` is never counted as an exception here.
++
++        :param exception_type: The expected type, or a tuple of types.
++        :return: This result, so calls can be chained.
++        :raises AssertionError: If no matching exception was raised.
++
++        .. versionadded:: 8.6.0
++        """
++        exc = self.exception
++        if isinstance(exception_type, tuple):
++            name = " or ".join(getattr(c, "__name__", repr(c)) for c in exception_type)
++        else:
++            name = getattr(exception_type, "__name__", repr(exception_type))
++
++        if exc is None or isinstance(exc, SystemExit):
++            # Raises TypeError for invalid types, like isinstance.
++            isinstance(exc, exception_type)
++            raise AssertionError(
++                self._failure_message(
++                    f"Expected an exception of type {name}, but none was raised."
++                )
++            )
++        if not isinstance(exc, exception_type):
++            raise AssertionError(
++                self._failure_message(
++                    f"Expected an exception of type {name}, got"
++                    f" {type(exc).__name__}."
++                )
++            )
++        return self
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

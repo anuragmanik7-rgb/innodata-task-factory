@@ -1,0 +1,243 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..6903467 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,11 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {func}`exclusive_options` to declare sets of mutually exclusive parameters,
++  and the {attr}`Command.exclusive_sets` attribute. Only values given on the
++  command line count as supplied.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/api.md b/docs/api.md
+index df62cf5..4cd1a0f 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -29,6 +29,10 @@ classes and functions.
+ .. autofunction:: option
+ ```
+ 
++```{eval-rst}
++.. autofunction:: exclusive_options
++```
++
+ ```{eval-rst}
+ .. autofunction:: password_option
+ ```
+diff --git a/docs/options.md b/docs/options.md
+index df78abb..5c52f0e 100644
+--- a/docs/options.md
++++ b/docs/options.md
+@@ -643,6 +643,30 @@ these rules, in order:
+    from the same source and tier (all auto-derived defaults, or all explicit
+    defaults), the option declared last in the source code keeps the slot.
+ 
++## Mutually Exclusive Options
++
++```{versionadded} 8.6.0
++```
++
++Use {func}`exclusive_options` to declare that at most one of several
++parameters may be given. Names are parameter names (`input_file`, not
++`--input-file`). Only values given on the command line count: defaults,
++environment variables and prompts do not. With `required=True` exactly one
++must be given.
++
++```python
++@click.command()
++@click.option("--json", "as_json", is_flag=True)
++@click.option("--csv", "as_csv", is_flag=True)
++@click.exclusive_options("as_json", "as_csv")
++def export(as_json, as_csv):
++    ...
++```
++
++Giving both fails with `Options are mutually exclusive: '--json', '--csv'.`
++The check runs after all parameters are processed and before the callback.
++Unknown names raise a `TypeError` at parse time.
++
+ ## Values from Environment Variables
+ 
+ To pass in a value from a specific environment variable use `envvar`.
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..bd68eb1 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -19,6 +19,7 @@ from .decorators import argument as argument
+ from .decorators import command as command
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
++from .decorators import exclusive_options as exclusive_options
+ from .decorators import group as group
+ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ecbd6fe 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1076,9 +1076,15 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: Sets of mutually exclusive parameter names, declared with
++        #: :func:`click.exclusive_options`. Each entry is a dict with the keys
++        #: ``names`` and ``required``.
++        #:
++        #: .. versionadded:: 8.6.0
++        self.exclusive_sets: list[dict[str, t.Any]] = []
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1088,6 +1094,64 @@ class Command:
+             "deprecated": self.deprecated,
+         }
+ 
++        if self.exclusive_sets:
++            info_dict["exclusive_sets"] = [
++                {"names": list(s["names"]), "required": s["required"]}
++                for s in self.exclusive_sets
++            ]
++
++        return info_dict
++
++    def _check_exclusive_sets(self, ctx: Context) -> None:
++        """Validate the sets declared with :func:`click.exclusive_options`.
++
++        Only values given on the command line count as supplied.
++        """
++        if not self.exclusive_sets or ctx.resilient_parsing:
++            return
++
++        by_name: dict[str, Parameter] = {}
++
++        for param in self.params:
++            by_name.setdefault(param.name, param)
++
++        for exclusive in self.exclusive_sets:
++            for name in exclusive["names"]:
++                if name not in by_name:
++                    raise TypeError(f"Unknown parameter {name!r} in exclusive_options.")
++
++        def label(name: str) -> str:
++            param = by_name[name]
++
++            if isinstance(param, Option) and param.opts:
++                return f"'{param.opts[0]}'"
++
++            return f"'{param.human_readable_name}'"
++
++        for exclusive in self.exclusive_sets:
++            names: list[str] = exclusive["names"]
++            supplied = [
++                name
++                for name in names
++                if ctx.get_parameter_source(name) is ParameterSource.COMMANDLINE
++            ]
++
++            if len(supplied) >= 2:
++                raise UsageError(
++                    _("Options are mutually exclusive: {names}.").format(
++                        names=", ".join(label(n) for n in supplied)
++                    ),
++                    ctx,
++                )
++
++            if exclusive["required"] and not supplied:
++                raise UsageError(
++                    _("One of the following is required: {names}.").format(
++                        names=", ".join(label(n) for n in names)
++                    ),
++                    ctx,
++                )
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -1384,6 +1448,8 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        self._check_exclusive_sets(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..bcbb118 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -246,6 +246,15 @@ def command(
+                 cmd_name = cmd_left
+ 
+         cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
++
++        try:
++            exclusive_sets = f.__click_exclusive__  # type: ignore
++        except AttributeError:
++            pass
++        else:
++            del f.__click_exclusive__  # type: ignore
++            cmd.exclusive_sets.extend(exclusive_sets)
++
+         cmd.__doc__ = f.__doc__
+         return cmd
+ 
+@@ -377,6 +386,49 @@ def option(
+     return decorator
+ 
+ 
++def exclusive_options(*names: str, required: bool = False) -> t.Callable[[FC], FC]:
++    """Declare a set of parameters of which at most one may be given on
++    the command line.
++
++    Names are the :attr:`Parameter.name` of options or arguments. Only
++    values taken from the command line count; defaults, environment
++    variables and prompts do not. The check runs after all parameters
++    are processed, before the callback.
++
++    Can be applied above or below :func:`command`.
++
++    :param names: Two or more parameter names.
++    :param required: Also fail if none of the parameters is given.
++
++    .. versionadded:: 8.6.0
++    """
++    if len(names) < 2:
++        raise TypeError("exclusive_options() requires at least two names.")
++
++    seen: set[str] = set()
++
++    for name in names:
++        if name in seen:
++            raise TypeError(f"exclusive_options() got a duplicate name: {name!r}.")
++
++        seen.add(name)
++
++    def decorator(f: FC) -> FC:
++        entry = {"names": list(names), "required": required}
++
++        if isinstance(f, Command):
++            f.exclusive_sets.append(entry)
++        else:
++            if not hasattr(f, "__click_exclusive__"):
++                f.__click_exclusive__ = []  # type: ignore
++
++            f.__click_exclusive__.append(entry)  # type: ignore
++
++        return f
++
++    return decorator
++
++
+ def confirmation_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     """Add a ``--yes`` option which shows a prompt before continuing if
+     not passed. If the prompt is declined, the program will exit.

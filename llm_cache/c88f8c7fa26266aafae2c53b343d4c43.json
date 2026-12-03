@@ -1,0 +1,1 @@
+{"purpose": "novelty-byte-size-type", "model": "claude-sonnet-5-5", "text": "{\"exists\": \"no\", \"evidence\": \"\", \"reason\": \"Click's types.py outline and the related passages show no size or unit-suffix parameter type; users would have to write a custom ParamType themselves, so ByteSize is not available.\"}", "input_tokens": 8837, "output_tokens": 77}

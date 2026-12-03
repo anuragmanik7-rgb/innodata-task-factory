@@ -1,0 +1,816 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 1084,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.exclusive_sets: list[dict[str, t.Any]] = []",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1087,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "info_dict: dict[str, t.Any] = {",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1113,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "by_name: dict[str, Parameter] = {}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1451,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._check_exclusive_sets(ctx)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1098,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "info_dict[\"exclusive_sets\"] = [",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1097,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.exclusive_sets:",
+   "mutated": "not self.exclusive_sets"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1103,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return info_dict",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1110,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not self.exclusive_sets or ctx.resilient_parsing:",
+   "mutated": "not (not self.exclusive_sets or ctx.resilient_parsing)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1116,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "by_name.setdefault(param.name, param)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1124,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "param = by_name[name]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1132,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "names: list[str] = exclusive[\"names\"]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1133,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "supplied = [",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1110,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not self.exclusive_sets or ctx.resilient_parsing:",
+   "mutated": "not self.exclusive_sets and ctx.resilient_parsing"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1126,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(param, Option) and param.opts:",
+   "mutated": "not (isinstance(param, Option) and param.opts)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1129,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return f\"'{param.human_readable_name}'\"",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1140,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise UsageError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1139,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if len(supplied) >= 2:",
+   "mutated": "not len(supplied) >= 2"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1148,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise UsageError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1147,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if exclusive[\"required\"] and not supplied:",
+   "mutated": "not (exclusive['required'] and (not supplied))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1110,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not self.exclusive_sets or ctx.resilient_parsing:",
+   "mutated": "not not self.exclusive_sets"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1116,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "by_name.setdefault(param.name, param)",
+   "mutated": "by_name.setdefault(param.name)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1121,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(f\"Unknown parameter {name!r} in exclusive_options.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1120,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if name not in by_name:",
+   "mutated": "not name not in by_name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1126,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if isinstance(param, Option) and param.opts:",
+   "mutated": "isinstance(param, Option) or param.opts"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1127,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return f\"'{param.opts[0]}'\"",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1139,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if len(supplied) >= 2:",
+   "mutated": "len(supplied) < 2"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1139,
+   "operator": "boundary",
+   "status": "killed",
+   "source": "if len(supplied) >= 2:",
+   "mutated": "len(supplied) > 2"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1147,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if exclusive[\"required\"] and not supplied:",
+   "mutated": "exclusive['required'] or not supplied"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1098,
+   "operator": "string",
+   "status": "killed",
+   "source": "info_dict[\"exclusive_sets\"] = [",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1119,
+   "operator": "string",
+   "status": "killed",
+   "source": "for name in exclusive[\"names\"]:",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1120,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if name not in by_name:",
+   "mutated": "name in by_name"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1126,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if isinstance(param, Option) and param.opts:",
+   "mutated": "isinstance(param)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1129,
+   "operator": "string",
+   "status": "killed",
+   "source": "return f\"'{param.human_readable_name}'\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1129,
+   "operator": "string",
+   "status": "killed",
+   "source": "return f\"'{param.human_readable_name}'\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1132,
+   "operator": "string",
+   "status": "killed",
+   "source": "names: list[str] = exclusive[\"names\"]",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1139,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if len(supplied) >= 2:",
+   "mutated": "3"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1139,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if len(supplied) >= 2:",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1140,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "raise UsageError(",
+   "mutated": "UsageError(_('Options are mutually exclusive: {names}.').format(names=', '.join((label(n) for n in supplied))))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1147,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if exclusive[\"required\"] and not supplied:",
+   "mutated": "not not supplied"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1148,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "raise UsageError(",
+   "mutated": "UsageError(_('One of the following is required: {names}.').format(names=', '.join((label(n) for n in names))))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1099,
+   "operator": "string",
+   "status": "killed",
+   "source": "{\"names\": list(s[\"names\"]), \"required\": s[\"required\"]}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1099,
+   "operator": "string",
+   "status": "killed",
+   "source": "{\"names\": list(s[\"names\"]), \"required\": s[\"required\"]}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1127,
+   "operator": "string",
+   "status": "killed",
+   "source": "return f\"'{param.opts[0]}'\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1127,
+   "operator": "string",
+   "status": "killed",
+   "source": "return f\"'{param.opts[0]}'\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1136,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if ctx.get_parameter_source(name) is ParameterSource.COMMANDLINE",
+   "mutated": "ctx.get_parameter_source(name) is not ParameterSource.COMMANDLINE"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1141,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "_(\"Options are mutually exclusive: {names}.\").format(",
+   "mutated": "_('Options are mutually exclusive: {names}.').format()"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1147,
+   "operator": "string",
+   "status": "killed",
+   "source": "if exclusive[\"required\"] and not supplied:",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1149,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "_(\"One of the following is required: {names}.\").format(",
+   "mutated": "_('One of the following is required: {names}.').format()"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1099,
+   "operator": "string",
+   "status": "killed",
+   "source": "{\"names\": list(s[\"names\"]), \"required\": s[\"required\"]}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1099,
+   "operator": "string",
+   "status": "killed",
+   "source": "{\"names\": list(s[\"names\"]), \"required\": s[\"required\"]}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1121,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(f\"Unknown parameter {name!r} in exclusive_options.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1121,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(f\"Unknown parameter {name!r} in exclusive_options.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1127,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "return f\"'{param.opts[0]}'\"",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1127,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "return f\"'{param.opts[0]}'\"",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1141,
+   "operator": "string",
+   "status": "killed",
+   "source": "_(\"Options are mutually exclusive: {names}.\").format(",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1149,
+   "operator": "string",
+   "status": "killed",
+   "source": "_(\"One of the following is required: {names}.\").format(",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1142,
+   "operator": "string",
+   "status": "killed",
+   "source": "names=\", \".join(label(n) for n in supplied)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1150,
+   "operator": "string",
+   "status": "killed",
+   "source": "names=\", \".join(label(n) for n in names)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 408,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "seen: set[str] = set()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 406,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(\"exclusive_options() requires at least two names.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 405,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if len(names) < 2:",
+   "mutated": "not len(names) < 2"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 414,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "seen.add(name)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 417,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "entry = {\"names\": list(names), \"required\": required}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 429,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return decorator",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 251,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "exclusive_sets = f.__click_exclusive__  # type: ignore",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 255,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "del f.__click_exclusive__  # type: ignore",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 256,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "cmd.exclusive_sets.extend(exclusive_sets)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 389,
+   "operator": "bool",
+   "status": "killed",
+   "source": "def exclusive_options(*names: str, required: bool = False) -> t.Callable[[FC], FC]:",
+   "mutated": "True"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 405,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if len(names) < 2:",
+   "mutated": "len(names) >= 2"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 405,
+   "operator": "boundary",
+   "status": "killed",
+   "source": "if len(names) < 2:",
+   "mutated": "len(names) <= 2"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 412,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(f\"exclusive_options() got a duplicate name: {name!r}.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 411,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if name in seen:",
+   "mutated": "not name in seen"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 420,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "f.exclusive_sets.append(entry)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 425,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "f.__click_exclusive__.append(entry)  # type: ignore",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 419,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(f, Command):",
+   "mutated": "not isinstance(f, Command)"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 427,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return f",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 405,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if len(names) < 2:",
+   "mutated": "3"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 405,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if len(names) < 2:",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 411,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if name in seen:",
+   "mutated": "name not in seen"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 419,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if isinstance(f, Command):",
+   "mutated": "isinstance(f)"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 423,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "f.__click_exclusive__ = []  # type: ignore",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 422,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not hasattr(f, \"__click_exclusive__\"):",
+   "mutated": "not not hasattr(f, '__click_exclusive__')"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 406,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(\"exclusive_options() requires at least two names.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 417,
+   "operator": "string",
+   "status": "killed",
+   "source": "entry = {\"names\": list(names), \"required\": required}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 417,
+   "operator": "string",
+   "status": "killed",
+   "source": "entry = {\"names\": list(names), \"required\": required}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 422,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not hasattr(f, \"__click_exclusive__\"):",
+   "mutated": "not not hasattr(f, '__click_exclusive__')"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 422,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not hasattr(f, \"__click_exclusive__\"):",
+   "mutated": "hasattr(f)"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 412,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(f\"exclusive_options() got a duplicate name: {name!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 412,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(f\"exclusive_options() got a duplicate name: {name!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/decorators.py",
+   "line": 422,
+   "operator": "string",
+   "status": "killed",
+   "source": "if not hasattr(f, \"__click_exclusive__\"):",
+   "mutated": "''"
+  }
+ ],
+ "total": 90,
+ "killed": 90,
+ "score": 1.0,
+ "eligible": 90,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "and/or": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "bool": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "boundary": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 5,
+   "sampled": 5,
+   "killed": 5,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 23,
+   "sampled": 23,
+   "killed": 23,
+   "survived": 0
+  },
+  "drop arg": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "drop keyword": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "int +1": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "int -1": {
+   "eligible": 3,
+   "sampled": 3,
+   "killed": 3,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 10,
+   "sampled": 10,
+   "killed": 10,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 5,
+   "sampled": 5,
+   "killed": 5,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 24,
+   "sampled": 24,
+   "killed": 24,
+   "survived": 0
+  }
+ },
+ "survivor_triage": {
+  "method": "none needed (no survivors)",
+  "survivors": [],
+  "counts": {}
+ }
+}

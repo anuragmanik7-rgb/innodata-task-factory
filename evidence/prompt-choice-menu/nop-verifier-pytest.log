@@ -1,0 +1,683 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+..........................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 57%]
+FFF..................................................................... [ 60%]
+......................................................................ss [ 63%]
+sssssssssssssssssss..................ss................................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+.........................................s.............................. [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+_________________________ test_same_object_and_export __________________________
+
+    def test_same_object_and_export():
+>       from click import prompt_menu
+E       ImportError: cannot import name 'prompt_menu' from 'click' (/app/src/click/__init__.py)
+
+tests/test_prompt_choice_menu.py:19: ImportError
+_________________________ test_default_example_output __________________________
+
+    def test_default_example_output():
+        v, r = run(["red", "green"], "\n", default="green")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:27: AssertionError
+____________________ test_default_err_false_goes_to_stdout _____________________
+
+    def test_default_err_false_goes_to_stdout():
+        v, r = run(["red", "green"], "9\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:34: AssertionError
+______________________ test_no_default_prompt_and_number _______________________
+
+    def test_no_default_prompt_and_number():
+        v, r = run(["red", "green"], "1\n")
+>       assert v == "red"
+E       AssertionError: assert None == 'red'
+
+tests/test_prompt_choice_menu.py:43: AssertionError
+______________________________ test_prompt_suffix ______________________________
+
+    def test_prompt_suffix():
+        v, r = run(["red", "green"], "2\n", prompt_suffix=" > ")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:49: AssertionError
+__________________ test_name_case_insensitive_original_casing __________________
+
+    def test_name_case_insensitive_original_casing():
+        v, _ = run(["red", "green"], "GREEN\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:55: AssertionError
+___________________________ test_whitespace_stripped ___________________________
+
+    def test_whitespace_stripped():
+        v, _ = run(["red", "green"], "  2  \n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:62: AssertionError
+___________________________ test_invalid_then_valid ____________________________
+
+    def test_invalid_then_valid():
+        v, r = run(["red", "green"], "5\n1\n")
+>       assert v == "red"
+E       AssertionError: assert None == 'red'
+
+tests/test_prompt_choice_menu.py:69: AssertionError
+___________________________ test_invalid_entries[0] ____________________________
+
+bad = '0'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+___________________________ test_invalid_entries[+1] ___________________________
+
+bad = '+1'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+___________________________ test_invalid_entries[-1] ___________________________
+
+bad = '-1'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+__________________________ test_invalid_entries[1.0] ___________________________
+
+bad = '1.0'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+_________________________ test_invalid_entries[\u0663] _________________________
+
+bad = '٣'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+___________________________ test_invalid_entries[re] ___________________________
+
+bad = 're'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+__________________________ test_invalid_entries[redd] __________________________
+
+bad = 'redd'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+___________________________ test_invalid_entries[3] ____________________________
+
+bad = '3'
+
+    @pytest.mark.parametrize("bad", ["0", "+1", "-1", "1.0", "\u0663", "re", "redd", "3"])
+    def test_invalid_entries(bad):
+        v, r = run(["red", "green"], bad + "\n2\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:78: AssertionError
+______________________________ test_leading_zeros ______________________________
+
+    def test_leading_zeros():
+        v, _ = run(["red", "green"], "02\n")
+>       assert v == "green"
+E       AssertionError: assert None == 'green'
+
+tests/test_prompt_choice_menu.py:84: AssertionError
+_______________________ test_number_precedence_over_name _______________________
+
+    def test_number_precedence_over_name():
+        v, _ = run(["2", "1"], "2\n")
+>       assert v == "1"
+E       AssertionError: assert None == '1'
+
+tests/test_prompt_choice_menu.py:89: AssertionError
+____________________ test_out_of_range_number_falls_to_name ____________________
+
+    def test_out_of_range_number_falls_to_name():
+        v, r = run(["10", "x"], "10\n")
+>       assert v == "10"
+E       AssertionError: assert None == '10'
+
+tests/test_prompt_choice_menu.py:94: AssertionError
+________________ test_empty_without_default_reprompts_silently _________________
+
+    def test_empty_without_default_reprompts_silently():
+        v, r = run(["red", "green"], "\n   \n1\n")
+>       assert v == "red"
+E       AssertionError: assert None == 'red'
+
+tests/test_prompt_choice_menu.py:102: AssertionError
+_______________________________ test_duplicates ________________________________
+
+    def test_duplicates():
+        v, _ = run(["a", "a", "b"], "a\n")
+>       assert v == "a"
+E       AssertionError: assert None == 'a'
+
+tests/test_prompt_choice_menu.py:109: AssertionError
+______________________ test_default_number_is_first_match ______________________
+
+    def test_default_number_is_first_match():
+        v, r = run(["a", "b", "b"], "\n", default="b")
+>       assert v == "b"
+E       AssertionError: assert None == 'b'
+
+tests/test_prompt_choice_menu.py:117: AssertionError
+_______________________________ test_single_item _______________________________
+
+    def test_single_item():
+        v, _ = run(["only"], "1\n")
+>       assert v == "only"
+E       AssertionError: assert None == 'only'
+
+tests/test_prompt_choice_menu.py:123: AssertionError
+___________________________ test_casefold_semantics ____________________________
+
+    def test_casefold_semantics():
+        v, _ = run(["Stra\u00dfe", "x"], "STRASSE\n")
+>       assert v == "Stra\u00dfe"
+E       AssertionError: assert None == 'Straße'
+
+tests/test_prompt_choice_menu.py:130: AssertionError
+_____________________________ test_empty_text_line _____________________________
+
+    def test_empty_text_line():
+        v, r = run(["a"], "1\n", text="")
+>       assert v == "a"
+E       AssertionError: assert None == 'a'
+
+tests/test_prompt_choice_menu.py:135: AssertionError
+_____________________________ test_positional_args _____________________________
+
+    def test_positional_args():
+        box = {}
+    
+        @click.command()
+        def cli():
+            box["v"] = click.prompt_menu("T", ["a", "b"], "b", False, " $ ")
+    
+        r = CliRunner().invoke(cli, [], input="\n")
+>       assert box["v"] == "b"
+               ^^^^^^^^
+E       KeyError: 'v'
+
+tests/test_prompt_choice_menu.py:147: KeyError
+_________________________ test_err_true_all_to_stderr __________________________
+
+    def test_err_true_all_to_stderr():
+        box = {}
+    
+        @click.command()
+        def cli():
+            box["v"] = click.prompt_menu("Pick", ["red", "green"], err=True)
+    
+        r = CliRunner().invoke(cli, [], input="9\n2\n")
+>       assert box["v"] == "green"
+               ^^^^^^^^
+E       KeyError: 'v'
+
+tests/test_prompt_choice_menu.py:159: KeyError
+____________________________ test_empty_items_error ____________________________
+
+    def test_empty_items_error():
+        with pytest.raises(ValueError, match="items must not be empty"):
+>           click.prompt_menu("x", [])
+            ^^^^^^^^^^^^^^^^^
+
+tests/test_prompt_choice_menu.py:171: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_menu'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: prompt_menu
+
+src/click/__init__.py:144: AttributeError
+__________________________ test_default_not_in_items ___________________________
+
+    def test_default_not_in_items():
+        with pytest.raises(ValueError, match="default must be one of items"):
+>           click.prompt_menu("x", ["a", "b"], default="A")
+            ^^^^^^^^^^^^^^^^^
+
+tests/test_prompt_choice_menu.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_menu'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: prompt_menu
+
+src/click/__init__.py:144: AttributeError
+______________________ test_empty_items_wins_over_default ______________________
+
+    def test_empty_items_wins_over_default():
+        with pytest.raises(ValueError, match="items must not be empty"):
+>           click.prompt_menu("x", [], default="a")
+            ^^^^^^^^^^^^^^^^^
+
+tests/test_prompt_choice_menu.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_menu'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: prompt_menu
+
+src/click/__init__.py:144: AttributeError
+________________________ test_validation_before_output _________________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x751340139370>
+
+    def test_validation_before_output(capsys):
+        with pytest.raises(ValueError):
+>           click.prompt_menu("x", ["a"], default="z")
+            ^^^^^^^^^^^^^^^^^
+
+tests/test_prompt_choice_menu.py:186: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'prompt_menu'
+
+    def __getattr__(name: str) -> object:
+        import warnings
+    
+        if name == "BaseCommand":
+            from .core import _BaseCommand
+    
+            warnings.warn(
+                "'BaseCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Command' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _BaseCommand
+    
+        if name == "MultiCommand":
+            from .core import _MultiCommand
+    
+            warnings.warn(
+                "'MultiCommand' is deprecated and will be removed in Click 9.0. Use"
+                " 'Group' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _MultiCommand
+    
+        if name == "OptionParser":
+            from .parser import _OptionParser
+    
+            warnings.warn(
+                "'OptionParser' is deprecated and will be removed in Click 9.0. The"
+                " old parser is available in 'optparse'.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _OptionParser
+    
+        if name == "__version__":
+            import importlib.metadata
+    
+            warnings.warn(
+                "The '__version__' attribute is deprecated and will be removed in"
+                " Click 9.1. Use feature detection or"
+                " 'importlib.metadata.version(\"click\")' instead.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return importlib.metadata.version("click")
+    
+        if name == "get_binary_stream":
+            from .utils import _get_binary_stream
+    
+            warnings.warn(
+                "'get_binary_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_binary_stream
+    
+        if name == "get_text_stream":
+            from .utils import _get_text_stream
+    
+            warnings.warn(
+                "'get_text_stream' is deprecated and will be removed in Click 9.0.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
+            return _get_text_stream
+    
+>       raise AttributeError(name)
+E       AttributeError: prompt_menu
+
+src/click/__init__.py:144: AttributeError
+_______________________________ test_eof_aborts ________________________________
+
+    def test_eof_aborts():
+        v, r = run(["a", "b"], "")
+        assert v is None
+        assert r.exit_code == 1
+>       assert "Aborted!" in r.output
+E       AssertionError: assert 'Aborted!' in ''
+E        +  where '' = <Result AttributeError('prompt_menu')>.output
+
+tests/test_prompt_choice_menu.py:195: AssertionError
+________________________ test_eof_after_invalid_aborts _________________________
+
+    def test_eof_after_invalid_aborts():
+        _, r = run(["a", "b"], "zzz\n")
+        assert r.exit_code == 1
+>       assert "Aborted!" in r.output
+E       AssertionError: assert 'Aborted!' in ''
+E        +  where '' = <Result AttributeError('prompt_menu')>.output
+
+tests/test_prompt_choice_menu.py:201: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prompt_choice_menu.py::test_same_object_and_export - Import...
+FAILED tests/test_prompt_choice_menu.py::test_default_example_output - Assert...
+FAILED tests/test_prompt_choice_menu.py::test_default_err_false_goes_to_stdout
+FAILED tests/test_prompt_choice_menu.py::test_no_default_prompt_and_number - ...
+FAILED tests/test_prompt_choice_menu.py::test_prompt_suffix - AssertionError:...
+FAILED tests/test_prompt_choice_menu.py::test_name_case_insensitive_original_casing
+FAILED tests/test_prompt_choice_menu.py::test_whitespace_stripped - Assertion...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_then_valid - AssertionE...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[0] - AssertionE...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[+1] - Assertion...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[-1] - Assertion...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[1.0] - Assertio...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[\u0663] - Asser...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[re] - Assertion...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[redd] - Asserti...
+FAILED tests/test_prompt_choice_menu.py::test_invalid_entries[3] - AssertionE...
+FAILED tests/test_prompt_choice_menu.py::test_leading_zeros - AssertionError:...
+FAILED tests/test_prompt_choice_menu.py::test_number_precedence_over_name - A...
+FAILED tests/test_prompt_choice_menu.py::test_out_of_range_number_falls_to_name
+FAILED tests/test_prompt_choice_menu.py::test_empty_without_default_reprompts_silently
+FAILED tests/test_prompt_choice_menu.py::test_duplicates - AssertionError: as...
+FAILED tests/test_prompt_choice_menu.py::test_default_number_is_first_match
+FAILED tests/test_prompt_choice_menu.py::test_single_item - AssertionError: a...
+FAILED tests/test_prompt_choice_menu.py::test_casefold_semantics - AssertionE...
+FAILED tests/test_prompt_choice_menu.py::test_empty_text_line - AssertionErro...
+FAILED tests/test_prompt_choice_menu.py::test_positional_args - KeyError: 'v'
+FAILED tests/test_prompt_choice_menu.py::test_err_true_all_to_stderr - KeyErr...
+FAILED tests/test_prompt_choice_menu.py::test_empty_items_error - AttributeEr...
+FAILED tests/test_prompt_choice_menu.py::test_default_not_in_items - Attribut...
+FAILED tests/test_prompt_choice_menu.py::test_empty_items_wins_over_default
+FAILED tests/test_prompt_choice_menu.py::test_validation_before_output - Attr...
+FAILED tests/test_prompt_choice_menu.py::test_eof_aborts - AssertionError: as...
+FAILED tests/test_prompt_choice_menu.py::test_eof_after_invalid_aborts - Asse...
+33 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.27s

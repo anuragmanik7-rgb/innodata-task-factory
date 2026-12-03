@@ -1,0 +1,44 @@
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_invalid_type_is_type_error
+FAILED tests/test_runner_assert_helpers.py::test_success_failure_shows_exception_repr
+FAILED tests/test_runner_assert_helpers.py::test_chain_stops_at_first_failure
+FAILED tests/test_runner_assert_helpers.py::test_assertions_do_not_modify_result
+36 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.69s
+feature tests passed: 0/36
+regression tests failing: 0/2435
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_assertions_do_not_modify_result -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_chain_stops_at_first_failure -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_exit_code_mismatch_message_exact -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_exit_code_no_coercion -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_exit_code_pass_and_chain -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_different_exception_message -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_invalid_type_is_type_error -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_keyword -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised0-KeyError] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised1-ValueError] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised2-OSError] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised3-TypeError] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_no_exception -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_no_exception_tuple_name -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_pass_and_hierarchy -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_sibling_not_matching -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_systemexit_not_counted -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_tuple_mismatch_does_not_pass -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_tuple_name_join -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_failed_with_usage_error_is_systemexit -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_invalid_stream_even_when_failed_exit -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[OUTPUT] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[foo] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[out] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_case_sensitive_and_empty -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_default_is_output_mixed -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_message_full_layout -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_newline_normalised -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_streams[output] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_streams[stderr] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_output_contains_streams[stdout] -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_stdout_does_not_contain_stderr_text -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_success_fails_with_exit_code -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_success_failure_shows_exception_repr -> failed
+  FEATURE-FAIL tests/test_runner_assert_helpers.py::test_success_returns_self -> failed
+reward: 0.0

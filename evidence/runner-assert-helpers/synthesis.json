@@ -1,0 +1,52 @@
+{
+ "candidate": "runner-assert-helpers",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 164,
+   "feature_tests": {
+    "total": 29,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 69,
+   "eligible": 69,
+   "killed": 67,
+   "survivors": 2,
+   "accepted": true,
+   "attempts": 1
+  }
+ ],
+ "assertions_dropped_as_unpinned": [],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [],
+   "chars": 4256
+  }
+ ],
+ "instruction_chars": 4256,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/testing.md",
+   "src/click/testing.py"
+  ],
+  "changed_lines": 134,
+  "source_files": [
+   "src/click/testing.py"
+  ],
+  "source_changed_lines": 106
+ }
+}

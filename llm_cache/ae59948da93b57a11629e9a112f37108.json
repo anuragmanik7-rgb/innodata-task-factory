@@ -1,0 +1,1 @@
+{"purpose": "novelty-runner-assert-helpers", "model": "claude-sonnet-5-5", "text": "{\"exists\": \"no\", \"evidence\": \"\", \"reason\": \"click.testing.Result only exposes output, stdout, stderr, exit_code, exception and exc_info attributes, with no assert_* helper methods; users must write plain pytest assertions themselves.\"}", "input_tokens": 7462, "output_tokens": 86}

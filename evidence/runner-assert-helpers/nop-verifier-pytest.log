@@ -1,0 +1,523 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+..........................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 57%]
+FFFFFF.................................................................. [ 60%]
+........................................................................ [ 63%]
+.sssssssssssssssssssss..................ss.............................. [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+............................................s........................... [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+................................................                         [100%]
+=================================== FAILURES ===================================
+__________________________ test_success_returns_self ___________________________
+
+    def test_success_returns_self():
+        result = _runner().invoke(_ok_cli(), [])
+>       assert result.assert_success() is result
+               ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_success'
+
+tests/test_runner_assert_helpers.py:45: AttributeError
+______________________ test_success_fails_with_exit_code _______________________
+
+    def test_success_fails_with_exit_code():
+        result = _runner().invoke(_exit_cli(3), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_success()
+            ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_success'
+
+tests/test_runner_assert_helpers.py:51: AttributeError
+________________________ test_exit_code_pass_and_chain _________________________
+
+    def test_exit_code_pass_and_chain():
+        result = _runner().invoke(_exit_cli(3), [])
+>       assert result.assert_exit_code(3) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+tests/test_runner_assert_helpers.py:63: AttributeError
+____________________ test_exit_code_mismatch_message_exact _____________________
+
+    def test_exit_code_mismatch_message_exact():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_exit_code(2)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+tests/test_runner_assert_helpers.py:70: AttributeError
+__________________________ test_exit_code_no_coercion __________________________
+
+    def test_exit_code_no_coercion():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError):
+>           result.assert_exit_code(1)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+tests/test_runner_assert_helpers.py:83: AttributeError
+_____________________ test_output_contains_streams[output] _____________________
+
+stream = 'output'
+
+    @pytest.mark.parametrize("stream", ["output", "stdout", "stderr"])
+    def test_output_contains_streams(stream):
+        result = _runner().invoke(_ok_cli(), ["--name", "x"])
+        expected = {"output": "Hello x", "stdout": "Hello x", "stderr": "warn"}[stream]
+>       assert result.assert_output_contains(expected, stream=stream) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:92: AttributeError
+_____________________ test_output_contains_streams[stdout] _____________________
+
+stream = 'stdout'
+
+    @pytest.mark.parametrize("stream", ["output", "stdout", "stderr"])
+    def test_output_contains_streams(stream):
+        result = _runner().invoke(_ok_cli(), ["--name", "x"])
+        expected = {"output": "Hello x", "stdout": "Hello x", "stderr": "warn"}[stream]
+>       assert result.assert_output_contains(expected, stream=stream) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:92: AttributeError
+_____________________ test_output_contains_streams[stderr] _____________________
+
+stream = 'stderr'
+
+    @pytest.mark.parametrize("stream", ["output", "stdout", "stderr"])
+    def test_output_contains_streams(stream):
+        result = _runner().invoke(_ok_cli(), ["--name", "x"])
+        expected = {"output": "Hello x", "stdout": "Hello x", "stderr": "warn"}[stream]
+>       assert result.assert_output_contains(expected, stream=stream) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:92: AttributeError
+_________________ test_output_contains_default_is_output_mixed _________________
+
+    def test_output_contains_default_is_output_mixed():
+        result = _runner().invoke(_ok_cli(), [])
+>       result.assert_output_contains("Hello").assert_output_contains("warn")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:98: AttributeError
+___________________ test_stdout_does_not_contain_stderr_text ___________________
+
+    def test_stdout_does_not_contain_stderr_text():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_output_contains("warn", stream="stdout")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:104: AttributeError
+___________________ test_output_contains_message_full_layout ___________________
+
+    def test_output_contains_message_full_layout():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_output_contains("boom", stream="stderr")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:114: AttributeError
+________________ test_output_contains_case_sensitive_and_empty _________________
+
+    def test_output_contains_case_sensitive_and_empty():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError):
+>           result.assert_output_contains("hello")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:127: AttributeError
+___________________ test_output_contains_newline_normalised ____________________
+
+    def test_output_contains_newline_normalised():
+        @click.command()
+        def cli():
+            click.echo("a\r\nb", nl=False)
+    
+        result = _runner().invoke(cli, [])
+>       result.assert_output_contains("a\nb")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:138: AttributeError
+_________________ test_invalid_stream_raises_value_error[foo] __________________
+
+stream = 'foo'
+
+    @pytest.mark.parametrize("stream", ["foo", "OUTPUT", "", "out"])
+    def test_invalid_stream_raises_value_error(stream):
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(ValueError) as e:
+>           result.assert_output_contains("Hello", stream=stream)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:145: AttributeError
+________________ test_invalid_stream_raises_value_error[OUTPUT] ________________
+
+stream = 'OUTPUT'
+
+    @pytest.mark.parametrize("stream", ["foo", "OUTPUT", "", "out"])
+    def test_invalid_stream_raises_value_error(stream):
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(ValueError) as e:
+>           result.assert_output_contains("Hello", stream=stream)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:145: AttributeError
+___________________ test_invalid_stream_raises_value_error[] ___________________
+
+stream = ''
+
+    @pytest.mark.parametrize("stream", ["foo", "OUTPUT", "", "out"])
+    def test_invalid_stream_raises_value_error(stream):
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(ValueError) as e:
+>           result.assert_output_contains("Hello", stream=stream)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:145: AttributeError
+_________________ test_invalid_stream_raises_value_error[out] __________________
+
+stream = 'out'
+
+    @pytest.mark.parametrize("stream", ["foo", "OUTPUT", "", "out"])
+    def test_invalid_stream_raises_value_error(stream):
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(ValueError) as e:
+>           result.assert_output_contains("Hello", stream=stream)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:145: AttributeError
+__________________ test_invalid_stream_even_when_failed_exit ___________________
+
+    def test_invalid_stream_even_when_failed_exit():
+        result = _runner().invoke(_exit_cli(5), [])
+        with pytest.raises(ValueError):
+>           result.assert_output_contains("", stream="foo")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_output_contains'
+
+tests/test_runner_assert_helpers.py:154: AttributeError
+_____________________ test_failed_with_pass_and_hierarchy ______________________
+
+    def test_failed_with_pass_and_hierarchy():
+        result = _runner().invoke(_raise_cli(ValueError("bad")), [])
+        assert result.exit_code == 1
+>       assert result.assert_failed_with(ValueError) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:160: AttributeError
+___________________________ test_failed_with_keyword ___________________________
+
+    def test_failed_with_keyword():
+        result = _runner().invoke(_raise_cli(ValueError("bad")), [])
+>       assert result.assert_failed_with(exception_type=ValueError) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:168: AttributeError
+_________________ test_failed_with_different_exception_message _________________
+
+    def test_failed_with_different_exception_message():
+        result = _runner().invoke(_raise_cli(ValueError("bad")), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(KeyError)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:174: AttributeError
+______________ test_failed_with_mismatch_raises[raised0-KeyError] ______________
+
+raised = ValueError('a'), expected = 'KeyError'
+
+    @pytest.mark.parametrize(
+        "raised,expected",
+        [
+            (ValueError("a"), "KeyError"),
+            (KeyError("a"), "ValueError"),
+            (RuntimeError("a"), "OSError"),
+            (ValueError("a"), "TypeError"),
+        ],
+    )
+    def test_failed_with_mismatch_raises(raised, expected):
+        result = _runner().invoke(_raise_cli(raised), [])
+        target = {
+            "KeyError": KeyError,
+            "ValueError": ValueError,
+            "OSError": OSError,
+            "TypeError": TypeError,
+        }[expected]
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:200: AttributeError
+_____________ test_failed_with_mismatch_raises[raised1-ValueError] _____________
+
+raised = KeyError('a'), expected = 'ValueError'
+
+    @pytest.mark.parametrize(
+        "raised,expected",
+        [
+            (ValueError("a"), "KeyError"),
+            (KeyError("a"), "ValueError"),
+            (RuntimeError("a"), "OSError"),
+            (ValueError("a"), "TypeError"),
+        ],
+    )
+    def test_failed_with_mismatch_raises(raised, expected):
+        result = _runner().invoke(_raise_cli(raised), [])
+        target = {
+            "KeyError": KeyError,
+            "ValueError": ValueError,
+            "OSError": OSError,
+            "TypeError": TypeError,
+        }[expected]
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:200: AttributeError
+______________ test_failed_with_mismatch_raises[raised2-OSError] _______________
+
+raised = RuntimeError('a'), expected = 'OSError'
+
+    @pytest.mark.parametrize(
+        "raised,expected",
+        [
+            (ValueError("a"), "KeyError"),
+            (KeyError("a"), "ValueError"),
+            (RuntimeError("a"), "OSError"),
+            (ValueError("a"), "TypeError"),
+        ],
+    )
+    def test_failed_with_mismatch_raises(raised, expected):
+        result = _runner().invoke(_raise_cli(raised), [])
+        target = {
+            "KeyError": KeyError,
+            "ValueError": ValueError,
+            "OSError": OSError,
+            "TypeError": TypeError,
+        }[expected]
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:200: AttributeError
+_____________ test_failed_with_mismatch_raises[raised3-TypeError] ______________
+
+raised = ValueError('a'), expected = 'TypeError'
+
+    @pytest.mark.parametrize(
+        "raised,expected",
+        [
+            (ValueError("a"), "KeyError"),
+            (KeyError("a"), "ValueError"),
+            (RuntimeError("a"), "OSError"),
+            (ValueError("a"), "TypeError"),
+        ],
+    )
+    def test_failed_with_mismatch_raises(raised, expected):
+        result = _runner().invoke(_raise_cli(raised), [])
+        target = {
+            "KeyError": KeyError,
+            "ValueError": ValueError,
+            "OSError": OSError,
+            "TypeError": TypeError,
+        }[expected]
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(target)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:200: AttributeError
+________________ test_failed_with_tuple_mismatch_does_not_pass _________________
+
+    def test_failed_with_tuple_mismatch_does_not_pass():
+        result = _runner().invoke(_raise_cli(RuntimeError("x")), [])
+        with pytest.raises(AssertionError):
+>           result.assert_failed_with((ValueError, KeyError, OSError))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:209: AttributeError
+____________________ test_failed_with_sibling_not_matching _____________________
+
+    def test_failed_with_sibling_not_matching():
+        result = _runner().invoke(_raise_cli(KeyError("x")), [])
+        with pytest.raises(AssertionError):
+>           result.assert_failed_with(IndexError)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:215: AttributeError
+_______________________ test_failed_with_tuple_name_join _______________________
+
+    def test_failed_with_tuple_name_join():
+        result = _runner().invoke(_raise_cli(RuntimeError("x")), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with((ValueError, KeyError))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:222: AttributeError
+________________________ test_failed_with_no_exception _________________________
+
+    def test_failed_with_no_exception():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(ValueError)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:231: AttributeError
+___________________ test_failed_with_no_exception_tuple_name ___________________
+
+    def test_failed_with_no_exception_tuple_name():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with((ValueError, KeyError))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:244: AttributeError
+___________________ test_failed_with_systemexit_not_counted ____________________
+
+    def test_failed_with_systemexit_not_counted():
+        result = _runner().invoke(_exit_cli(3), [])
+>       result.assert_exit_code(3)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+tests/test_runner_assert_helpers.py:252: AttributeError
+__________________ test_failed_with_usage_error_is_systemexit __________________
+
+    def test_failed_with_usage_error_is_systemexit():
+        result = _runner().invoke(_ok_cli(), ["--bogus"])
+        assert result.exit_code == 2
+        with pytest.raises(AssertionError) as e:
+>           result.assert_failed_with(click.UsageError)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:265: AttributeError
+_________________ test_failed_with_invalid_type_is_type_error __________________
+
+    def test_failed_with_invalid_type_is_type_error():
+        result = _runner().invoke(_raise_cli(ValueError("bad")), [])
+        with pytest.raises(TypeError):
+>           result.assert_failed_with("ValueError")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_failed_with'
+
+tests/test_runner_assert_helpers.py:272: AttributeError
+__________________ test_success_failure_shows_exception_repr ___________________
+
+    def test_success_failure_shows_exception_repr():
+        result = _runner().invoke(_raise_cli(ValueError("bad")), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_success()
+            ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_success'
+
+tests/test_runner_assert_helpers.py:278: AttributeError
+______________________ test_chain_stops_at_first_failure _______________________
+
+    def test_chain_stops_at_first_failure():
+        result = _runner().invoke(_ok_cli(), [])
+        with pytest.raises(AssertionError) as e:
+>           result.assert_success().assert_exit_code(4).assert_output_contains("zzz")
+            ^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_success'
+
+tests/test_runner_assert_helpers.py:286: AttributeError
+_____________________ test_assertions_do_not_modify_result _____________________
+
+    def test_assertions_do_not_modify_result():
+        result = _runner().invoke(_ok_cli(), [])
+        before = (result.exit_code, result.output, result.stdout, result.stderr,
+                  result.exception)
+>       result.assert_success().assert_exit_code(0).assert_output_contains("Hello")
+        ^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_success'
+
+tests/test_runner_assert_helpers.py:294: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_runner_assert_helpers.py::test_success_returns_self - Attri...
+FAILED tests/test_runner_assert_helpers.py::test_success_fails_with_exit_code
+FAILED tests/test_runner_assert_helpers.py::test_exit_code_pass_and_chain - A...
+FAILED tests/test_runner_assert_helpers.py::test_exit_code_mismatch_message_exact
+FAILED tests/test_runner_assert_helpers.py::test_exit_code_no_coercion - Attr...
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_streams[output]
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_streams[stdout]
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_streams[stderr]
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_default_is_output_mixed
+FAILED tests/test_runner_assert_helpers.py::test_stdout_does_not_contain_stderr_text
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_message_full_layout
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_case_sensitive_and_empty
+FAILED tests/test_runner_assert_helpers.py::test_output_contains_newline_normalised
+FAILED tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[foo]
+FAILED tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[OUTPUT]
+FAILED tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[]
+FAILED tests/test_runner_assert_helpers.py::test_invalid_stream_raises_value_error[out]
+FAILED tests/test_runner_assert_helpers.py::test_invalid_stream_even_when_failed_exit
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_pass_and_hierarchy
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_keyword - Attrib...
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_different_exception_message
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised0-KeyError]
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised1-ValueError]
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised2-OSError]
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_mismatch_raises[raised3-TypeError]
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_tuple_mismatch_does_not_pass
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_sibling_not_matching
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_tuple_name_join
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_no_exception - A...
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_no_exception_tuple_name
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_systemexit_not_counted
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_usage_error_is_systemexit
+FAILED tests/test_runner_assert_helpers.py::test_failed_with_invalid_type_is_type_error
+FAILED tests/test_runner_assert_helpers.py::test_success_failure_shows_exception_repr
+FAILED tests/test_runner_assert_helpers.py::test_chain_stops_at_first_failure
+FAILED tests/test_runner_assert_helpers.py::test_assertions_do_not_modify_result
+36 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.69s

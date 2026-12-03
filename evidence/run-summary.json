@@ -3,160 +3,298 @@
  "requested": 5,
  "built": [
   {
-   "id": "bytesize-param-type",
-   "axis": "parameter-type",
-   "task_dir": "tasks\\click-cf19179\\bytesize-param-type",
+   "id": "mutually-exclusive-group",
+   "axis": "option-behavior",
+   "change_kind": "new-decorator",
+   "difficulty": "hard",
+   "extension_point": "new",
+   "task_dir": "tasks/click-cf19179/mutually-exclusive-group",
    "lists": {
-    "task": "bytesize-param-type",
-    "fail_to_pass": 76,
+    "task": "mutually-exclusive-group",
+    "fail_to_pass": 35,
     "pass_to_pass": 2435,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
-   "mutation_score": 1.0,
-   "llm_cost_usd": 0.0,
-   "seconds": 260
-  },
-  {
-   "id": "option-requires-if",
-   "axis": "option-rules",
-   "task_dir": "tasks\\click-cf19179\\option-requires-if",
-   "lists": {
-    "task": "option-requires-if",
-    "fail_to_pass": 34,
-    "pass_to_pass": 2435,
-    "runs_each": 3
+   "mutation": {
+    "total": 90,
+    "killed": 90,
+    "score": 1.0,
+    "eligible": 90,
+    "capped": false
    },
-   "nop": 0.0,
-   "oracle": 1.0,
-   "mutation_score": 0.926,
-   "llm_cost_usd": 0.9411,
-   "seconds": 441
-  },
-  {
-   "id": "commands-help-sections",
-   "axis": "group-behavior",
-   "task_dir": "tasks\\click-cf19179\\commands-help-sections",
-   "lists": {
-    "task": "commands-help-sections",
-    "fail_to_pass": 26,
-    "pass_to_pass": 2435,
-    "runs_each": 3
+   "mutation_survivor_classes": {},
+   "patch": {
+    "files": [
+     "CHANGES.md",
+     "docs/api.md",
+     "docs/options.md",
+     "src/click/__init__.py",
+     "src/click/core.py",
+     "src/click/decorators.py"
+    ],
+    "changed_lines": 157,
+    "source_files": [
+     "src/click/__init__.py",
+     "src/click/core.py",
+     "src/click/decorators.py"
+    ],
+    "source_changed_lines": 121
    },
-   "nop": 0.0,
-   "oracle": 1.0,
-   "mutation_score": 1.0,
-   "llm_cost_usd": 0.5132,
-   "seconds": 341
+   "instruction_chars": 5811,
+   "solver_rounds": 3,
+   "llm_cost_usd": 1.1459,
+   "seconds": 593
   },
   {
-   "id": "echo-table",
-   "axis": "output-utils",
-   "task_dir": "tasks\\click-cf19179\\echo-table",
+   "id": "group-aliases",
+   "axis": "command-groups",
+   "change_kind": "new-keyword",
+   "difficulty": "hard",
+   "extension_point": "click.core.Group",
+   "task_dir": "tasks/click-cf19179/group-aliases",
    "lists": {
-    "task": "echo-table",
-    "fail_to_pass": 29,
-    "pass_to_pass": 2435,
-    "runs_each": 3
-   },
-   "nop": 0.0,
-   "oracle": 1.0,
-   "mutation_score": 0.882,
-   "llm_cost_usd": 0.2456,
-   "seconds": 307
-  },
-  {
-   "id": "help-option-groups",
-   "axis": "help-rendering",
-   "task_dir": "tasks\\click-cf19179\\help-option-groups",
-   "lists": {
-    "task": "help-option-groups",
-    "fail_to_pass": 23,
+    "task": "group-aliases",
+    "fail_to_pass": 37,
     "pass_to_pass": 2436,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
-   "mutation_score": 1.0,
-   "llm_cost_usd": 1.2777,
-   "seconds": 475
+   "mutation": {
+    "total": 97,
+    "killed": 96,
+    "score": 0.99,
+    "eligible": 97,
+    "capped": false
+   },
+   "mutation_survivor_classes": {
+    "real-gap": 1
+   },
+   "patch": {
+    "files": [
+     "CHANGES.md",
+     "docs/commands-and-groups.md",
+     "src/click/core.py"
+    ],
+    "changed_lines": 195,
+    "source_files": [
+     "src/click/core.py"
+    ],
+    "source_changed_lines": 164
+   },
+   "instruction_chars": 5270,
+   "solver_rounds": 2,
+   "llm_cost_usd": 1.1184,
+   "seconds": 717
+  },
+  {
+   "id": "path-extensions",
+   "axis": "parameter-types",
+   "change_kind": "parsing-rule",
+   "difficulty": "easy",
+   "extension_point": "click.types.Path",
+   "task_dir": "tasks/click-cf19179/path-extensions",
+   "lists": {
+    "task": "path-extensions",
+    "fail_to_pass": 50,
+    "pass_to_pass": 2435,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation": {
+    "total": 73,
+    "killed": 70,
+    "score": 0.959,
+    "eligible": 73,
+    "capped": false
+   },
+   "mutation_survivor_classes": {
+    "equivalent": 2,
+    "real-gap": 1
+   },
+   "patch": {
+    "files": [
+     "CHANGES.md",
+     "docs/parameter-types.md",
+     "src/click/types.py"
+    ],
+    "changed_lines": 100,
+    "source_files": [
+     "src/click/types.py"
+    ],
+    "source_changed_lines": 81
+   },
+   "instruction_chars": 4079,
+   "solver_rounds": 1,
+   "llm_cost_usd": 0.5671,
+   "seconds": 492
+  },
+  {
+   "id": "runner-assert-helpers",
+   "axis": "testing-applications",
+   "change_kind": "testing-support",
+   "difficulty": "easy",
+   "extension_point": "click.testing.Result",
+   "task_dir": "tasks/click-cf19179/runner-assert-helpers",
+   "lists": {
+    "task": "runner-assert-helpers",
+    "fail_to_pass": 36,
+    "pass_to_pass": 2435,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation": {
+    "total": 69,
+    "killed": 67,
+    "score": 0.971,
+    "eligible": 69,
+    "capped": false
+   },
+   "mutation_survivor_classes": {
+    "real-gap": 2
+   },
+   "patch": {
+    "files": [
+     "CHANGES.md",
+     "docs/testing.md",
+     "src/click/testing.py"
+    ],
+    "changed_lines": 134,
+    "source_files": [
+     "src/click/testing.py"
+    ],
+    "source_changed_lines": 106
+   },
+   "instruction_chars": 4256,
+   "solver_rounds": 1,
+   "llm_cost_usd": 0.2816,
+   "seconds": 376
+  },
+  {
+   "id": "prompt-choice-menu",
+   "axis": "interactive-prompts",
+   "change_kind": "new-function",
+   "difficulty": "medium",
+   "extension_point": "new",
+   "task_dir": "tasks/click-cf19179/prompt-choice-menu",
+   "lists": {
+    "task": "prompt-choice-menu",
+    "fail_to_pass": 33,
+    "pass_to_pass": 2435,
+    "runs_each": 3
+   },
+   "nop": 0.0,
+   "oracle": 1.0,
+   "mutation": {
+    "total": 64,
+    "killed": 64,
+    "score": 1.0,
+    "eligible": 64,
+    "capped": false
+   },
+   "mutation_survivor_classes": {},
+   "patch": {
+    "files": [
+     "CHANGES.md",
+     "docs/prompts.md",
+     "src/click/__init__.py",
+     "src/click/termui.py"
+    ],
+    "changed_lines": 88,
+    "source_files": [
+     "src/click/__init__.py",
+     "src/click/termui.py"
+    ],
+    "source_changed_lines": 71
+   },
+   "instruction_chars": 4497,
+   "solver_rounds": 5,
+   "llm_cost_usd": 0.6757,
+   "seconds": 510
   }
  ],
  "log": [
   {
-   "id": "bytesize-param-type",
-   "status": "built",
-   "mutation_score": 1.0,
-   "llm_cost_usd": 0.0,
-   "seconds": 260
-  },
-  {
-   "id": "option-requires-if",
-   "status": "built",
-   "mutation_score": 0.926,
-   "llm_cost_usd": 0.9411,
-   "seconds": 441
-  },
-  {
-   "id": "group-default-command",
+   "id": "byte-size-type",
    "status": "failed",
-   "reason": "Rejected: reference solution did not converge: {\"round\": 5, \"disputes\": [\"test_command_path_and_envvar_prefix_and_default_map: the test prints `f\\\"{ctx.command_path} {ctx.info_name}\\\"` and expects `cli run x=5`. The contract gives `command_path == \\\"cli run\\\"` and `info_name == \\\"run\\\"`, so a faithful implementation prints `cli run run x=5`.\", \"test_invoke_without_command_runs_group_once_and_result_callback: the test counts `\\\"run\\\\n\\\"` in the"
+   "reason": "Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{\"test\": \"test_invalid_text\", \"asserts\": \"The text \\\"1 K B\\\" is invalid, and \\\"1 K\\\" and \\\"1KBB\\\" are rejected with the exact message `'<text>' is not a valid size.`\", \"missing_or_conflicting\": \"The description lists K, KBB, K B and PB as invalid and gives the message format, but the inputs here ar"
   },
   {
-   "id": "default-map-from-json-file",
+   "id": "mutually-exclusive-group",
+   "status": "built",
+   "llm_cost_usd": 1.1459,
+   "seconds": 593,
+   "mutation_score": 1.0
+  },
+  {
+   "id": "group-aliases",
+   "status": "built",
+   "llm_cost_usd": 1.1184,
+   "seconds": 717,
+   "mutation_score": 0.99
+  },
+  {
+   "id": "duration-type",
    "status": "failed",
-   "reason": "Rejected: instruction still leaves test assertions unpinned after revisions"
+   "reason": "Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{\"test\": \"test_no_inference_from_timedelta_default\", \"asserts\": \"The type inferred from a timedelta default is not a Duration, and its class name is not 'Duration'.\", \"missing_or_conflicting\": \"The description says Duration is not inferred from a timedelta default, but not which type is inferred in"
   },
   {
-   "id": "commands-help-sections",
-   "status": "built",
-   "mutation_score": 1.0,
-   "llm_cost_usd": 0.5132,
-   "seconds": 341
+   "id": "progress-bar-rate",
+   "status": "failed",
+   "reason": "Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{\"test\": \"test_finished_bar_keeps_rate_and_hides_eta\", \"asserts\": \"After bar.finish(), format_progress_line() == \\\"2.0/s\\\" with pos=10, avg=[0.5], show_eta=True\", \"missing_or_conflicting\": \"finish() in existing click may reset or alter state (e.g. sets finished, eta_known). The description says a f"
   },
   {
-   "id": "echo-table",
-   "status": "built",
-   "mutation_score": 0.882,
-   "llm_cost_usd": 0.2456,
-   "seconds": 307
+   "id": "completion-cache-help",
+   "status": "failed",
+   "reason": "Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: the description reads like an implementation spec or a test list in these places:\n- prescribes a regular expression: \"- **Matching:** a key matches if it starts with the text typed so far, and by default case matters. With `case_sensitive=False`, the key and the typed text are \"\nRewrite those parts as user-visible behaviour (what a user calls and observes), or remove them."
   },
   {
-   "id": "help-option-groups",
+   "id": "path-extensions",
    "status": "built",
-   "mutation_score": 1.0,
-   "llm_cost_usd": 1.2777,
-   "seconds": 475
+   "llm_cost_usd": 0.5671,
+   "seconds": 492,
+   "mutation_score": 0.959
+  },
+  {
+   "id": "runner-assert-helpers",
+   "status": "built",
+   "llm_cost_usd": 0.2816,
+   "seconds": 376,
+   "mutation_score": 0.971
+  },
+  {
+   "id": "prompt-choice-menu",
+   "status": "built",
+   "llm_cost_usd": 0.6757,
+   "seconds": 510,
+   "mutation_score": 1.0
   }
  ],
  "diversity": {
   "tasks": [
    {
-    "id": "bytesize-param-type",
-    "axis": "parameter-type",
-    "kind": "feature",
-    "files": [
-     "src/click/types.py",
-     "src/click/__init__.py",
-     "docs/parameter-types.md",
-     "CHANGES.md"
-    ]
-   },
-   {
-    "id": "option-requires-if",
-    "axis": "option-rules",
-    "kind": "feature",
+    "id": "mutually-exclusive-group",
+    "axis": "option-behavior",
+    "change_kind": "new-decorator",
+    "extension_point": "new",
+    "difficulty": "hard",
     "files": [
      "src/click/core.py",
-     "docs/options.md",
+     "src/click/decorators.py",
+     "src/click/__init__.py",
      "CHANGES.md"
     ]
    },
    {
-    "id": "commands-help-sections",
-    "axis": "group-behavior",
-    "kind": "feature",
+    "id": "group-aliases",
+    "axis": "command-groups",
+    "change_kind": "new-keyword",
+    "extension_point": "click.core.Group",
+    "difficulty": "hard",
     "files": [
      "src/click/core.py",
      "docs/commands-and-groups.md",
@@ -164,102 +302,208 @@
     ]
    },
    {
-    "id": "echo-table",
-    "axis": "output-utils",
-    "kind": "feature",
+    "id": "path-extensions",
+    "axis": "parameter-types",
+    "change_kind": "parsing-rule",
+    "extension_point": "click.types.Path",
+    "difficulty": "easy",
     "files": [
-     "src/click/termui.py",
-     "src/click/__init__.py",
-     "docs/utils.md",
+     "src/click/types.py",
+     "docs/parameter-types.md",
      "CHANGES.md"
     ]
    },
    {
-    "id": "help-option-groups",
-    "axis": "help-rendering",
-    "kind": "feature",
+    "id": "runner-assert-helpers",
+    "axis": "testing-applications",
+    "change_kind": "testing-support",
+    "extension_point": "click.testing.Result",
+    "difficulty": "easy",
     "files": [
-     "src/click/core.py",
-     "docs/documentation.md",
+     "src/click/testing.py",
+     "docs/testing.md",
+     "CHANGES.md"
+    ]
+   },
+   {
+    "id": "prompt-choice-menu",
+    "axis": "interactive-prompts",
+    "change_kind": "new-function",
+    "extension_point": "new",
+    "difficulty": "medium",
+    "files": [
+     "src/click/termui.py",
+     "src/click/__init__.py",
+     "docs/prompts.md",
      "CHANGES.md"
     ]
    }
   ],
   "distinct_axes": 5,
-  "max_file_overlap": 0.5,
-  "max_interface_word_similarity": 0.3,
+  "distinct_change_kinds": 5,
+  "distinct_extension_points": 5,
+  "difficulties": {
+   "easy": 2,
+   "medium": 1,
+   "hard": 2
+  },
+  "source_file_use": {
+   "src/click/decorators.py": [
+    "mutually-exclusive-group"
+   ],
+   "src/click/core.py": [
+    "mutually-exclusive-group",
+    "group-aliases"
+   ],
+   "src/click/types.py": [
+    "path-extensions"
+   ],
+   "src/click/testing.py": [
+    "runner-assert-helpers"
+   ],
+   "src/click/termui.py": [
+    "prompt-choice-menu"
+   ]
+  },
+  "max_file_overlap": 0.4,
+  "max_interface_word_similarity": 0.11,
+  "pairs_judged_same_mechanic": 0,
   "pairs": [
    {
-    "a": "bytesize-param-type",
-    "b": "option-requires-if",
+    "a": "mutually-exclusive-group",
+    "b": "group-aliases",
+    "file_overlap": 0.4,
+    "interface_word_similarity": 0.05,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "One adds alternative names for subcommand lookup and listing, the other adds a validation constraint across parameters, so the capabilities and visible effects are unrelated."
+   },
+   {
+    "a": "mutually-exclusive-group",
+    "b": "path-extensions",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.07,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "One validates the value of a path against allowed endings, the other validates which combination of inputs was supplied."
+   },
+   {
+    "a": "mutually-exclusive-group",
+    "b": "runner-assert-helpers",
     "file_overlap": 0.17,
     "interface_word_similarity": 0.05,
-    "same_axis": false
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "One is test-result assertion helpers while the other is input validation of mutually exclusive parameters."
    },
    {
-    "a": "bytesize-param-type",
-    "b": "commands-help-sections",
-    "file_overlap": 0.17,
-    "interface_word_similarity": 0.04,
-    "same_axis": false
-   },
-   {
-    "a": "bytesize-param-type",
-    "b": "echo-table",
+    "a": "mutually-exclusive-group",
+    "b": "prompt-choice-menu",
     "file_overlap": 0.33,
-    "interface_word_similarity": 0.08,
-    "same_axis": false
+    "interface_word_similarity": 0.07,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "One is a validation constraint across parameters; the other is an interactive selection prompt."
    },
    {
-    "a": "bytesize-param-type",
-    "b": "help-option-groups",
-    "file_overlap": 0.17,
-    "interface_word_similarity": 0.03,
-    "same_axis": false
-   },
-   {
-    "a": "option-requires-if",
-    "b": "commands-help-sections",
-    "file_overlap": 0.5,
-    "interface_word_similarity": 0.1,
-    "same_axis": false
-   },
-   {
-    "a": "option-requires-if",
-    "b": "echo-table",
-    "file_overlap": 0.17,
+    "a": "group-aliases",
+    "b": "path-extensions",
+    "file_overlap": 0.2,
     "interface_word_similarity": 0.04,
-    "same_axis": false
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "Alias registration and name resolution is unrelated to filtering path values by suffix."
    },
    {
-    "a": "option-requires-if",
-    "b": "help-option-groups",
-    "file_overlap": 0.5,
-    "interface_word_similarity": 0.15,
-    "same_axis": false
+    "a": "group-aliases",
+    "b": "runner-assert-helpers",
+    "file_overlap": 0.2,
+    "interface_word_similarity": 0.04,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "Aliasing subcommand names is unrelated to asserting on captured test results."
    },
    {
-    "a": "commands-help-sections",
-    "b": "echo-table",
+    "a": "group-aliases",
+    "b": "prompt-choice-menu",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.07,
-    "same_axis": false
+    "interface_word_similarity": 0.05,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "Aliasing command names is unrelated to an interactive numbered selection prompt."
    },
    {
-    "a": "commands-help-sections",
-    "b": "help-option-groups",
-    "file_overlap": 0.5,
-    "interface_word_similarity": 0.3,
-    "same_axis": false
+    "a": "path-extensions",
+    "b": "runner-assert-helpers",
+    "file_overlap": 0.2,
+    "interface_word_similarity": 0.11,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "Path suffix validation of user input differs entirely from test-time result assertions."
    },
    {
-    "a": "echo-table",
-    "b": "help-option-groups",
+    "a": "path-extensions",
+    "b": "prompt-choice-menu",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.07,
-    "same_axis": false
+    "interface_word_similarity": 0.09,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "Filename suffix validation differs from interactive menu selection."
+   },
+   {
+    "a": "runner-assert-helpers",
+    "b": "prompt-choice-menu",
+    "file_overlap": 0.17,
+    "interface_word_similarity": 0.09,
+    "same_axis": false,
+    "same_change_kind": false,
+    "same_extension_point": false,
+    "model_same_core_mechanic": false,
+    "model_same_user_visible_behaviour": false,
+    "model_reason": "Test-result assertions are unrelated to an end-user selection prompt."
    }
   ]
  },
- "llm_spent_usd": 18.27089
+ "llm_this_run": {
+  "mode": "live",
+  "live_calls": 148,
+  "exact_cache_hits": 0,
+  "replay_fallbacks": 0,
+  "fallback_steps": [],
+  "ledger_lines": 148,
+  "cost_usd": 7.1876,
+  "input_tokens": 1945031,
+  "output_tokens": 329752,
+  "first_call": "2026-12-04T03:13:11",
+  "last_call": "2026-12-04T04:14:27"
+ },
+ "llm_spent_usd_all_time": 30.419898,
+ "seconds": 3994
 }

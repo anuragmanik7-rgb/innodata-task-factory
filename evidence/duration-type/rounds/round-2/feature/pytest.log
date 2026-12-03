@@ -1,0 +1,39 @@
+.................................F..............F                        [100%]
+=================================== FAILURES ===================================
+______________________ test_max_exceeded_timedelta_input _______________________
+
+    def test_max_exceeded_timedelta_input():
+        td = timedelta(days=3)
+>       msg = _fail_message(td, max=timedelta(days=9))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_duration_type.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(days=3), kwargs = {'max': datetime.timedelta(days=9)}
+excinfo = <ExceptionInfo for raises contextmanager>
+
+    def _fail_message(value, **kwargs):
+>       with pytest.raises(click.BadParameter) as excinfo:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'click.exceptions.BadParameter'>
+
+tests/test_duration_type.py:15: Failed
+________________________ test_existing_types_unchanged _________________________
+
+    def test_existing_types_unchanged():
+        assert click.INT.to_info_dict() == {"param_type": "Int", "name": "integer"}
+        assert repr(click.STRING) == "STRING"
+        assert click.Choice(["a"]).to_info_dict()["name"] == "choice"
+>       assert "max" not in click.IntRange(0, 5).to_info_dict()
+E       AssertionError: assert 'max' not in {'clamp': False, 'max': 5, 'max_open': False, 'min': 0, ...}
+E        +  where {'clamp': False, 'max': 5, 'max_open': False, 'min': 0, ...} = to_info_dict()
+E        +    where to_info_dict = <IntRange 0<=x<=5>.to_info_dict
+E        +      where <IntRange 0<=x<=5> = <class 'click.types.IntRange'>(0, 5)
+E        +        where <class 'click.types.IntRange'> = click.IntRange
+
+tests/test_duration_type.py:233: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_duration_type.py::test_max_exceeded_timedelta_input - Faile...
+FAILED tests/test_duration_type.py::test_existing_types_unchanged - Assertion...
+2 failed, 47 passed in 0.13s

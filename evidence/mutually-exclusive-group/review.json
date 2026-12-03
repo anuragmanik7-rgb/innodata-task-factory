@@ -1,0 +1,18 @@
+[
+ {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_command_twice_no_duplicate",
+    "asserts": "After click.command()(f) is called twice on the same function, the first command has the set and the second command has exclusive_sets == [] (the declaration is consumed from the function).",
+    "missing_or_conflicting": "The description says only that applying @command twice must not duplicate entries. It does not say the second resulting command is empty, and an implementation that gives both commands the set would be equally valid. The test pins the second command's state, which is incidental to how the carry-over is implemented.",
+    "resolution": "drop",
+    "suggestion": "Remove the assertion `cmd2.exclusive_sets == []`. Keep only the check that `cmd.exclusive_sets` contains a single entry with no duplicates."
+   }
+  ]
+ },
+ {
+  "verdict": "ok",
+  "gaps": []
+ }
+]

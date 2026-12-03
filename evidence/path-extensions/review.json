@@ -1,0 +1,71 @@
+[
+ {
+  "verdict": "revise",
+  "gaps": [],
+  "leak": "the description reads like an implementation spec or a test list in these places:\n- prescribes a regular expression: \"- Not included: glob or regex patterns, MIME checks, shell-completion filtering, changes to `click.File`, or changes to metavar, help text or `repr`.\"\n- has 15 bullet points; group related rules (a feature request, not a list of test cases)\nRewrite those parts as user-visible behaviour (what a user calls and observes), or remove them."
+ },
+ {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_invalid_suffix",
+    "asserts": "For bad values like 5 and None, the ValueError message equals `Invalid suffix 5: ...` / `Invalid suffix None: ...`; also \"\" and \".\" are rejected",
+    "missing_or_conflicting": "Description says each suffix must be a str starting with '.' and longer than one character, with the repr of the first offending item. That covers these cases. However, a bare str '' passed as `suffixes=['']` is fine, while the empty-string iterable case (suffixes='') is not specified as None or an error.",
+    "resolution": "drop",
+    "suggestion": "No change needed for the listed cases; just avoid testing suffixes='' as a bare string."
+   },
+   {
+    "test": "test_checked_before_existence",
+    "asserts": "The final assertion that a missing file with a wrong suffix and no exists flag gets a message containing 'must end with'",
+    "missing_or_conflicting": "Pinned by the Ordering rule (missing file, wrong suffix, exists=False). No gap.",
+    "resolution": "drop",
+    "suggestion": "No change needed."
+   },
+   {
+    "test": "test_directory_with_dir_okay_false",
+    "asserts": "The message contains 'is a directory' and does not contain 'must end with'",
+    "missing_or_conflicting": "The description says the existing 'is a directory' error appears, but the exact wording is not quoted. The negative assertion on 'must end with' is an absence-of-words check.",
+    "resolution": "drop",
+    "suggestion": "Assert only that BadParameter is raised for an existing directory with dir_okay=False, and drop the 'is a directory' and absence-of-words assertions."
+   },
+   {
+    "test": "test_good_suffix_then_normal_checks",
+    "asserts": "The message contains 'does not exist'",
+    "missing_or_conflicting": "The existing Path message wording is not quoted in the description, though the description says the value goes through the normal checks unchanged.",
+    "resolution": "drop",
+    "suggestion": "Only assert that BadParameter is raised for a missing file with a good suffix."
+   },
+   {
+    "test": "test_unchanged_behaviour",
+    "asserts": "The message contains 'does not exist'",
+    "missing_or_conflicting": "This is existing upstream behaviour, so it is pinned by the compatibility statement. No gap.",
+    "resolution": "drop",
+    "suggestion": "No change needed."
+   },
+   {
+    "test": "test_multiple_first_failing",
+    "asserts": "The output contains 'b.txt' and not 'c.md'",
+    "missing_or_conflicting": "Pinned by 'the first failure raises' together with the filename formatting.",
+    "resolution": "drop",
+    "suggestion": "No change needed."
+   }
+  ]
+ },
+ {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_invalid_suffix",
+    "asserts": "Non-string items (5, None) raise ValueError rather than TypeError or other errors; \".\" and \"\" also raise ValueError.",
+    "missing_or_conflicting": "The description says each suffix must be a str starting with '.' and longer than one character, and that ValueError is raised otherwise. That does cover non-str items, '.' and ''. A competent engineer could still hit AttributeError by calling startswith on 5 or None.",
+    "resolution": "drop",
+    "suggestion": "The description already states ValueError for any invalid item. Keep the test as it is, or drop the 5 and None cases if they are considered a restatement of the rule."
+   }
+  ],
+  "note": "Only one borderline gap was found; the rest of the tests are pinned by the description."
+ },
+ {
+  "verdict": "ok",
+  "gaps": []
+ }
+]

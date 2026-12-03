@@ -1,28 +1,93 @@
 {
  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
  "upstream_ref": "origin/main",
- "proposed": 15,
+ "areas": [
+  "parameter-types",
+  "option-behavior",
+  "command-groups",
+  "help-rendering",
+  "error-reporting",
+  "shell-completion",
+  "interactive-prompts",
+  "progress-and-output",
+  "testing-applications",
+  "file-and-environment-handling"
+ ],
+ "proposed": 34,
  "accepted": [
   {
-   "id": "bytesize-param-type",
-   "title": "ByteSize parameter type for human-readable sizes",
-   "axis": "parameter-type",
+   "id": "byte-size-type",
+   "title": "Byte size parameter type",
+   "axis": "parameter-types",
    "kind": "feature",
-   "summary": "Adds a ByteSize ParamType that parses strings like '10KB', '1.5MiB' or '2g' into an integer number of bytes, with optional min/max bounds. Users no longer need custom callbacks for size options.",
-   "interface": "class click.ByteSize(ParamType[int]) with __init__(self, min: int | None = None, max: int | None = None, binary: bool = False); name = 'bytesize'. Re-exported as click.ByteSize and click.BYTESIZE singleton is NOT added. Parsing: optional whitespace, a number (int or decimal), optional unit (case-insensitive) in B, K, KB, M, MB, G, GB, T, TB, KiB, MiB, GiB, TiB (also single letters k/m/g/t). Decimal units (KB, MB...) are powers of 1000 and KiB/MiB... powers of 1024; a bare single letter K/M/G/T uses 1024 when binary=True else 1000. No unit means bytes. Result is int (fractional bytes are truncated via int()). Failure message: \"'{value}' is not a valid byte size.\" Bound failure: \"{bytes} bytes is not in the range ...\" see behaviors.",
+   "change_kind": "new-type",
+   "mechanic": "Parse a number followed by a unit suffix into a base integer quantity using a suffix table.",
+   "extension_point": "new",
+   "closest_existing": "click.IntRange parses plain integers with bounds; the new type parses suffixed strings such as '10MB' into byte counts, which no existing type does.",
+   "summary": "Users can declare options like --max-size 10MB and receive an integer number of bytes. Optional bounds and binary or decimal interpretation are supported.",
+   "interface": "class click.types.ByteSize(ParamType[int]) re-exported as click.ByteSize; ByteSize(binary: bool=False, min: int|None=None, max: int|None=None); name='bytesize'; metavar 'SIZE'. Accepts '<number><unit>' with optional whitespace and case-insensitive units B, KB, MB, GB, TB (decimal 1000 powers) or, when binary=True, 1024 powers (KB means 1024). Also accepts KiB/MiB/GiB/TiB always as 1024 powers.",
    "behaviors": [
-    "'10' converts to 10",
-    "'10KB' converts to 10000 and '10KiB' converts to 10240",
-    "'1.5MB' converts to 1500000",
-    "unit matching is case-insensitive: '2gib' == 2147483648",
-    "whitespace between number and unit is allowed ('5 MB')",
-    "bare 'K' is 1000 with binary=False and 1024 with binary=True",
-    "an int value passed directly is returned unchanged",
-    "invalid text like 'abc' or '5XB' fails with \"'abc' is not a valid byte size.\"",
-    "negative numbers such as '-5KB' fail with the same invalid message",
-    "min=1000: '999' fails with message \"999 bytes is less than the minimum of 1000 bytes.\"",
-    "max=2000: '3KB' fails with message \"3000 bytes is greater than the maximum of 2000 bytes.\"",
-    "get_metavar returns 'SIZE' and to_info_dict includes min, max, binary"
+    "'512' with no unit yields 512",
+    "'1KB' yields 1000 with binary=False",
+    "'1KB' yields 1024 with binary=True",
+    "'1KiB' yields 1024 regardless of binary",
+    "'1.5MB' yields 1500000 (fractions allowed, result truncated to int)",
+    "units are case-insensitive: '2gb' equals '2GB'",
+    "whitespace between number and unit is allowed: '3 MB'",
+    "negative values fail with message \"'-1MB' is not a valid size.\"",
+    "unknown unit 'XB' fails with message \"'5XB' is not a valid size.\"",
+    "min/max violation fails with \"'1B' is smaller than the minimum of 1KB.\" style message using the original text bounds converted to bytes: \"1B is below the minimum of 1000 bytes.\"",
+    "an int input value passes through unchanged",
+    "to_info_dict includes param_type 'ByteSize' with binary, min, max keys"
+   ],
+   "affected_files": [
+    "src/click/types.py",
+    "src/click/__init__.py",
+    "docs/parameter-types.md",
+    "docs/api.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "ByteSize",
+    "bytesize",
+    "MiB_UNITS"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "ByteSize",
+     "bytesize",
+     "MiB_UNITS"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "duration-type",
+   "title": "Duration parameter type",
+   "axis": "parameter-types",
+   "kind": "feature",
+   "change_kind": "new-type",
+   "mechanic": "Parse compound tokens of number-plus-letter segments and sum them into a timedelta.",
+   "extension_point": "new",
+   "closest_existing": "click.DateTime parses absolute timestamps via strptime formats; the new type parses relative compound spans like '1h30m' into timedelta.",
+   "summary": "Lets options accept human durations such as '2d4h' and receive a datetime.timedelta.",
+   "interface": "class click.types.Duration(ParamType[timedelta]) exported as click.Duration; Duration(max: timedelta|None=None); name 'duration'. Segments: <int><unit> with units w,d,h,m,s; units must appear in descending order, each at most once.",
+   "behaviors": [
+    "'90s' gives timedelta(seconds=90)",
+    "'1h30m' gives 5400 seconds",
+    "'1w2d' gives 9 days",
+    "order violation '30m1h' fails with \"'30m1h' is not a valid duration.\"",
+    "duplicate unit '1h1h' fails",
+    "bare number '45' fails with a message mentioning 'unit required'",
+    "empty string fails",
+    "uppercase units are rejected",
+    "max exceeded fails with \"'2d' exceeds the maximum duration of 1d.\" where max is formatted by a canonical formatter",
+    "timedelta input passes through",
+    "metavar is 'DURATION'",
+    "zero '0s' is accepted"
    ],
    "affected_files": [
     "src/click/types.py",
@@ -31,14 +96,16 @@
     "CHANGES.md"
    ],
    "check_terms": [
-    "ByteSize",
-    "bytesize"
+    "DurationParamType",
+    "format_duration_text",
+    "unit required"
    ],
    "difficulty": "medium",
    "novelty": {
     "terms": [
-     "ByteSize",
-     "bytesize"
+     "DurationParamType",
+     "format_duration_text",
+     "unit required"
     ],
     "novel": true,
     "clashes": [],
@@ -46,25 +113,71 @@
    }
   },
   {
-   "id": "option-requires-if",
-   "title": "requires_if / forbids conditional option rules",
-   "axis": "option-rules",
-   "kind": "feature",
-   "summary": "Lets an Option declare other options it requires when it is given, and options it conflicts with. This removes hand-written validation callbacks for dependent options.",
-   "interface": "Option.__init__ gains keyword arguments `needs_options: Sequence[str] | None = None` and `conflicts_with_options: Sequence[str] | None = None`, holding parameter names (the Python identifiers). Rules are checked in Command.parse_args after all parameters are processed, only for options whose value source is COMMANDLINE (or ENVIRONMENT). Errors are UsageError. needs message: \"Option '--a' requires '--b'.\" conflict message: \"Option '--a' cannot be used together with '--b'.\" Option hints use get_error_hint-like first long name.",
+   "id": "choice-prefix-match",
+   "title": "Unambiguous prefix matching for Choice",
+   "axis": "parameter-types",
+   "kind": "behavior_change",
+   "change_kind": "new-keyword",
+   "mechanic": "Resolve a partial input to the unique candidate it is a prefix of.",
+   "extension_point": "click.types.Choice",
+   "closest_existing": "Choice.case_sensitive relaxes case only; Group token normalization works on commands. This allows abbreviated choice values.",
+   "summary": "Choice(..., allow_prefix=True) accepts a unique prefix of a choice, returning the full choice.",
+   "interface": "Choice(choices, case_sensitive=True, allow_prefix=False). to_info_dict adds 'allow_prefix'.",
    "behaviors": [
-    "if --a needs_options=['b'] and --a is given without --b, exits code 2 with \"Option '--a' requires '--b'.\"",
-    "if both given, command runs normally",
-    "if --a is not given, requirement is not checked",
-    "a default value on --a does not trigger the rule (only COMMANDLINE/ENVIRONMENT sources)",
-    "a value for --b from its default does not satisfy the requirement; it must come from COMMANDLINE or ENVIRONMENT",
-    "conflicts_with_options=['b'] errors when both given with \"Option '--a' cannot be used together with '--b'.\"",
-    "conflict is reported once even when both options declare each other",
-    "unknown names in either list raise TypeError at command construction time on first get_params/parse: \"Option '--a' refers to unknown parameter 'zzz'.\"",
-    "multiple missing requirements are reported in declaration order, only the first is raised",
-    "to_info_dict of the option includes needs_options and conflicts_with_options as lists",
-    "the rule is not enforced when resilient_parsing is True",
-    "help output is unchanged"
+    "exact match always wins even if it prefixes another choice",
+    "unique prefix 'ver' resolves to 'verbose'",
+    "ambiguous prefix fails with \"'s' is ambiguous; it matches: silent, slow.\" (sorted)",
+    "no match falls back to the normal invalid choice message",
+    "works with case_sensitive=False",
+    "default False leaves behaviour unchanged",
+    "returns the original choice object for enum/non-str choices",
+    "empty string is not treated as a prefix",
+    "info dict has allow_prefix key",
+    "shell completion behaviour unchanged"
+   ],
+   "affected_files": [
+    "src/click/types.py",
+    "docs/parameter-types.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "allow_prefix",
+    "is ambiguous; it matches"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "allow_prefix",
+     "is ambiguous; it matches"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "option-requires",
+   "title": "Option dependency declarations",
+   "axis": "option-behavior",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "Validate that supplying one parameter implies other parameters were supplied.",
+   "extension_point": "click.core.Option",
+   "closest_existing": "Parameter.required demands a value unconditionally; this makes requirement conditional on another option being given.",
+   "summary": "Option(requires=['other']) fails if the option was set from the command line but listed options were not provided.",
+   "interface": "Option(..., needs_params: Sequence[str]|None=None). Names are parameter names (as in kwargs). Error raised is UsageError subclass behaviours via BadOptionUsage.",
+   "behaviors": [
+    "no error when the option is not supplied",
+    "error when supplied and a needed param has source DEFAULT or none",
+    "needed param supplied via environment satisfies",
+    "needed param supplied via default_map satisfies",
+    "message: \"Option '--a' requires '--b'.\"",
+    "multiple missing needs are listed comma separated in declared order",
+    "unknown needed name raises TypeError at command-construction time with \"needs_params refers to unknown parameter 'x'\" at parse time",
+    "value from DEFAULT of the option itself does not trigger checks",
+    "help text appends '(needs: --b)' to the option's help",
+    "info dict includes needs_params",
+    "exit code 2"
    ],
    "affected_files": [
     "src/click/core.py",
@@ -72,14 +185,14 @@
     "CHANGES.md"
    ],
    "check_terms": [
-    "needs_options",
-    "conflicts_with_options"
+    "needs_params",
+    "needs: --"
    ],
    "difficulty": "medium",
    "novelty": {
     "terms": [
-     "needs_options",
-     "conflicts_with_options"
+     "needs_params",
+     "needs: --"
     ],
     "novel": true,
     "clashes": [],
@@ -87,24 +200,121 @@
    }
   },
   {
-   "id": "group-default-command",
-   "title": "Group default_command fallback",
-   "axis": "group-behavior",
+   "id": "mutually-exclusive-group",
+   "title": "Mutually exclusive option groups",
+   "axis": "option-behavior",
    "kind": "feature",
-   "summary": "A Group can name a default subcommand that is invoked when the first argument is not a known subcommand or when no subcommand is given. This supports CLIs like `tool file.txt` meaning `tool run file.txt`.",
-   "interface": "Group.__init__ gains `fallback_command: str | None = None`. Attribute Group.fallback_command. In Group.resolve_command, if the first token does not resolve to a command (or args empty) and fallback_command is set and resolvable via get_command, the fallback command is returned with the full original args unchanged (the unknown token is NOT consumed). Not supported with chain=True: constructing raises TypeError(\"fallback_command cannot be combined with chain=True.\").",
+   "change_kind": "new-decorator",
+   "mechanic": "Declare a set of parameters of which at most or exactly one may be given.",
+   "extension_point": "new",
+   "closest_existing": "No existing grouping of parameters; Option.flag_value lets several flags share one destination but not exclude independent options.",
+   "summary": "A command decorator declares that named parameters exclude each other, optionally requiring one.",
+   "interface": "click.exclusive_options(*names: str, required: bool=False) -> decorator applicable to Command objects or functions beneath @command; stores on Command attribute 'exclusive_sets'.",
    "behaviors": [
-    "`cli sub1 x` still invokes sub1 normally",
-    "`cli unknown a b` invokes the fallback command with args ['unknown','a','b']",
-    "`cli` with no arguments invokes the fallback command with no args (instead of no_args_is_help/usage error)",
-    "an option-looking first token such as `--flag` not known to the group is passed to the fallback when group parse leaves it as an arg (via ignore_unknown_options false, a NoSuchOption still raises at the group level)",
-    "fallback_command naming a missing command raises UsageError \"Default command 'x' is not registered.\" at resolution time",
-    "explicit `--help` on the group still shows group help",
-    "group help lists the fallback with its entry suffixed by ' [default]' in the command column's help text",
-    "info_name of the fallback context is the fallback name, and command_path uses it",
-    "chain=True combined with fallback_command raises TypeError with exact message",
-    "to_info_dict of group includes key 'fallback_command'",
-    "with invoke_without_command=True and no args, the group callback runs and the fallback is also invoked"
+    "no error when none supplied and required False",
+    "error when two supplied: \"Options are mutually exclusive: '--a', '--b'.\"",
+    "required=True with none supplied: \"One of the following is required: '--a', '--b'.\"",
+    "defaults and environment values do not count as supplied except command line",
+    "multiple decorators stack and each checked",
+    "unknown name raises TypeError during decoration/parse",
+    "works with arguments by name",
+    "error is UsageError with exit code 2",
+    "checked after all params processed so eager help works",
+    "reports in declared order",
+    "Command.to_info_dict includes exclusive_sets list"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "src/click/decorators.py",
+    "src/click/__init__.py",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "exclusive_options",
+    "exclusive_sets",
+    "mutually exclusive:"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "exclusive_options",
+     "exclusive_sets",
+     "mutually exclusive:"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "option-envvar-file",
+   "title": "Read option values from file named by env var",
+   "axis": "file-and-environment-handling",
+   "kind": "feature",
+   "change_kind": "integration",
+   "mechanic": "Resolve a value indirectly by reading a file whose path is given in a companion environment variable.",
+   "extension_point": "click.core.Option",
+   "closest_existing": "Option.envvar reads the value directly from the environment; this reads it from a file path found there (secrets-file convention).",
+   "summary": "Option(envvar_file='X') also checks X_FILE style: if variable named by envvar_file is set, its file contents become the value.",
+   "interface": "Option(..., envvar_file: str|None=None). File content is read as UTF-8 and one trailing newline stripped. Priority: command line > envvar > envvar_file > default_map > default.",
+   "behaviors": [
+    "file content used when variable points to readable file",
+    "single trailing newline stripped, other whitespace preserved",
+    "command line overrides",
+    "plain envvar overrides envvar_file",
+    "missing file fails with BadParameter \"Cannot read value file 'path': ...\"",
+    "empty variable is ignored",
+    "parameter source reported as ParameterSource.ENVIRONMENT",
+    "works with type conversion (int)",
+    "multiple=True splits file content by the type's envvar splitting",
+    "show_envvar help displays '[env var file: NAME]'",
+    "info dict includes envvar_file"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/options.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "envvar_file",
+    "Cannot read value file",
+    "env var file:"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "envvar_file",
+     "Cannot read value file",
+     "env var file:"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "group-aliases",
+   "title": "Command aliases in groups",
+   "axis": "command-groups",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "Register additional names that resolve to the same subcommand and are shown together in listings.",
+   "extension_point": "click.core.Group",
+   "closest_existing": "Group.add_command(cmd, name) registers one name per call, which lists duplicates separately; aliases collapse into a single help row.",
+   "summary": "Commands can carry aliases; help lists 'name (alias1, alias2)' once.",
+   "interface": "Group.add_command(cmd, name=None, aliases: Sequence[str]=()); Group.command(..., aliases=[...]) forwarded; Group.list_commands excludes aliases; Group.get_command resolves them.",
+   "behaviors": [
+    "alias invokes same command",
+    "ctx.invoked_subcommand reports the name typed",
+    "list_commands returns only primary names",
+    "help row shows 'remove (rm, del)' ",
+    "duplicate alias against existing name raises ValueError \"Alias 'rm' conflicts with an existing command.\"",
+    "alias conflict between two commands raises ValueError",
+    "aliases work with chain=True",
+    "aliases honour token_normalize_func",
+    "NoSuchCommand suggestions don't include aliases twice",
+    "info dict of group lists aliases under 'aliases' mapping",
+    "shell completion offers aliases"
    ],
    "affected_files": [
     "src/click/core.py",
@@ -112,14 +322,14 @@
     "CHANGES.md"
    ],
    "check_terms": [
-    "fallback_command",
-    "Default command '"
+    "aliases_of",
+    "conflicts with an existing command"
    ],
-   "difficulty": "medium",
+   "difficulty": "hard",
    "novelty": {
     "terms": [
-     "fallback_command",
-     "Default command '"
+     "aliases_of",
+     "conflicts with an existing command"
     ],
     "novel": true,
     "clashes": [],
@@ -127,25 +337,70 @@
    }
   },
   {
-   "id": "help-option-groups",
-   "title": "Named help sections for options",
+   "id": "group-command-prefix",
+   "title": "Unique prefix command abbreviation",
+   "axis": "command-groups",
+   "kind": "behavior_change",
+   "change_kind": "behaviour-change",
+   "mechanic": "Resolve partial subcommand names to unique matches when enabled in context settings.",
+   "extension_point": "click.core.Group.resolve_command",
+   "closest_existing": "NoSuchCommand only suggests close matches; docs show a hand-written AliasedGroup recipe but nothing is built in.",
+   "summary": "Context setting abbreviate_commands=True lets users type 'ins' for 'install'.",
+   "interface": "Context(abbreviate_commands: bool=False) inherited by child contexts; accepted via context_settings.",
+   "behaviors": [
+    "unique prefix resolves",
+    "exact name wins over longer matches",
+    "ambiguous prefix raises UsageError \"Ambiguous command 'in': could be install, init.\"",
+    "off by default",
+    "inherited by subgroups",
+    "ctx.invoked_subcommand reports the full resolved name",
+    "works under token_normalize_func",
+    "no match falls back to NoSuchCommand",
+    "to_info_dict of Context includes abbreviate_commands",
+    "chain mode resolves each segment"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/commands-and-groups.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "abbreviate_commands",
+    "Ambiguous command"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "abbreviate_commands",
+     "Ambiguous command"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "help-sections",
+   "title": "Option help sections",
    "axis": "help-rendering",
    "kind": "feature",
-   "summary": "Options can be assigned to a named help section so the help page splits the Options block into several headed sections. This organises large CLIs.",
-   "interface": "Option.__init__ gains `help_section: str | None = None`. Command.format_options renders options with help_section None under 'Options:' first, then one section per distinct section name in order of first appearance, with heading equal to the name plus ':' (e.g. 'Network options:'). Hidden options are skipped. The help option itself stays in 'Options:'. Arguments are unaffected. Group.format_options keeps commands section after all option sections.",
+   "change_kind": "rendering",
+   "mechanic": "Group parameters under custom headings in generated help.",
+   "extension_point": "click.core.Command.format_options",
+   "closest_existing": "format_options emits a single 'Options' list (and Positional arguments); no way to sectionize it.",
+   "summary": "Options can specify section='Network' and help displays a separate heading per section in first-seen order.",
+   "interface": "Option(..., help_section: str|None=None). Unsectioned options stay under 'Options'. Heading text is the section string followed by ':' via formatter.section.",
    "behaviors": [
-    "options without help_section appear under 'Options:' as before",
-    "an option with help_section='Network options' appears under heading 'Network options:'",
-    "sections ordered by first appearance in parameter declaration order",
-    "within a section options keep declaration order",
-    "a section whose options are all hidden is omitted",
-    "--help is listed under 'Options:' even when other options are sectioned",
-    "if every option is sectioned, 'Options:' still appears containing only --help",
-    "column widths are computed per section independently",
-    "to_info_dict of Option includes 'help_section'",
-    "the same section name used by non-adjacent options merges them in one section",
-    "empty-string help_section raises ValueError(\"help_section must not be empty.\")",
-    "Group help lists commands after sectioned options"
+    "sectioned options appear under their own heading",
+    "'Options' appears first with unsectioned options",
+    "sections ordered by first appearance",
+    "hidden options are omitted and empty sections not printed",
+    "help option remains under Options",
+    "commands with no sections render identically to before",
+    "section title with whitespace trimmed",
+    "empty string raises ValueError at Option creation",
+    "info dict includes help_section",
+    "width wrapping applies per section alignment independently"
    ],
    "affected_files": [
     "src/click/core.py",
@@ -154,13 +409,13 @@
    ],
    "check_terms": [
     "help_section",
-    "must not be empty."
+    "help_sections_order"
    ],
    "difficulty": "medium",
    "novelty": {
     "terms": [
      "help_section",
-     "must not be empty."
+     "help_sections_order"
     ],
     "novel": true,
     "clashes": [],
@@ -168,25 +423,158 @@
    }
   },
   {
-   "id": "prompt-max-attempts",
-   "title": "Limit retries in prompt and Option prompts",
-   "axis": "prompting",
+   "id": "help-examples",
+   "title": "Examples section in help",
+   "axis": "help-rendering",
    "kind": "feature",
-   "summary": "Adds a cap on how many invalid answers click.prompt accepts before aborting, so scripts feeding bad input do not loop until EOF.",
-   "interface": "click.prompt gains keyword `max_attempts: int | None = None`; Option gains `prompt_max_attempts: int | None = None` that passes through. When the number of invalid answers (value_proc raising UsageError, or confirmation mismatch) reaches max_attempts, raise click.exceptions.TooManyAttempts?? NO: raise click.UsageError(\"Too many invalid attempts (N).\") where N is max_attempts. max_attempts must be >= 1 else ValueError(\"max_attempts must be at least 1.\"). Each invalid answer still prints its error message before the next attempt except the last one, which only raises.",
+   "change_kind": "new-keyword",
+   "mechanic": "Render a list of verbatim usage examples as a dedicated help section.",
+   "extension_point": "click.core.Command",
+   "closest_existing": "Command.epilog prints free text after options; examples get a heading, prefix and fixed indentation without rewrapping.",
+   "summary": "Commands accept an examples list rendered under 'Examples:' before the epilog.",
+   "interface": "Command(..., examples: Sequence[str|tuple[str,str]]|None=None). Each item is a command line or (description, command). Rendered by format_examples(ctx, formatter) called after format_options.",
    "behaviors": [
-    "max_attempts=None keeps infinite retry behaviour",
-    "with max_attempts=3 and three invalid inputs, UsageError 'Too many invalid attempts (3).' is raised",
-    "a valid answer on the 3rd attempt is returned",
-    "error messages 'Error: ...' are echoed for the first two invalid answers only",
-    "empty input with no default does not count as an attempt (it re-prompts)",
-    "confirmation_prompt mismatches count as one attempt each, printing 'Error: The two entered values do not match.' except on last",
-    "max_attempts=0 raises ValueError with exact message",
-    "Option(prompt=True, prompt_max_attempts=2) exits with code 2 and 'Error: Too many invalid attempts (2).' on stderr",
-    "EOF during prompt still raises Abort",
-    "max_attempts=1 with a bad answer raises immediately with no 'Error:' echo",
-    "default value used on empty input does not count as an attempt",
-    "to_info_dict of Option includes 'prompt_max_attempts'"
+    "section titled 'Examples' appears after options before epilog",
+    "plain string rendered indented, prefixed with '$ '",
+    "tuple renders description line then the command line",
+    "long lines are not wrapped",
+    "no section when empty or None",
+    "prog name placeholder '{prog}' replaced with ctx.command_path",
+    "groups support it too",
+    "included in info dict",
+    "deprecated commands still show examples",
+    "non-str items raise TypeError at init"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/documentation.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "format_examples",
+    "examples_rows"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "format_examples",
+     "examples_rows"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "usage-error-hints",
+   "title": "Error exit-code mapping for exceptions",
+   "axis": "error-reporting",
+   "kind": "feature",
+   "change_kind": "behaviour-change",
+   "mechanic": "Map exception types to exit codes and messages via a registry consulted when a command fails.",
+   "extension_point": "click.core.Command.main",
+   "closest_existing": "ClickException.exit_code is a per-class attribute; this maps arbitrary non-Click exceptions to clean errors without wrapping callbacks.",
+   "summary": "Apps register handlers so e.g. FileNotFoundError prints 'Error: ...' and exits 3 instead of tracebacks.",
+   "interface": "Command.error_handlers: dict[type[BaseException], tuple[int, str|None]] set via Command(..., error_map=mapping). Message None uses str(exc). In standalone mode prints 'Error: <message>' to stderr and exits with the code.",
+   "behaviors": [
+    "mapped exception exits with mapped code",
+    "message printed to stderr prefixed 'Error: '",
+    "None message uses str(exc)",
+    "subclass of a mapped class matches, most specific class wins",
+    "unmapped exceptions propagate unchanged",
+    "ClickException and Abort/Exit not intercepted",
+    "standalone_mode=False re-raises original exception",
+    "error_map also respected via context_settings? no: only command-level",
+    "CliRunner result exit_code equals mapped code",
+    "message may use '{exc}' placeholder replaced with str(exc)",
+    "group-level map applies to subcommand failures unless sub has its own"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/exceptions.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "error_map",
+    "error_handlers_for"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "error_map",
+     "error_handlers_for"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "completion-cache-help",
+   "title": "Dynamic completion with help from mapping",
+   "axis": "shell-completion",
+   "kind": "feature",
+   "change_kind": "new-function",
+   "mechanic": "Build a completion callback from a static mapping of values to descriptions.",
+   "extension_point": "new",
+   "closest_existing": "Parameter(shell_complete=callable) requires hand-written callbacks; Choice completes only plain values without help.",
+   "summary": "A helper creates a shell_complete callback from a dict of value to description, filtered by prefix.",
+   "interface": "click.shell_completion.complete_from_mapping(mapping: Mapping[str,str|None], case_sensitive: bool=True, sort: bool=True) -> Callable[[Context, Parameter, str], list[CompletionItem]]; re-exported nowhere else.",
+   "behaviors": [
+    "returns items whose key startswith incomplete",
+    "help attached from mapping value",
+    "None description gives no help",
+    "case_sensitive False matches ignoring case",
+    "sort True sorts by key, False preserves insertion order",
+    "empty incomplete returns all",
+    "no matches returns empty list",
+    "items are type 'plain'",
+    "mapping is read at call time, so later mutations are visible",
+    "works end-to-end through ShellComplete.get_completions on an option",
+    "non-str keys raise TypeError at build time"
+   ],
+   "affected_files": [
+    "src/click/shell_completion.py",
+    "docs/shell-completion.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "complete_from_mapping",
+    "mapping_completer"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "complete_from_mapping",
+     "mapping_completer"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "prompt-retries",
+   "title": "Limit prompt retries",
+   "axis": "interactive-prompts",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "Bound the number of re-asks after invalid input and abort once exhausted.",
+   "extension_point": "click.termui.prompt",
+   "closest_existing": "prompt() loops forever on invalid input; there is no attempt bound.",
+   "summary": "prompt(..., max_attempts=3) aborts with an error after repeated invalid answers.",
+   "interface": "prompt(..., max_attempts: int|None=None); Option(prompt=True, ..., prompt_max_attempts: int|None=None) forwarded. Raises click.UsageError(\"Too many invalid attempts (N).\") after N failures.",
+   "behaviors": [
+    "None keeps infinite loop",
+    "valid answer within limit returns",
+    "N invalid answers raise UsageError with exact message",
+    "error text for each failure still echoed before next ask",
+    "empty input with no default counts as an attempt",
+    "confirmation_prompt mismatch counts as an attempt",
+    "max_attempts<1 raises ValueError",
+    "Option forwards the value so command exits 2",
+    "default-using empty answer is valid and not counted",
+    "value_proc raising UsageError counts"
    ],
    "affected_files": [
     "src/click/termui.py",
@@ -212,361 +600,28 @@
    }
   },
   {
-   "id": "default-map-from-json-file",
-   "title": "Context default_map loaded from JSON config file option",
-   "axis": "defaults-config",
+   "id": "progress-bar-rate",
+   "title": "Throughput display in progress bar",
+   "axis": "progress-and-output",
    "kind": "feature",
-   "summary": "A decorator that adds an eager --config option which reads a JSON file and installs it as the context's default_map, so users can keep option defaults in a file.",
-   "interface": "click.config_file_option(*param_decls: str, section: str | None = None, **kwargs) decorator in decorators.py, re-exported. Default decl '--config'. Creates an eager, non-exposed Option with type click.Path(exists=True, dir_okay=False) and metavar 'FILE', help 'Read option defaults from a JSON file.'. Callback loads JSON (utf-8); top level must be an object else BadParameter('Config file must contain a JSON object.'). If section given, uses data[section] (must be an object; missing section yields empty map). Result is merged into ctx.default_map (file values override existing keys when the file is given). Invalid JSON raises BadParameter(f'Could not parse config file: {error.msg}').",
+   "change_kind": "rendering",
+   "mechanic": "Show a computed items-per-second rate segment in the info area.",
+   "extension_point": "click.termui.progressbar",
+   "closest_existing": "show_eta displays estimated remaining time; there is no rate readout.",
+   "summary": "Progress bars can show '12.5/s' computed from average time per item.",
+   "interface": "progressbar(..., show_rate: bool=False, rate_unit: str='') ; ProgressBar.format_rate() -> str returns '' if no data else '%.1f%s/s'. Segment placed between pos and eta in info line.",
    "behaviors": [
-    "without --config nothing changes",
-    "values in the file become option defaults",
-    "command-line values override file values",
-    "nested subcommand maps work: {\"sub\": {\"x\": 1}} supplies defaults for the subcommand sub",
-    "section='tool' reads data['tool']",
-    "missing section gives no defaults and no error",
-    "non-object top-level JSON gives error code 2 with 'Config file must contain a JSON object.'",
-    "invalid JSON gives 'Could not parse config file: ' plus decoder msg",
-    "nonexistent file gives the normal Path exists error",
-    "option is eager so it applies to options declared before it",
-    "existing ctx.default_map entries not in file are preserved",
-    "the --config value is not passed to the callback function",
-    "help text shown in --help"
-   ],
-   "affected_files": [
-    "src/click/decorators.py",
-    "src/click/__init__.py",
-    "docs/options.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "config_file_option",
-    "Config file must contain a JSON object."
-   ],
-   "difficulty": "medium",
-   "novelty": {
-    "terms": [
-     "config_file_option",
-     "Config file must contain a JSON object."
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "context-close-order-hooks",
-   "title": "Context.call_on_close with priority and exit status hook",
-   "axis": "context-lifecycle",
-   "kind": "feature",
-   "summary": "Adds a hook API that runs cleanup functions only on failure or only on success, and lets callbacks see the exception that ended the context.",
-   "interface": "Context.call_on_error(f: Callable[[BaseException], Any]) -> Callable: registers f to be called with the exception when the context's scope exits via an exception (Exception subclasses including click exceptions, Exit, Abort), before regular close callbacks. Context.call_on_success(f: Callable[[], Any]) -> Callable: called only when scope exits with no exception, before regular close callbacks. Both return f. Callbacks run in reverse registration order (like call_on_close). Context.scope(cleanup=True) and Context.__exit__ pass the exception. Exceptions raised inside hooks propagate. Attribute Context.exit_exception: BaseException | None set during close.",
-   "behaviors": [
-    "call_on_success callbacks run when the command returns normally",
-    "call_on_success callbacks do not run when the callback raises",
-    "call_on_error receives the raised exception instance",
-    "call_on_error callbacks run for click.UsageError",
-    "call_on_error runs for click.exceptions.Exit raised via ctx.exit(0)? no: Exit with code 0 counts as success and call_on_success runs",
-    "Exit with nonzero code counts as an error and call_on_error receives the Exit instance",
-    "error/success hooks run before call_on_close callbacks",
-    "hooks run in reverse registration order",
-    "ctx.exit_exception is None on success and the exception on failure while hooks run",
-    "hooks on a child context run when the child closes, before parent's",
-    "decorator usage returns the function unchanged",
-    "with scope(cleanup=False) no hooks run"
-   ],
-   "affected_files": [
-    "src/click/core.py",
-    "docs/api.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "call_on_error",
-    "call_on_success",
-    "exit_exception"
-   ],
-   "difficulty": "hard",
-   "novelty": {
-    "terms": [
-     "call_on_error",
-     "call_on_success",
-     "exit_exception"
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "echo-table",
-   "title": "click.echo_table for aligned tabular output",
-   "axis": "output-utils",
-   "kind": "feature",
-   "summary": "Adds a helper that prints rows as an aligned, ANSI-aware table, with optional headers and per-column alignment.",
-   "interface": "click.echo_table(rows: Iterable[Sequence[Any]], headers: Sequence[str] | None = None, align: Sequence[str] | None = None, sep: str = '  ', file: IO | None = None, err: bool = False, color: bool | None = None) -> None in termui.py, re-exported. Cells converted with str(). Column width = max visible width (term_len, ANSI ignored) over headers and cells. align entries 'left' (default), 'right', 'center'; invalid raises ValueError(\"Invalid alignment 'x'.\"). With headers, a header line then a rule line of '-' repeated per column width joined by sep is printed. Trailing whitespace of each line is stripped. Rows of unequal length are padded with empty cells to the widest row; a row longer than headers is allowed. Output via click.echo.",
-   "behaviors": [
-    "simple rows are padded to equal column widths with two-space separator",
-    "headers produce a header line plus a dashes line",
-    "right alignment pads on the left",
-    "center alignment puts extra space on the right when odd",
-    "ANSI styled cells are measured by visible width",
-    "trailing whitespace removed from every line",
-    "short rows are padded with empty cells",
-    "non-string cells (ints, None) use str(); None prints 'None'",
-    "custom sep is used between columns",
-    "invalid align value raises ValueError with exact message",
-    "align shorter than column count defaults remaining columns to left",
-    "empty rows with no headers prints nothing",
-    "err=True writes to stderr",
-    "color=False strips ANSI from output"
-   ],
-   "affected_files": [
-    "src/click/termui.py",
-    "src/click/__init__.py",
-    "docs/utils.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "echo_table",
-    "Invalid alignment"
-   ],
-   "difficulty": "medium",
-   "novelty": {
-    "terms": [
-     "echo_table",
-     "Invalid alignment"
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "runner-input-script",
-   "title": "CliRunner.invoke input_lines with prompt transcript",
-   "axis": "testing-utils",
-   "kind": "feature",
-   "summary": "Adds a Result attribute that records each prompt/answer pair so tests can assert on interactive sessions without parsing the merged output.",
-   "interface": "CliRunner.invoke gains keyword `record_prompts: bool = False`. When True, Result.prompts is a list of tuples (prompt_text, answer) for every click.prompt/confirm call during the invocation, where prompt_text is the full prompt string passed to the visible/hidden input function (including suffix and default) and answer is the raw line read (without newline); hidden inputs record answer as '***'. When False, Result.prompts is an empty list. Implemented by wrapping visible_input and hidden_input in CliRunner.isolation; isolation gains the same keyword and yields unchanged tuple (recording stored on runner._prompt_log reset each invoke).",
-   "behaviors": [
-    "default Result.prompts == []",
-    "one prompt recorded as (\"Name: \", \"Bob\")",
-    "multiple prompts recorded in order",
-    "confirm records prompt text like 'Continue? [y/N]: ' and answer 'y'",
-    "hide_input prompts record '***' as answer",
-    "confirmation_prompt records both prompts, second hidden answer also '***'",
-    "default shown in prompt text e.g. 'Name [bob]: '",
-    "retries after invalid input are recorded each time",
-    "EOF raises Abort and the prompt without answer is recorded with answer ''",
-    "output and exit_code behave exactly as before",
-    "recording state is reset between invocations",
-    "Option(prompt=True) prompts are recorded"
-   ],
-   "affected_files": [
-    "src/click/testing.py",
-    "docs/testing.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "record_prompts",
-    "_prompt_log"
-   ],
-   "difficulty": "medium",
-   "novelty": {
-    "terms": [
-     "record_prompts",
-     "_prompt_log"
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "option-deprecated-alias",
-   "title": "Deprecated option name aliases",
-   "axis": "option-rules",
-   "kind": "feature",
-   "summary": "Allows renaming an option while keeping the old spelling working with a warning on stderr, without deprecating the whole option.",
-   "interface": "Option.__init__ gains `deprecated_names: Sequence[str] | None = None`. Names like '--old-name' are added as hidden parse aliases but excluded from help and usage. When the user supplies one on the command line, click echoes to stderr \"DeprecationWarning: The option '--old-name' is deprecated, use '--new-name' instead.\" (new-name is the first long declared name) before invoking the callback. No Python warnings module use. Names must start with '-' else ValueError(\"Deprecated name 'x' must start with '-'.\").",
-   "behaviors": [
-    "old name sets the same parameter value as the new name",
-    "stderr contains the exact deprecation line once per occurrence",
-    "new name produces no message",
-    "old name is absent from --help",
-    "old name absent from usage text and get_error_hint",
-    "short deprecated name '-o' works too and is reported",
-    "repeating the old name twice prints message twice",
-    "a name not starting with '-' raises ValueError at construction",
-    "flag options work with deprecated names (bool flag --old/--no-old pairs are not supported: ValueError for secondary names)",
-    "NoSuchOption suggestions do not include deprecated names",
-    "to_info_dict includes 'deprecated_names' list",
-    "environment variable use is not affected"
-   ],
-   "affected_files": [
-    "src/click/core.py",
-    "docs/options.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "deprecated_names",
-    "Deprecated name '"
-   ],
-   "difficulty": "hard",
-   "novelty": {
-    "terms": [
-     "deprecated_names",
-     "Deprecated name '"
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "pass-parent-obj",
-   "title": "pass_parent_context decorator",
-   "axis": "context-lifecycle",
-   "kind": "feature",
-   "summary": "Adds decorators to inject the parent context, or the nearest ancestor's named parameter value, into command callbacks.",
-   "interface": "click.pass_parent_context(f) injects ctx.parent as the first argument; raises RuntimeError(\"Context has no parent.\") if None. click.pass_ancestor_param(name: str, *, default: Any = UNSET) -> decorator: injects ctx.parent chain's params[name] as first positional argument, searching from the immediate parent upward; if not found and no default, raises RuntimeError(f\"No ancestor context has parameter '{name}'.\"). Both in decorators.py and re-exported. Uses get_current_context().",
-   "behaviors": [
-    "pass_parent_context gives the group's Context in a subcommand",
-    "parent.params of group visible",
-    "in the root command raises RuntimeError 'Context has no parent.'",
-    "pass_ancestor_param('verbose') returns the group's verbose value",
-    "search goes up multiple levels, nearest wins",
-    "missing param raises RuntimeError with exact message",
-    "default= is used when not found",
-    "default=None is honored (not treated as unset)",
-    "decorator preserves function metadata (functools.update_wrapper)",
-    "works stacked with @click.option",
-    "works with nested groups three levels deep",
-    "parameter with expose_value=False is not found"
-   ],
-   "affected_files": [
-    "src/click/decorators.py",
-    "src/click/__init__.py",
-    "docs/commands-and-groups.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "pass_parent_context",
-    "pass_ancestor_param"
-   ],
-   "difficulty": "easy",
-   "novelty": {
-    "terms": [
-     "pass_parent_context",
-     "pass_ancestor_param"
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "commands-help-sections",
-   "title": "Grouped command listing in Group help",
-   "axis": "group-behavior",
-   "kind": "feature",
-   "summary": "Groups can place subcommands into named categories that are shown as separate headed sections in group help.",
-   "interface": "Command.__init__ gains `category: str | None = None` (kwarg also via @command(category=...)). Group.format_commands renders uncategorised commands under 'Commands:' first, then one section per category in order of first appearance, headed '<category>:'. Hidden commands skipped, deprecated marking unchanged. Limit for short help same as before. Command.to_info_dict includes 'category'.",
-   "behaviors": [
-    "no categories gives output identical to before",
-    "category='Admin' yields heading 'Admin:'",
-    "uncategorised commands stay under 'Commands:' and come first",
-    "categories ordered by first appearance in list_commands order",
-    "hidden commands omitted",
-    "section omitted if all its commands hidden",
-    "each section aligns its own column",
-    "CommandCollection honours categories from sources",
-    "empty string category raises ValueError(\"category must not be empty.\")",
-    "to_info_dict reports category (None default)",
-    "deprecated commands keep '(DEPRECATED)' text in its section",
-    "commands help line wrap uses same limit"
-   ],
-   "affected_files": [
-    "src/click/core.py",
-    "docs/commands-and-groups.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "Command category",
-    "category must not be empty."
-   ],
-   "difficulty": "medium",
-   "novelty": {
-    "terms": [
-     "Command category",
-     "category must not be empty."
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "path-extensions-type",
-   "title": "Path extensions filter",
-   "axis": "parameter-type",
-   "kind": "feature",
-   "summary": "Path gains an option to restrict allowed file suffixes, validated case-insensitively, with completion support.",
-   "interface": "click.Path.__init__ gains `suffixes: Sequence[str] | None = None` (e.g. ['.json', '.yaml']). Entries must start with '.' else ValueError(\"Suffix 'x' must start with '.'.\"). Check performed in convert after existence checks but only when the path is a file or does not exist (directories skip it). Matching uses the lowercase final suffix of the name (os.path.splitext) against lowercased entries; '-' with allow_dash is exempt. Failure: \"{name} '{value}' does not have an allowed suffix ({.json, .yaml}).\" using file label per existing naming ('File'). Shell completion with type 'file' unaffected. to_info_dict adds 'suffixes'.",
-   "behaviors": [
-    "'a.json' accepted when '.json' allowed",
-    "'A.JSON' accepted (case-insensitive)",
-    "'a.txt' rejected with exact message",
-    "directories skip the suffix check",
-    "no suffix file 'README' rejected",
-    "allow_dash exempts '-'",
-    "entry lacking leading dot raises ValueError",
-    "suffix check applies to non-existent paths when exists=False",
-    "only last suffix matters: 'a.tar.gz' with ['.gz'] accepted, with ['.tar.gz'] rejected",
-    "suffixes=None keeps old behavior",
-    "to_info_dict includes suffixes list or None",
-    "path_type conversion still applies after validation"
-   ],
-   "affected_files": [
-    "src/click/types.py",
-    "docs/parameter-types.md",
-    "CHANGES.md"
-   ],
-   "check_terms": [
-    "does not have an allowed suffix",
-    "Suffix '"
-   ],
-   "difficulty": "easy",
-   "novelty": {
-    "terms": [
-     "does not have an allowed suffix",
-     "Suffix '"
-    ],
-    "novel": true,
-    "clashes": [],
-    "upstream_ref": "origin/main"
-   }
-  },
-  {
-   "id": "progressbar-spinner-mode",
-   "title": "Indeterminate progress bar rendering",
-   "axis": "output-utils",
-   "kind": "feature",
-   "summary": "When a progress bar has no known length, show a moving marker rather than a static empty bar, and let users choose the style.",
-   "interface": "click.progressbar gains `indeterminate_char: str = '*'` and `indeterminate_width: int = 3`. When length is None (and iterable has no __len__), format_bar renders a bar of `width` empty_char cells with a block of indeterminate_width indeterminate_char cells whose start offset is (pos) % (width - indeterminate_width + 1)... bouncing is not used; it wraps. Percent is never shown, ETA never shown. indeterminate_width must be 1..width else ValueError(\"indeterminate_width must be between 1 and the bar width.\"). Determinate bars unchanged. Parameters exposed on ProgressBar.__init__.",
-   "behaviors": [
-    "unknown length bar at pos 0 has block at left edge",
-    "pos 1 shifts the block by one cell",
-    "offset wraps after reaching the end using modulo of width-indeterminate_width+1",
-    "block uses indeterminate_char and rest empty_char",
-    "bar string length always equals width",
-    "known-length bars render as before",
-    "show_percent/show_eta are ignored (not rendered) for indeterminate bars",
-    "show_pos still renders the count as 'N'",
-    "indeterminate_width=0 raises ValueError with exact message",
-    "indeterminate_width > width raises same ValueError",
-    "finished indeterminate bar renders a full fill_char bar",
-    "custom indeterminate_char used"
+    "off by default, output unchanged",
+    "format_rate returns '' when no steps taken",
+    "uses ProgressBar.time_per_iteration; rate = 1/avg",
+    "rounds to one decimal",
+    "rate_unit appended before '/s' e.g. '3.0 KB/s' using a space only if unit given",
+    "zero elapsed time yields ''",
+    "segment order is pos, rate, pct, eta",
+    "hidden bar prints nothing",
+    "finished bar still shows last rate",
+    "rate_unit without show_rate has no effect",
+    "tests control time by setting attributes avg and start"
    ],
    "affected_files": [
     "src/click/_termui_impl.py",
@@ -575,14 +630,869 @@
     "CHANGES.md"
    ],
    "check_terms": [
-    "indeterminate_char",
-    "indeterminate_width"
+    "show_rate",
+    "rate_unit",
+    "format_rate"
    ],
    "difficulty": "medium",
    "novelty": {
     "terms": [
-     "indeterminate_char",
-     "indeterminate_width"
+     "show_rate",
+     "rate_unit",
+     "format_rate"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "runner-input-script",
+   "title": "Scripted prompt answers in CliRunner",
+   "axis": "testing-applications",
+   "kind": "feature",
+   "change_kind": "testing-support",
+   "mechanic": "Feed answers keyed by prompt text and record the transcript of prompts shown.",
+   "extension_point": "click.testing.CliRunner",
+   "closest_existing": "CliRunner.invoke(input=...) feeds an undifferentiated stream of lines in order; keyed answers match by question text.",
+   "summary": "Tests can answer prompts by matching text, and unexpected prompts fail clearly.",
+   "interface": "CliRunner.invoke(..., answers: Mapping[str,str]|None=None). Prompt text is matched by substring against keys in insertion order; Result.prompts: list[str] lists prompts shown. Mutually exclusive with input (ValueError \"Cannot use both 'input' and 'answers'.\").",
+   "behaviors": [
+    "answer with matching substring returned",
+    "same key answers repeated prompts",
+    "unmatched prompt raises Abort in the command, exit_code 1 and Result.output contains \"No scripted answer for prompt: 'Name: '\"",
+    "Result.prompts records prompt texts in order including suffix",
+    "confirm() prompts also answered ('y'/'n' strings)",
+    "hidden prompts answered and not echoed",
+    "ValueError when input and answers both given",
+    "Result.prompts empty when answers not used",
+    "answers interplay with echo of prompt text into output same as input mode",
+    "first matching key wins when several match"
+   ],
+   "affected_files": [
+    "src/click/testing.py",
+    "docs/testing.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "No scripted answer for prompt",
+    "Result.prompts",
+    "answers_map"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "No scripted answer for prompt",
+     "Result.prompts",
+     "answers_map"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "param-source-trace",
+   "title": "Resolved parameter provenance report",
+   "axis": "option-behavior",
+   "kind": "feature",
+   "change_kind": "new-class",
+   "mechanic": "Collect and expose a per-parameter record of where its final value came from.",
+   "extension_point": "click.core.Context",
+   "closest_existing": "Context.get_parameter_source returns only a source enum per name; the new report adds raw string, envvar name and consulted sources.",
+   "summary": "Debugging aid giving the full resolution trace for every parameter of a context.",
+   "interface": "Context.explain_parameters() -> dict[str, ParameterTrace]; class click.core.ParameterTrace (frozen dataclass) with fields name, source (ParameterSource|None), envvar (str|None), raw (Any), value (Any). Exported click.ParameterTrace.",
+   "behaviors": [
+    "command line value has source COMMANDLINE and envvar None",
+    "env value records the variable name that matched",
+    "default_map yields DEFAULT_MAP",
+    "default yields DEFAULT with raw equal to the default",
+    "prompt yields PROMPT",
+    "value field is the converted value",
+    "hidden-input options have raw replaced with '***' when hide_input True",
+    "parameters with expose_value False are included",
+    "only populated after parsing; before returns empty dict",
+    "ParameterTrace is frozen and has repr",
+    "multiple envvars record the first that was set"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "src/click/__init__.py",
+    "docs/api.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "ParameterTrace",
+    "explain_parameters"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "ParameterTrace",
+     "explain_parameters"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "semver-type",
+   "title": "Semantic version parameter type",
+   "axis": "parameter-types",
+   "kind": "feature",
+   "change_kind": "new-type",
+   "mechanic": "Parse a dotted version string into a structured comparable tuple with optional bounds",
+   "extension_point": "new",
+   "closest_existing": "click.IntRange and click.DateTime convert structured strings with validation; neither parses version triples or compares precedence, so this differs by producing a structured version object.",
+   "summary": "Users can declare options that accept semantic versions such as 1.4.2-rc.1 and get a comparable value, optionally constrained by minimum and maximum versions.",
+   "interface": "class click.types.SemVerType(min=None, max=None, allow_prerelease=True) subclass of ParamType, name 'semver'. Value class click.types.SemVer, a frozen dataclass with fields major, minor, patch (ints), prerelease (tuple of str or int) and supporting <,<=,>,>=,== and str(). Instance click.SEMVER = SemVerType(). Re-exported as click.SemVerType, click.SemVer, click.SEMVER. Invalid message: \"'{value}' is not a valid semantic version.\" Range message: \"'{value}' is not in the range >={min}, <={max}.\" (only the present bounds, joined by ', ').",
+   "behaviors": [
+    "'1.2.3' converts to SemVer(1,2,3,())",
+    "'1.2.3-rc.1' gives prerelease ('rc', 1) with numeric identifiers as ints",
+    "Leading 'v' is accepted and stripped: 'v2.0.0' converts",
+    "Two-part '1.2' fails with the invalid message",
+    "Leading zeros such as '01.2.3' fail",
+    "Build metadata after '+' is accepted and ignored for equality and ordering",
+    "Prerelease sorts lower than the release: 1.0.0-rc.1 < 1.0.0",
+    "Numeric prerelease identifiers sort lower than alphanumeric ones",
+    "min and max bounds are inclusive and violations fail with the range message",
+    "allow_prerelease=False rejects '1.0.0-rc.1' with \"'1.0.0-rc.1' is a prerelease version.\"",
+    "Passing an existing SemVer instance returns it unchanged",
+    "to_info_dict reports param_type 'SemVerType', name 'semver' and the bounds as strings or None"
+   ],
+   "affected_files": [
+    "src/click/types.py",
+    "src/click/__init__.py",
+    "docs/parameter-types.md",
+    "docs/api.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "SemVerType",
+    "SEMVER_PATTERN",
+    "is not a valid semantic version"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "SemVerType",
+     "SEMVER_PATTERN",
+     "is not a valid semantic version"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "option-deprecated-value",
+   "title": "Deprecated choice values",
+   "axis": "parameter-types",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "Mark individual accepted values as deprecated so using them emits a warning but still works, optionally mapped to a replacement",
+   "extension_point": "click.types.Choice",
+   "closest_existing": "Option(deprecated=...) deprecates an entire option; this deprecates single values of a Choice while the option stays valid.",
+   "summary": "Library authors can retire a choice value gradually: users still get the value accepted (or remapped) with a message on stderr.",
+   "interface": "Choice(choices, case_sensitive=True, deprecated_choices=None) where deprecated_choices is a Mapping[str, str | None] from old value to replacement or None. Old values are accepted although absent from choices. Warning text: \"DeprecationWarning: The value '{old}' is deprecated.\" plus \" Use '{new}' instead.\" when a replacement is given, echoed to stderr via click.echo(err=True).",
+   "behaviors": [
+    "A deprecated value is accepted and the warning is written to stderr",
+    "With a replacement the converted value is the replacement",
+    "With None replacement the converted value is the old value",
+    "Warning includes the replacement hint only when mapping is not None",
+    "Deprecated values are not shown in the metavar [a|b|c]",
+    "Deprecated values are not offered by shell completion",
+    "Non-deprecated values produce no warning",
+    "Invalid-choice message does not list deprecated values",
+    "case_sensitive=False matches deprecated values case-insensitively",
+    "A replacement that is not in choices raises ValueError at construction",
+    "A key duplicated in choices raises ValueError at construction",
+    "to_info_dict includes a 'deprecated_choices' dict",
+    "Warning is emitted once per conversion call"
+   ],
+   "affected_files": [
+    "src/click/types.py",
+    "docs/parameter-types.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "deprecated_choices",
+    "is deprecated. Use '",
+    "DeprecatedChoiceError"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "deprecated_choices",
+     "is deprecated. Use '",
+     "DeprecatedChoiceError"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "option-hidden-unless",
+   "title": "Conditional visibility of options in help",
+   "axis": "help-rendering",
+   "kind": "feature",
+   "change_kind": "rendering",
+   "mechanic": "Show a hidden option in help only when a global switch is on",
+   "extension_point": "click.core.Option",
+   "closest_existing": "Option(hidden=True) hides always; this reveals hidden options on demand via a flag with no change in parsing.",
+   "summary": "Advanced options stay out of normal help but a --help-all style flag reveals them.",
+   "interface": "click.decorators.help_all_option(*param_decls, **kwargs) default decl '--help-all'; eager flag that prints help for the current command with all hidden options and hidden commands included, then exits. Context gains attribute show_hidden (bool, default False) set via Context(show_hidden=...). Option.get_help_record returns the record when ctx.show_hidden is true even if hidden. Hidden options in this mode get the suffix '[hidden]' in their description. Re-exported click.help_all_option.",
+   "behaviors": [
+    "Normal --help omits hidden options",
+    "--help-all lists hidden options",
+    "Revealed hidden options get ' [hidden]' appended to description",
+    "Hidden subcommands in a Group are also listed under --help-all with ' [hidden]'",
+    "Hidden arguments are unaffected",
+    "--help-all exits with code 0",
+    "Context(show_hidden=True) directly makes get_help include hidden options",
+    "show_hidden is inherited by child contexts",
+    "Custom declaration names are accepted",
+    "Help text of the flag defaults to 'Show help including hidden options and exit.'",
+    "Parsing of hidden options is unchanged",
+    "Command with no hidden options prints the same output for both flags"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "src/click/decorators.py",
+    "src/click/__init__.py",
+    "docs/option-decorators.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "help_all_option",
+    "show_hidden",
+    "Show help including hidden options"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "help_all_option",
+     "show_hidden",
+     "Show help including hidden options"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "option-count-limits",
+   "title": "Min and max for multiple options",
+   "axis": "option-behavior",
+   "kind": "feature",
+   "change_kind": "parsing-rule",
+   "mechanic": "Validate how many times a repeatable option may appear",
+   "extension_point": "click.core.Option",
+   "closest_existing": "nargs fixes the arity per occurrence and required demands at least one; neither bounds the number of repetitions of a multiple option.",
+   "summary": "Authors can demand e.g. between 2 and 4 occurrences of -i.",
+   "interface": "Option(..., min_count=None, max_count=None) valid only with multiple=True (ValueError otherwise, or if min_count<0, or max_count<min_count). Errors are BadParameter: \"Expected at least {n} value(s), got {k}.\" and \"Expected at most {n} value(s), got {k}.\"",
+   "behaviors": [
+    "Fewer values than min_count fails with at-least message",
+    "More than max_count fails with at-most message",
+    "Counts at the bounds pass",
+    "Zero occurrences with min_count>0 and a default of empty fails",
+    "Defaults count toward validation",
+    "Values from envvar count",
+    "Error message names the option via the standard hint",
+    "min_count without multiple raises TypeError-like ValueError at declaration",
+    "max_count < min_count raises ValueError",
+    "Help shows nothing extra unless show_default",
+    "to_info_dict reports min_count and max_count",
+    "Singular/plural: '1 value' vs 'n values' handled as 'value(s)' literally",
+    "Applies after type conversion"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/options.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "min_count",
+    "max_count",
+    "Expected at most"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "min_count",
+     "max_count",
+     "Expected at most"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "command-suggest-did-you-mean",
+   "title": "Group-level prefix and fuzzy auto-resolution",
+   "axis": "command-groups",
+   "kind": "behavior_change",
+   "change_kind": "behaviour-change",
+   "mechanic": "Resolve an unknown subcommand name to the single unambiguous unique prefix",
+   "extension_point": "click.core.Group",
+   "closest_existing": "NoSuchCommand lists possibilities in the error message only; it never executes anything. This opt-in actually dispatches unique prefixes.",
+   "summary": "Groups can opt in to run a command given a unique abbreviation like 'ins' for 'install'.",
+   "interface": "Group(..., abbreviate=False). When True, resolve_command accepts a unique prefix. Ambiguity raises UsageError \"Ambiguous command 'in': could be install, init.\" (names sorted). Exact matches always win.",
+   "behaviors": [
+    "Unique prefix resolves to the command",
+    "Exact name wins even if also a prefix of others",
+    "Ambiguous prefix raises the ambiguous message with sorted candidates",
+    "No match falls back to the usual NoSuchCommand",
+    "Default False keeps old behaviour",
+    "Context.info_name for the sub context is the full command name",
+    "Works with token_normalize_func applied first",
+    "Chained groups resolve each subcommand independently",
+    "Hidden commands are not matched by prefix",
+    "Prefix matching is case-sensitive unless normalized",
+    "Empty string is not a prefix match",
+    "Aliases via ctx command lookup count as names"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/commands-and-groups.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "abbreviate",
+    "Ambiguous command '",
+    "resolve_prefix"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "abbreviate",
+     "Ambiguous command '",
+     "resolve_prefix"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "error-exit-codes",
+   "title": "Exit-code mapping for exceptions",
+   "axis": "error-reporting",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "Map exception types to process exit codes and messages at the main entry point",
+   "extension_point": "click.core.Command",
+   "closest_existing": "ClickException.exit_code is a fixed class attribute per click exception; it cannot map arbitrary user exceptions raised from callbacks.",
+   "summary": "Authors register that e.g. FileNotFoundError exits 66 with a clean message instead of a traceback.",
+   "interface": "Command.main(..., exit_code_map=None) and Context-level setting via context_settings['exit_code_map']; value Mapping[type[BaseException], int]. Matching uses the most specific class by isinstance order of MRO. Matched exceptions print 'Error: {exc}' to stderr and exit with the code. Only in standalone_mode.",
+   "behaviors": [
+    "Mapped exception exits with the mapped code",
+    "Message printed to stderr is 'Error: ' + str(exc)",
+    "Subclass matches parent mapping",
+    "More specific mapping wins over a parent mapping",
+    "Unmapped exceptions propagate normally",
+    "ClickException is not overridden by the map unless explicitly listed",
+    "standalone_mode=False re-raises unchanged",
+    "Empty str(exc) prints 'Error: ' + class name",
+    "Code 0 mapping produces exit 0 after printing",
+    "Non-int code raises TypeError at main call",
+    "context_settings and main kwarg merge with main winning",
+    "Abort and Exit unaffected"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/exceptions.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "exit_code_map",
+    "_resolve_exit_code",
+    "map_exception_exit"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "exit_code_map",
+     "_resolve_exit_code",
+     "map_exception_exit"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "completion-install-script",
+   "title": "Completion script installer",
+   "axis": "shell-completion",
+   "kind": "feature",
+   "change_kind": "new-function",
+   "mechanic": "Write the generated completion script to a computed per-shell location",
+   "extension_point": "new",
+   "closest_existing": "ShellComplete.source() returns the script text for the user to place manually; nothing writes it or computes a target path.",
+   "summary": "Apps can offer an install-completion command that writes the script file and reports where.",
+   "interface": "click.shell_completion.install_completion(cli, prog_name, complete_var=None, shell='bash', home=None) -> pathlib.Path. Targets: bash ~/.local/share/bash-completion/completions/{prog}, zsh ~/.zfunc/_{prog}, fish ~/.config/fish/completions/{prog}.fish. Creates parent dirs, overwrites, returns path. Unknown shell raises ValueError \"Unsupported shell 'x'.\" complete_var defaults to _{PROG}_COMPLETE with dashes to underscores uppercased.",
+   "behaviors": [
+    "bash writes to the bash path under home",
+    "zsh writes _prog under .zfunc",
+    "fish writes prog.fish",
+    "Returned path is the written file",
+    "Contents equal ShellComplete.source() for that shell",
+    "Parent directories are created",
+    "Existing file is overwritten",
+    "home defaults to Path.home()",
+    "Unsupported shell raises ValueError message",
+    "powershell raises the unsupported error",
+    "Dashes in prog name map to underscores in complete_var",
+    "Written with trailing newline preserved from source"
+   ],
+   "affected_files": [
+    "src/click/shell_completion.py",
+    "docs/shell-completion.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "install_completion",
+    "_completion_target",
+    "Unsupported shell '"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "install_completion",
+     "_completion_target",
+     "Unsupported shell '"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "prompt-choice-menu",
+   "title": "Numbered menu prompt",
+   "axis": "interactive-prompts",
+   "kind": "feature",
+   "change_kind": "new-function",
+   "mechanic": "Present numbered items and accept an index or item name",
+   "extension_point": "new",
+   "closest_existing": "click.prompt with type=Choice shows [a|b|c] inline and requires the full text; it has no numbered list and no index selection.",
+   "summary": "A selection prompt that prints a numbered list and accepts either a number or an item name.",
+   "interface": "click.termui.prompt_menu(text, items, default=None, err=False, prompt_suffix=': ') -> str. Prints each line '  {n}) {item}' (1-based) after text; then prompts. Accepts a number or an exact item (case-insensitive). Invalid input echoes 'Error: invalid selection' and re-prompts. default is an item; its number is shown in brackets. Re-exported click.prompt_menu. Empty items raises ValueError.",
+   "behaviors": [
+    "Numbers entry '2' returns second item",
+    "Name entry returns the item",
+    "Case-insensitive name match returns original-cased item",
+    "Out-of-range number reprompts with error",
+    "Non-matching text reprompts",
+    "Default used on empty input",
+    "Default shown as [n]",
+    "Default not in items raises ValueError",
+    "Empty items raises ValueError",
+    "err=True writes the menu to stderr",
+    "Numeric-looking item names prefer number interpretation",
+    "EOF raises Abort"
+   ],
+   "affected_files": [
+    "src/click/termui.py",
+    "src/click/__init__.py",
+    "docs/prompts.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "prompt_menu",
+    "invalid selection",
+    "MenuPrompt"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "prompt_menu",
+     "invalid selection",
+     "MenuPrompt"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "spinner-status",
+   "title": "Spinner status context manager",
+   "axis": "progress-and-output",
+   "kind": "feature",
+   "change_kind": "new-class",
+   "mechanic": "A manually advanced indeterminate activity indicator with final status line",
+   "extension_point": "new",
+   "closest_existing": "ProgressBar needs a known length or iterable and draws a bar; it cannot represent unknown-length work or a final success/failure line.",
+   "summary": "Show a step-driven spinner for work of unknown length that ends in a check or cross line.",
+   "interface": "click.termui.status(label, file=None, color=None, frames='|/-\\\\', hidden=False) -> Status context manager. Methods tick(message=None), succeed(message=None), fail(message=None). On non-tty file, tick writes nothing and only the final line is written. Final lines: '\u2714 {msg}' or '\u2718 {msg}' (msg defaults to label). Exiting with exception calls fail automatically and does not suppress. Re-exported click.status.",
+   "behaviors": [
+    "On non-tty only the final line is written",
+    "tick cycles frames on tty, using carriage return",
+    "succeed writes check line",
+    "fail writes cross line",
+    "Exception in body writes fail line and propagates",
+    "Clean exit without explicit call writes succeed",
+    "Explicit succeed prevents duplicate on exit",
+    "hidden=True writes nothing",
+    "tick message replaces label in the spinner line",
+    "Custom frames cycle",
+    "Empty frames raises ValueError",
+    "Final line ends with newline"
+   ],
+   "affected_files": [
+    "src/click/termui.py",
+    "src/click/_termui_impl.py",
+    "src/click/__init__.py",
+    "docs/utils.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "StatusSpinner",
+    "succeed_line",
+    "click.status"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "StatusSpinner",
+     "succeed_line",
+     "click.status"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "runner-assert-helpers",
+   "title": "Result assertion helpers",
+   "axis": "testing-applications",
+   "kind": "feature",
+   "change_kind": "testing-support",
+   "mechanic": "Fluent assertion methods on captured results with readable failure messages",
+   "extension_point": "click.testing.Result",
+   "closest_existing": "Result exposes raw exit_code, output and exception attributes; tests assert manually and failures give no combined diagnostic.",
+   "summary": "Test authors call result.assert_ok() etc. and get diagnostics including output when an assertion fails.",
+   "interface": "Result.assert_success() -> Result; Result.assert_exit_code(code) -> Result; Result.assert_output_contains(text, stream='output') -> Result with stream in {'output','stdout','stderr'}; Result.assert_failed_with(exception_type) -> Result. Failures raise AssertionError with message lines 'exit code: N', 'exception: repr', 'output:' followed by the output.",
+   "behaviors": [
+    "assert_success passes on exit 0 and returns self",
+    "assert_success fails on nonzero with diagnostic",
+    "assert_exit_code checks exact code",
+    "assert_output_contains checks substring in output",
+    "stream='stderr' checks stderr only",
+    "Invalid stream raises ValueError",
+    "assert_failed_with passes for isinstance match of result.exception",
+    "assert_failed_with fails when no exception",
+    "SystemExit does not count as exception for assert_failed_with",
+    "Chaining works",
+    "Failure message includes captured output",
+    "Failure message includes exit code line"
+   ],
+   "affected_files": [
+    "src/click/testing.py",
+    "docs/testing.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "assert_success",
+    "assert_output_contains",
+    "assert_failed_with"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "assert_success",
+     "assert_output_contains",
+     "assert_failed_with"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "config-file-source",
+   "title": "Config file default source",
+   "axis": "file-and-environment-handling",
+   "kind": "feature",
+   "change_kind": "integration",
+   "mechanic": "Load parameter defaults from a structured file located via search paths",
+   "extension_point": "click.core.Context",
+   "closest_existing": "Context.default_map accepts a mapping supplied in code; nothing reads files or searches locations.",
+   "summary": "Apps get defaults from a TOML file without hand-writing the loading logic.",
+   "interface": "click.utils.load_default_map(paths, section=None) -> dict: reads the first existing TOML file of paths (str or PathLike) using tomllib, returns the table at section (dotted, e.g. 'tool.myapp') or whole document. Missing files skipped; none found returns {}. Invalid TOML raises click.ClickException \"Invalid config file '{path}': {error}\". Nested tables map to subcommand default_map naturally. Re-exported click.load_default_map.",
+   "behaviors": [
+    "First existing path wins",
+    "No files returns empty dict",
+    "Dotted section selects nested table",
+    "Missing section returns empty dict",
+    "Nested tables retained for subcommand defaults",
+    "Invalid TOML raises ClickException with path",
+    "Non-table section value raises ClickException 'Config section '{section}' is not a table.'",
+    "Accepts pathlib paths",
+    "Result usable as context_settings default_map",
+    "Hyphens in keys converted to underscores",
+    "Directory in paths is skipped",
+    "Empty file returns {}"
+   ],
+   "affected_files": [
+    "src/click/utils.py",
+    "src/click/__init__.py",
+    "docs/advanced.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "load_default_map",
+    "Invalid config file",
+    "is not a table"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "load_default_map",
+     "Invalid config file",
+     "is not a table"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "option-derived-default",
+   "title": "Defaults computed from other parameters",
+   "axis": "option-behavior",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "Compute a default from already-resolved sibling parameter values",
+   "extension_point": "click.core.Parameter",
+   "closest_existing": "A callable default takes no arguments and cannot see other parameters; callbacks run after resolution and cannot supply defaults.",
+   "summary": "An option's default may be derived from other options, such as output name from input name.",
+   "interface": "Parameter(..., default_from=None, ...) where default_from is Callable[[dict[str, Any]], Any] receiving a dict of already-processed parameter values keyed by name. Used only when no value came from command line, envvar or default_map. Declared with default also set raises TypeError \"'default' and 'default_from' are mutually exclusive.\" Parameters it reads must be marked is_eager or declared earlier; unresolved names are absent from dict.",
+   "behaviors": [
+    "Used when value not supplied",
+    "Command-line value takes precedence",
+    "Envvar takes precedence",
+    "default_map takes precedence",
+    "Parameter source reported is DEFAULT",
+    "Receives dict with earlier-processed values",
+    "Combining with default raises TypeError",
+    "Result passes through type conversion",
+    "Missing key in dict gives KeyError propagated",
+    "required with default_from satisfied by derived value",
+    "Help does not show derived default",
+    "Exceptions from function are not swallowed",
+    "Works for Argument too"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/parameters.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "default_from",
+    "_derive_default",
+    "are mutually exclusive.\" "
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "default_from",
+     "_derive_default",
+     "are mutually exclusive.\" "
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "formatter-table",
+   "title": "Table writer in HelpFormatter",
+   "axis": "help-rendering",
+   "kind": "feature",
+   "change_kind": "new-function",
+   "mechanic": "Render aligned multi-column tables with header and wrapping",
+   "extension_point": "click.formatting.HelpFormatter",
+   "closest_existing": "HelpFormatter.write_dl renders exactly two columns without headers; this supports N columns, headers and per-column alignment.",
+   "summary": "Command authors can print aligned tables inside custom help and output.",
+   "interface": "click.formatting.format_table(headers, rows, width=None, align=None, separator='  ') -> str, and HelpFormatter.write_table(headers, rows, align=None) writing the same at the current indent. align is a sequence of 'l','r' per column (default all 'l'). Header row followed by a line of dashes per column width. Columns exceeding width are shrunk by wrapping the widest column. Widths use visible length ignoring ANSI.",
+   "behaviors": [
+    "Header and dash rule rendered",
+    "Columns padded to widest cell",
+    "Right alignment pads on the left",
+    "Mismatched row length raises ValueError",
+    "Invalid align code raises ValueError",
+    "Separator customizable",
+    "ANSI codes do not affect width",
+    "Total width limit wraps widest column text",
+    "Empty rows prints header and rule only",
+    "write_table respects current indentation",
+    "Trailing whitespace stripped on lines",
+    "Non-string cells are str()-converted"
+   ],
+   "affected_files": [
+    "src/click/formatting.py",
+    "docs/utils.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "format_table",
+    "write_table",
+    "_shrink_columns"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "format_table",
+     "write_table",
+     "_shrink_columns"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "context-lifecycle-hooks",
+   "title": "Invocation lifecycle hooks",
+   "axis": "command-groups",
+   "kind": "feature",
+   "change_kind": "new-decorator",
+   "mechanic": "Register before/after hooks around every command invocation in a group tree",
+   "extension_point": "click.core.Group",
+   "closest_existing": "Group.result_callback runs after subcommands with their return value and only once; Context.call_on_close runs at teardown. Neither provides before-hooks or per-subcommand hooks.",
+   "summary": "Cross-cutting setup and teardown is registered once on a group and runs for each subcommand.",
+   "interface": "Group.before_invoke(f) and Group.after_invoke(f) decorators returning f. Hooks take (ctx) where ctx is the subcommand context. before hooks run in registration order before the subcommand callback; after hooks run in reverse order after, always (like finally) including when the callback raises. Hooks apply to nested subgroups' commands too. Not invoked for the group's own callback.",
+   "behaviors": [
+    "before hook runs before subcommand",
+    "after hook runs after subcommand",
+    "Multiple before hooks in registration order",
+    "After hooks in reverse order",
+    "After hook runs when command raises",
+    "Hook receives subcommand context",
+    "Nested group commands trigger parent hooks",
+    "Group callback itself does not trigger hooks",
+    "Exception in before hook skips command but runs after hooks registered already run? no: after hooks do not run",
+    "Decorator returns the original function",
+    "Chained commands trigger hooks per command",
+    "Hooks not run when parsing fails or help displayed"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/commands-and-groups.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "before_invoke",
+    "after_invoke",
+    "_run_hooks"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "before_invoke",
+     "after_invoke",
+     "_run_hooks"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "path-extensions",
+   "title": "Path extension filter",
+   "axis": "parameter-types",
+   "kind": "feature",
+   "change_kind": "parsing-rule",
+   "mechanic": "Restrict file paths by suffix with optional normalisation of case",
+   "extension_point": "click.types.Path",
+   "closest_existing": "Path validates existence, kind and permissions only; nothing constrains the filename suffix.",
+   "summary": "Path options can require specific extensions such as .json or .yaml.",
+   "interface": "Path(..., suffixes=None, suffix_case_sensitive=False). suffixes is an iterable of strings each starting with '.'; otherwise ValueError. Failure message: \"{name} '{filename}' must end with one of: .json, .yaml.\" (name is 'File' or 'Directory' or 'Path' as in other messages; suffixes in given order). Check uses the final suffix of the name (os.path.splitext) except for compound ones given like '.tar.gz' which match by str.endswith. Directories are exempt.",
+   "behaviors": [
+    "Matching suffix passes",
+    "Non-matching suffix fails with message",
+    "Case-insensitive by default ('A.JSON' passes .json)",
+    "suffix_case_sensitive=True rejects wrong case",
+    "Compound '.tar.gz' matches by endswith",
+    "Existing directories exempt",
+    "No suffix fails",
+    "suffix without leading dot raises ValueError",
+    "Dash with allow_dash passes",
+    "Check runs before existence check",
+    "to_info_dict includes suffixes list or None",
+    "Order in message preserved"
+   ],
+   "affected_files": [
+    "src/click/types.py",
+    "docs/parameter-types.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "suffix_case_sensitive",
+    "must end with one of",
+    "path_suffixes"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "suffix_case_sensitive",
+     "must end with one of",
+     "path_suffixes"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/main"
+   }
+  },
+  {
+   "id": "completion-dynamic-help",
+   "title": "Shell completion for envvar-sourced hints",
+   "axis": "shell-completion",
+   "kind": "feature",
+   "change_kind": "integration",
+   "mechanic": "Complete option values from the contents of a directory or environment listing declared on the option",
+   "extension_point": "click.core.Parameter",
+   "closest_existing": "Parameter(shell_complete=callable) requires hand-written callbacks; Path completion only handles filesystem types. No declarative completion source exists.",
+   "summary": "Declare completion candidates from a static list file or environment variable without writing a callback.",
+   "interface": "Parameter(..., complete_from_env=None, complete_from_lines=None). complete_from_env is an environment variable name whose value is split on os.pathsep; complete_from_lines is a path to a text file with one candidate per line (blank lines and lines starting with '#' ignored). Candidates filtered by startswith(incomplete). Both set raises TypeError \"Use only one of 'complete_from_env' and 'complete_from_lines'.\" shell_complete callback if given wins.",
+   "behaviors": [
+    "Env var values split on os.pathsep",
+    "Unset env var yields no candidates",
+    "File lines yield candidates",
+    "Comments and blanks skipped",
+    "Missing file yields none",
+    "Filter by prefix",
+    "Both set raises TypeError",
+    "Explicit shell_complete takes precedence",
+    "Items returned as plain CompletionItem",
+    "Whitespace stripped around lines",
+    "Duplicates removed preserving order",
+    "Order otherwise preserved"
+   ],
+   "affected_files": [
+    "src/click/core.py",
+    "docs/shell-completion.md",
+    "CHANGES.md"
+   ],
+   "check_terms": [
+    "complete_from_env",
+    "complete_from_lines",
+    "Use only one of 'complete_from_env'"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "complete_from_env",
+     "complete_from_lines",
+     "Use only one of 'complete_from_env'"
     ],
     "novel": true,
     "clashes": [],
@@ -592,20 +1502,27 @@
  ],
  "dropped_not_novel": [
   {
-   "id": "completion-help-from-choice-dict",
+   "id": "did-you-mean-params",
    "clashes": [
     [
-     "descriptions",
+     "Did you mean",
      [
-      "src/click/decorators.py"
+      "src/click/core.py",
+      "src/click/exceptions.py"
      ],
      [
-      "src/click/decorators.py"
+      "src/click/core.py",
+      "src/click/exceptions.py"
      ],
      []
     ]
    ]
   }
  ],
- "malformed": []
+ "malformed": [
+  {
+   "id": "format-bytes-function",
+   "rejected": "check_terms must be strings of at least 6 characters"
+  }
+ ]
 }

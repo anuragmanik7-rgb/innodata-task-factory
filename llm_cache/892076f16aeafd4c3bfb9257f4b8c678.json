@@ -1,0 +1,1 @@
+{"purpose": "patch-review-duration-type-4", "model": "claude-sonnet-5-5", "text": "{\"verdict\": \"ok\", \"issues\": []}", "input_tokens": 5446, "output_tokens": 18}

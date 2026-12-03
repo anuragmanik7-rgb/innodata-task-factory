@@ -1,0 +1,99 @@
+{
+ "candidate": "path-extensions",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 186,
+   "feature_tests": {
+    "total": 47,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 73,
+   "eligible": 73,
+   "killed": 69,
+   "survivors": 4,
+   "accepted": true,
+   "attempts": 1
+  }
+ ],
+ "assertions_dropped_as_unpinned": [
+  {
+   "test": "test_invalid_suffix",
+   "asserts": "For bad values like 5 and None, the ValueError message equals `Invalid suffix 5: ...` / `Invalid suffix None: ...`; also \"\" and \".\" are rejected"
+  },
+  {
+   "test": "test_checked_before_existence",
+   "asserts": "The final assertion that a missing file with a wrong suffix and no exists flag gets a message containing 'must end with'"
+  },
+  {
+   "test": "test_directory_with_dir_okay_false",
+   "asserts": "The message contains 'is a directory' and does not contain 'must end with'"
+  },
+  {
+   "test": "test_good_suffix_then_normal_checks",
+   "asserts": "The message contains 'does not exist'"
+  },
+  {
+   "test": "test_unchanged_behaviour",
+   "asserts": "The message contains 'does not exist'"
+  },
+  {
+   "test": "test_multiple_first_failing",
+   "asserts": "The output contains 'b.txt' and not 'c.md'"
+  },
+  {
+   "test": "test_invalid_suffix",
+   "asserts": "Non-string items (5, None) raise ValueError rather than TypeError or other errors; \".\" and \"\" also raise ValueError."
+  }
+ ],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [
+    "prescribes a regular expression: \"- Not included: glob or regex patterns, MIME checks, shell-completion filtering, changes to `click.File`, or changes to metavar, help text or `repr`.\"",
+    "has 15 bullet points; group related rules (a feature request, not a list of test cases)"
+   ],
+   "chars": 5105
+  },
+  {
+   "round": 1,
+   "issues": [],
+   "chars": 4079
+  },
+  {
+   "round": 2,
+   "issues": [],
+   "chars": 4079
+  },
+  {
+   "round": 3,
+   "issues": [],
+   "chars": 4079
+  }
+ ],
+ "instruction_chars": 4079,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/parameter-types.md",
+   "src/click/types.py"
+  ],
+  "changed_lines": 100,
+  "source_files": [
+   "src/click/types.py"
+  ],
+  "source_changed_lines": 81
+ }
+}

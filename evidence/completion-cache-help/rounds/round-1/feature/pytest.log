@@ -1,0 +1,36 @@
+........F............F.                                                  [100%]
+=================================== FAILURES ===================================
+___________________________ test_casefold_semantics ____________________________
+
+    def test_casefold_semantics():
+        f = _f({"Straße": None, "strasse": None}, case_sensitive=False)
+>       assert _vals(f, "STRASS") == ["strasse"]
+E       AssertionError: assert ['Straße', 'strasse'] == ['strasse']
+E         
+E         At index 0 diff: 'Straße' != 'strasse'
+E         Left contains one more item: 'strasse'
+E         Use -v to get more diff
+
+tests/test_completion_cache_help.py:65: AssertionError
+_____________________ test_zsh_format_help_and_placeholder _____________________
+
+    def test_zsh_format_help_and_placeholder():
+        @click.command()
+        @click.option("--x", shell_complete=_f({"apple": "fruit", "avo": None}))
+        def cli(x):
+            pass
+    
+        comp = click.shell_completion.ZshComplete(cli, {}, "cli", "_CLI_COMPLETE")
+        out = comp.get_completion_args
+        assert out is not None
+        items = comp.get_completions(["--x"], "a")
+        text = "\n".join(comp.format_completion(i) for i in items)
+        assert "fruit" in text
+>       assert "_" in text.splitlines()[1]
+E       AssertionError: assert '_' in 'apple'
+
+tests/test_completion_cache_help.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_completion_cache_help.py::test_casefold_semantics - Asserti...
+FAILED tests/test_completion_cache_help.py::test_zsh_format_help_and_placeholder
+2 failed, 21 passed in 0.11s

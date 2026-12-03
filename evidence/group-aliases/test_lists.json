@@ -1,0 +1,6 @@
+{
+ "task": "group-aliases",
+ "fail_to_pass": 37,
+ "pass_to_pass": 2436,
+ "runs_each": 3
+}

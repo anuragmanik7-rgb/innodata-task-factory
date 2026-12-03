@@ -1,0 +1,1 @@
+{"purpose": "novelty-path-extensions", "model": "claude-sonnet-5-5", "text": "{\"exists\":\"no\",\"evidence\":\"\",\"reason\":\"click.Path in types.py has no suffix or extension filtering parameter; users must write a callback to check extensions, and none of the passages show a built-in or documented equivalent.\"}", "input_tokens": 8659, "output_tokens": 75}

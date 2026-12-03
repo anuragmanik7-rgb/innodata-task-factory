@@ -1,0 +1,6 @@
+{
+ "task": "runner-assert-helpers",
+ "fail_to_pass": 36,
+ "pass_to_pass": 2435,
+ "runs_each": 3
+}

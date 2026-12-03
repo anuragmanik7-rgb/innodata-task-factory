@@ -1,0 +1,58 @@
+FAILED tests/test_path_extensions.py::test_default_and_envvar_checked - TypeE...
+FAILED tests/test_path_extensions.py::test_to_info_dict_with_suffixes - TypeE...
+FAILED tests/test_path_extensions.py::test_to_info_dict_without_suffixes - Ty...
+FAILED tests/test_path_extensions.py::test_resolve_path_unchanged - TypeError...
+50 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.42s
+feature tests passed: 0/50
+regression tests failing: 0/2435
+  FEATURE-FAIL tests/test_path_extensions.py::test_attributes_default -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_attributes_given -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_bare_string_single_suffix -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_bytes_and_pathlike -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_case_insensitive_compound_value_upper -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_case_insensitive_default -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_case_sensitive -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_case_sensitive_compound -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_checked_before_existence -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_cli_argument_error -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_cli_error_and_exit_code -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_compound_match[.tar.gz] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_compound_match[a.b.tar.gz] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_compound_match[x.tar.gz] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_compound_no_match[x.gz] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_compound_no_match[x.tar.gz.bak] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_compound_no_match[x.tar] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_dash_allowed[-0] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_dash_allowed[-1] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_dash_not_allowed -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_default_and_envvar_checked -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_directory_with_dir_okay_false -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_existing_directory_exempt -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_existing_file_wrong_suffix_no_exists_flag -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_failure_message -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_failure_message_names -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_generator_consumed -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_good_suffix_then_normal_checks -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_invalid_suffix[.] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_invalid_suffix[5] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_invalid_suffix[None] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_invalid_suffix[] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_invalid_suffix[json] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_invalid_suffix_first_offender -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_multiple_first_failing -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_multiple_suffixes_any -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_resolve_path_unchanged -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_match[a.json] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_match[a.tar.json] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_match[dir/x.json] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[.bashrc] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[.json] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[README] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[a.json.bak] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[a.jsonx] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_single_dot_no_match[dir/] -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_suffixes_none_and_empty -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_to_info_dict_with_suffixes -> failed
+  FEATURE-FAIL tests/test_path_extensions.py::test_to_info_dict_without_suffixes -> failed
+reward: 0.0

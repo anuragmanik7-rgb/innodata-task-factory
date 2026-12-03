@@ -1,0 +1,21 @@
+{
+  "task": "group-aliases",
+  "harbor": "0.25.0",
+  "lint": {
+    "ok": true,
+    "output": ""
+  },
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "seconds": 56.9,
+    "exit_code": 0
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "seconds": 55.1,
+    "exit_code": 0
+  },
+  "passed": true
+}

@@ -1,0 +1,20 @@
+......................................................F........          [100%]
+=================================== FAILURES ===================================
+_____________________ test_argument_errors_name_the_param ______________________
+
+    def test_argument_errors_name_the_param():
+        @click.command()
+        @click.argument("n", type=click.ByteSize(max=10))
+        def cli(n):
+            click.echo(repr(n))
+    
+        r = CliRunner().invoke(cli, ["1KB"])
+        assert r.exit_code == 2
+>       assert "Invalid value for 'N': 1000 is above the maximum of 10 bytes." in r.output
+E       assert "Invalid value for 'N': 1000 is above the maximum of 10 bytes." in "Usage: cli [OPTIONS] SIZE\nTry 'cli --help' for help.\n\nError: Invalid value for 'SIZE': 1000 is above the maximum of 10 bytes.\n"
+E        +  where "Usage: cli [OPTIONS] SIZE\nTry 'cli --help' for help.\n\nError: Invalid value for 'SIZE': 1000 is above the maximum of 10 bytes.\n" = <Result SystemExit(2)>.output
+
+tests/test_byte_size_type.py:211: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_byte_size_type.py::test_argument_errors_name_the_param - as...
+1 failed, 62 passed in 0.15s

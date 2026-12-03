@@ -1,0 +1,653 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/testing.py",
+   "line": 395,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "exc = self.exception",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 313,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return (",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 330,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise AssertionError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 329,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.exit_code != 0:",
+   "mutated": "not self.exit_code != 0"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 333,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return self",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 345,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise AssertionError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 344,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.exit_code != code:",
+   "mutated": "not self.exit_code != code"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 350,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return self",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 365,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "value = self.output",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 364,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if stream == \"output\":",
+   "mutated": "not stream == 'output'"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 376,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise AssertionError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 375,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if text not in value:",
+   "mutated": "not text not in value"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 379,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return self",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 397,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "name = \" or \".join(getattr(c, \"__name__\", repr(c)) for c in exception_type)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 399,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "name = getattr(exception_type, \"__name__\", repr(exception_type))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 396,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(exception_type, tuple):",
+   "mutated": "not isinstance(exception_type, tuple)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 403,
+   "operator": "delete stmt",
+   "status": "survived",
+   "source": "isinstance(exc, exception_type)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 404,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise AssertionError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 401,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if exc is None or isinstance(exc, SystemExit):",
+   "mutated": "not (exc is None or isinstance(exc, SystemExit))"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 410,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise AssertionError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 409,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(exc, exception_type):",
+   "mutated": "not not isinstance(exc, exception_type)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 416,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return self",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 329,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if self.exit_code != 0:",
+   "mutated": "self.exit_code == 0"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 344,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if self.exit_code != code:",
+   "mutated": "self.exit_code == code"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 352,
+   "operator": "string",
+   "status": "killed",
+   "source": "def assert_output_contains(self, text: str, stream: str = \"output\") -> Result:",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 364,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if stream == \"output\":",
+   "mutated": "stream != 'output'"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 367,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "value = self.stdout",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 366,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "elif stream == \"stdout\":",
+   "mutated": "not stream == 'stdout'"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 375,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if text not in value:",
+   "mutated": "text in value"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 396,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if isinstance(exception_type, tuple):",
+   "mutated": "isinstance(exception_type)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 401,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if exc is None or isinstance(exc, SystemExit):",
+   "mutated": "exc is None and isinstance(exc, SystemExit)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 409,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(exc, exception_type):",
+   "mutated": "not not isinstance(exc, exception_type)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 314,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"{headline}\\n\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 315,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"exit code: {self.exit_code}\\n\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 316,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"exception: {self.exception!r}\\n\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 329,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if self.exit_code != 0:",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 329,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if self.exit_code != 0:",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 364,
+   "operator": "string",
+   "status": "killed",
+   "source": "if stream == \"output\":",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 366,
+   "operator": "compare",
+   "status": "killed",
+   "source": "elif stream == \"stdout\":",
+   "mutated": "stream != 'stdout'"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 369,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "value = self.stderr",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 371,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 368,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "elif stream == \"stderr\":",
+   "mutated": "not stream == 'stderr'"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 399,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "name = getattr(exception_type, \"__name__\", repr(exception_type))",
+   "mutated": "getattr(exception_type, '__name__')"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 401,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if exc is None or isinstance(exc, SystemExit):",
+   "mutated": "exc is not None"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 401,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if exc is None or isinstance(exc, SystemExit):",
+   "mutated": "isinstance(exc)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 403,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "isinstance(exc, exception_type)",
+   "mutated": "isinstance(exc)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 409,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(exc, exception_type):",
+   "mutated": "isinstance(exc)"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 366,
+   "operator": "string",
+   "status": "killed",
+   "source": "elif stream == \"stdout\":",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 368,
+   "operator": "compare",
+   "status": "killed",
+   "source": "elif stream == \"stderr\":",
+   "mutated": "stream != 'stderr'"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 399,
+   "operator": "string",
+   "status": "killed",
+   "source": "name = getattr(exception_type, \"__name__\", repr(exception_type))",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 368,
+   "operator": "string",
+   "status": "killed",
+   "source": "elif stream == \"stderr\":",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 397,
+   "operator": "string",
+   "status": "killed",
+   "source": "name = \" or \".join(getattr(c, \"__name__\", repr(c)) for c in exception_type)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 397,
+   "operator": "drop arg",
+   "status": "survived",
+   "source": "name = \" or \".join(getattr(c, \"__name__\", repr(c)) for c in exception_type)",
+   "mutated": "getattr(c, '__name__')"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 331,
+   "operator": "string",
+   "status": "killed",
+   "source": "self._failure_message(f\"Expected exit code 0, got {self.exit_code}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 331,
+   "operator": "string",
+   "status": "killed",
+   "source": "self._failure_message(f\"Expected exit code 0, got {self.exit_code}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 347,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected exit code {code}, got {self.exit_code}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 347,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected exit code {code}, got {self.exit_code}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 347,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected exit code {code}, got {self.exit_code}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 377,
+   "operator": "string",
+   "status": "killed",
+   "source": "self._failure_message(f\"Expected {stream} to contain {text!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 377,
+   "operator": "string",
+   "status": "killed",
+   "source": "self._failure_message(f\"Expected {stream} to contain {text!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 377,
+   "operator": "string",
+   "status": "killed",
+   "source": "self._failure_message(f\"Expected {stream} to contain {text!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 397,
+   "operator": "string",
+   "status": "killed",
+   "source": "name = \" or \".join(getattr(c, \"__name__\", repr(c)) for c in exception_type)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 406,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected an exception of type {name}, but none was raised.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 406,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected an exception of type {name}, but none was raised.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 412,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected an exception of type {name}, got\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 412,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Expected an exception of type {name}, got\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 413,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\" {type(exc).__name__}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 372,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Invalid stream {stream!r}. Choose from 'output', 'stdout'\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/testing.py",
+   "line": 372,
+   "operator": "string",
+   "status": "killed",
+   "source": "f\"Invalid stream {stream!r}. Choose from 'output', 'stdout'\"",
+   "mutated": "''"
+  }
+ ],
+ "total": 69,
+ "killed": 67,
+ "score": 0.971,
+ "eligible": 69,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "and/or": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 7,
+   "sampled": 7,
+   "killed": 7,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 13,
+   "sampled": 13,
+   "killed": 12,
+   "survived": 1
+  },
+  "drop arg": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 5,
+   "survived": 1
+  },
+  "drop not": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "int +1": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "int -1": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 9,
+   "sampled": 9,
+   "killed": 9,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 5,
+   "sampled": 5,
+   "killed": 5,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 25,
+   "sampled": 25,
+   "killed": 25,
+   "survived": 0
+  }
+ },
+ "survivor_triage": {
+  "method": "model judgement (claude-sonnet-5-5) from the contract and the patch; not a proof",
+  "survivors": [
+   {
+    "mutant": 16,
+    "file": "src/click/testing.py",
+    "line": 403,
+    "operator": "delete stmt",
+    "source": "isinstance(exc, exception_type)",
+    "mutated": "pass",
+    "class": "real-gap",
+    "reason": "The deleted `isinstance(exc, exception_type)` call is what raises TypeError when the exception is None or SystemExit; calling `assert_failed_with(5)` (or any non-type) on a successful result would raise TypeError in the original but AssertionError in the mutant."
+   },
+   {
+    "mutant": 52,
+    "file": "src/click/testing.py",
+    "line": 397,
+    "operator": "drop arg",
+    "source": "name = \" or \".join(getattr(c, \"__name__\", repr(c)) for c in exception_type)",
+    "mutated": "getattr(c, '__name__')",
+    "class": "real-gap",
+    "reason": "The mutated line is truncated and unclear, but it appears to drop the `repr(c)` fallback; passing a tuple containing a non-type such as `(ValueError, 5)` on a result with no exception would then raise AttributeError instead of the original TypeError or AssertionError."
+   }
+  ],
+  "counts": {
+   "real-gap": 2
+  }
+ }
+}

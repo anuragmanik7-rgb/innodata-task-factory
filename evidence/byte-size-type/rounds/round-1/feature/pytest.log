@@ -1,0 +1,39 @@
+.......................................................F....             [100%]
+=================================== FAILURES ===================================
+_____________________ test_argument_and_required_and_none ______________________
+
+    def test_argument_and_required_and_none():
+        @click.command()
+        @click.argument("n", type=click.ByteSize(), required=True)
+        def cli(n):
+            click.echo(repr(n))
+    
+        assert CliRunner().invoke(cli, ["1 KB".replace(" ", "")]).output.strip() == "1000"
+        r = CliRunner().invoke(cli, [])
+        assert r.exit_code == 2
+>       assert click.ByteSize().convert(None, None, None) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_byte_size_type.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/types.py:985: in convert
+    self.fail(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ByteSize(binary=False, min=None, max=None)
+message = 'None is not a valid size.', param = None, ctx = None
+
+    def fail(
+        self,
+        message: str,
+        param: Parameter | None = None,
+        ctx: Context | None = None,
+    ) -> t.NoReturn:
+        """Helper method to fail with an invalid value message."""
+>       raise BadParameter(message, ctx=ctx, param=param)
+E       click.exceptions.BadParameter: None is not a valid size.
+
+src/click/types.py:222: BadParameter
+=========================== short test summary info ============================
+FAILED tests/test_byte_size_type.py::test_argument_and_required_and_none - cl...
+1 failed, 59 passed in 0.19s
