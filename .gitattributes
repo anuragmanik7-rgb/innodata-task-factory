@@ -7,3 +7,4 @@ Dockerfile text eol=lf
 *.toml text eol=lf
 *.py text eol=lf
 
+*.md text eol=lf
