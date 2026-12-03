@@ -19,4 +19,4 @@ build-backend = "setuptools.build_meta"
 include = ["tfactory*"]
 
 [tool.setuptools.package-data]
-tfactory = ["templates/*"]
+tfactory = ["templates/*", "prompts/*"]

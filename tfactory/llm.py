@@ -184,11 +184,16 @@ def complete(
 
 def extract_json(text: str):
     """Parse the first JSON object/array in a model reply (tolerates code fences and prose)."""
-    fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
-    candidate = fenced.group(1) if fenced else text
-    start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
-    if start == -1:
-        raise ValueError("no JSON found in model reply")
     decoder = json.JSONDecoder()
-    value, _ = decoder.raw_decode(candidate[start:])
-    return value
+    fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    # Try the whole reply first: JSON string values may themselves contain ``` fences.
+    for candidate in (text, fenced.group(1) if fenced else ""):
+        start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
+        if start == -1:
+            continue
+        try:
+            value, _ = decoder.raw_decode(candidate[start:])
+            return value
+        except json.JSONDecodeError:
+            continue
+    raise ValueError("no JSON found in model reply")

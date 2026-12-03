@@ -1,0 +1,104 @@
+# Technical explanation
+
+This document covers what the organizers ask for in the technical explanation: design decisions, assumptions, reused
+components, model choices and the variation strategy, and it declares every tool and model used. The organizer guide
+(`docs/inputs/organizer-guide.pdf`) is the source of truth; `docs/REQUIREMENTS.md` maps each of its requirements to the
+code that meets it.
+
+## 1. Tools and models declared
+
+| Item | Version / identifier | Used for |
+|---|---|---|
+| Claude Sonnet 5.5 (Anthropic API) | `claude-sonnet-5-5`, via the `anthropic` Python SDK | the pipeline's only generative model: candidate mining, ranking, interface contracts, tests, reference patches, task descriptions, fairness review |
+| Claude Code (desktop app, Claude Sonnet 5.5) | n/a | used by the team to write the pipeline's source code and these documents; it is not part of the pipeline at run time |
+| Harbor | 0.25.0 | `harbor lint` and the `nop` / `oracle` validation runs |
+| Docker Desktop (WSL2 backend) | engine running locally | task environments, verifier images, every test and mutation run |
+| Python | 3.12 inside the task images (`python:3.12-slim`); 3.11+ for the pipeline | |
+| pytest | 8.4.1, pinned in the task images | test runner used by the tasks and by the pipeline |
+| Git | any recent | reading the starter repository, producing real `git diff` patches |
+| Starter repository | pallets/click 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, BSD-3-Clause | the code base the tasks are built on |
+
+No other model is used. No image or video generation is used by the pipeline. No server-side model fallback is configured:
+every call is made to the model named above. The prohibited stacks named in the guide (Django, Flask, FastAPI, React, Java,
+Kotlin) are not used anywhere in the pipeline, the task packages or the report (a static HTML page written with the standard
+library).
+
+## 2. Pipeline
+
+```
+prepare -> mine -> select -> [ synthesize -> package -> validate -> mutate ] x until 5 pass -> report
+```
+
+| Stage | What it does | Deterministic checks (no model involved) |
+|---|---|---|
+| prepare | resolves the commit to its full 40-character hash, requires a clean working tree, builds a verifier image at that commit, runs the existing suite three times | aborts if any existing test fails; keeps only tests that pass in all three runs |
+| mine | one model call proposes ~14 candidate features from an outline of the code base (public API by module, test and docs listing, changelog head) | each candidate's distinctive new identifiers are searched in the base commit, on upstream `origin/main` and in the commits after the base (`git grep`, `git log -S`); any candidate whose names already exist is dropped |
+| select | the model ranks candidates on realism, precise specifiability and testability | a diversity gate admits a candidate only if its feature area differs from every chosen one and source-file overlap and interface-vocabulary similarity stay under limits |
+| synthesize | contract, tests, reference patch, instruction, review (section 3) | the patch is a real `git diff`; tests run in the container; see below |
+| package | renders the Harbor task folder | linter-style spec checks; test lists derived inside the pinned image from repeated runs |
+| validate | `harbor lint`, then the judges' exact commands for `nop` and `oracle` | the task is accepted only if lint is clean, `nop` = 0.0 and `oracle` = 1.0 |
+| mutate | mutation testing of the reference solution | recorded as evidence |
+| report | static HTML summary | |
+
+A candidate that fails at any point is discarded and the next candidate in the queue is tried. Failures are logged in
+`evidence/run-summary.json` and shown in the report. No task file is edited by hand after generation.
+
+## 3. How a task is synthesized (the part that decides quality)
+
+1. **Contract.** A model call turns the candidate into an exact interface contract: new public names, signatures, defaults,
+   quoted message texts, exit codes, edge cases, non-goals and what must stay unchanged. This is the single source of truth.
+2. **Tests from the contract only.** A separate call writes the pytest file from the contract and an example of the
+   repository's test style, without seeing any implementation. Tests refer to new names by attribute access inside test bodies so
+   the module still collects on the base commit and each test fails on its own.
+3. **Reference solution.** A third call writes the change as exact-text edit blocks. The pipeline applies them to the base files in a
+   scratch git repository and takes `git diff` as the solution patch, so the patch always applies with `git apply`. The patch is run
+   in the verifier image: the feature tests must pass, then the entire existing suite must still pass. Failures are fed back to the
+   solver (up to four rounds). If the solver reports that a failing test contradicts the contract, the tests are regenerated with that
+   objection. Edits are restricted to `src/`, `docs/` and `CHANGES.md`; `tests/` can never be touched by the solution.
+4. **Instruction.** The task description is written from the contract and the final tests, then checked: it must not contain test file or
+   function names or a diff.
+5. **Fairness review.** A reviewer call lists every assertion in the tests that the description does not pin down. If there are gaps the
+   description is rewritten (up to two rounds); a task whose description still leaves test assertions open is rejected.
+
+## 4. Test integrity and the reward
+
+* The verifier runs in its own container (`environment_mode = "separate"`) built from `tests/Dockerfile` with pytest pinned. The
+  agent's changes leave the agent container as a git patch collected by a Harbor `verifier.collect` step; the feature test files exist only
+  in the verifier image and are copied in at verification time, so the evaluated agent never sees them.
+* `fail_to_pass.json` and `pass_to_pass.json` are derived inside the pinned verifier image from three runs on the base commit and three
+  runs with the reference solution; a test is listed only if its outcome is the same in every run. Any existing test that passes on the base but
+  not with the solution aborts packaging. Tests in the new file that already pass before the change (guards for unchanged behaviour) go to
+  `pass_to_pass`.
+* Reward (`tests/grade.py`): any `pass_to_pass` test not passing gives 0.0; all `fail_to_pass` tests passing gives 1.0; otherwise the share of
+  `fail_to_pass` tests that pass. An environmental crash writes no reward.
+
+## 5. Mutation testing
+
+For each task the pipeline mutates, one change at a time, the Python lines that the reference solution adds (comparison swaps, `and`/`or`,
+dropped `not`, flipped booleans and integers, `return None`, negated `if`, `+`/`-`) and reruns the feature tests. A mutant counts as killed if any
+test fails or the run times out. The score and the surviving mutants are stored in `evidence/<task>/mutation.json` and shown in the report. Surviving
+mutants can be equivalent mutants, so the score is evidence of how tightly the tests pin the behaviour, not a pass/fail gate.
+
+## 6. Variation strategy
+
+Each candidate declares a feature area (parameter types, option rules, group behaviour, help rendering, prompting, shell completion, defaults and
+configuration, context lifecycle, output utilities, testing utilities). The selector takes one task per area, requires low overlap in the source files
+they change and in the vocabulary of their interfaces, and the mining prompt forbids candidates that share a core mechanic. Variation is therefore in
+behaviour, rules and interactions, not wording. The report prints the pairwise overlap figures.
+
+## 7. Cost control and repeatability
+
+* All model calls pass one client (`tfactory/llm.py`): a ledger of every call, a hard cap of 50 USD enforced before each call by adding the call's
+  worst-case cost to the ledger total, and a record/replay cache so a judge can re-run the entire pipeline from `llm_cache/` without a key.
+* Docker images pin the base image tag and pytest; the task image clones click at the exact 40-character commit and verifies `HEAD`.
+
+## 8. Assumptions and limits (stated plainly)
+
+* The novelty check compares against the upstream history available in the local clone at generation time (`origin/main` and later commits). A feature
+  that exists in a fork or an unreleased branch we did not fetch would not be detected.
+* The task image downloads click from GitHub and installs pytest from PyPI when the image is built, so building needs network access; the tests themselves
+  need none and the tests run offline.
+* The feature ideas, contracts, tests and patches are produced by one model family. The checks around it (execution in containers, regression suite, nop/oracle,
+  fairness review, mutation score) are what we rely on, not the model's judgement alone.
+* Mutation survivors may be equivalent mutants; the score is indicative.
+* Manual fixes: see `docs/MANUAL_FIXES.md`.

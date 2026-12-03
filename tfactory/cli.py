@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import config
+from . import config, llm
 
 
 def _run_dir(args) -> Path:
@@ -44,6 +44,45 @@ def cmd_validate(args) -> int:
     return 0 if report["passed"] else 1
 
 
+def cmd_mine(args) -> int:
+    from .stages import mine
+
+    run = _run_dir(args)
+    state = json.loads((run / "state.json").read_text(encoding="utf-8"))
+    out = mine.mine(state, Path(args.repo), run, count=args.count)
+    print(json.dumps({"proposed": out["proposed"], "accepted": [(c["id"], c["axis"]) for c in out["accepted"]],
+                      "dropped_not_novel": [d["id"] for d in out["dropped_not_novel"]],
+                      "malformed": out["malformed"], "spent_usd": llm.spent_usd()}, indent=1))
+    return 0
+
+
+def cmd_build(args) -> int:
+    from .stages import orchestrate
+
+    run = _run_dir(args)
+    state = json.loads((run / "state.json").read_text(encoding="utf-8"))
+    cands = json.loads((run / "candidates.json").read_text(encoding="utf-8"))["accepted"]
+    cand = next(c for c in cands if c["id"] == args.id)
+    result = orchestrate.build_one(cand, state, Path(args.repo), run, Path(args.out))
+    print(json.dumps(result, indent=1))
+    return 0
+
+
+def cmd_run(args) -> int:
+    from .stages import orchestrate
+
+    summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count)
+    print(json.dumps({"built": [b["id"] for b in summary["built"]], "llm_spent_usd": summary["llm_spent_usd"]}, indent=1))
+    return 0 if len(summary["built"]) >= args.count else 1
+
+
+def cmd_report(args) -> int:
+    from .stages import report
+
+    print(report.build(Path(args.out), config.ROOT / "report"))
+    return 0
+
+
 def cmd_llm_check(args) -> int:
     """Tiny call to confirm the key and model work; prints spend so far (never the key)."""
     from . import llm
@@ -74,6 +113,27 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("validate", help="harbor lint + nop (0.0) + oracle (1.0)")
     p.add_argument("--task", required=True, help="task directory")
     p.set_defaults(fn=cmd_validate)
+
+    p = sub.add_parser("mine", help="propose candidate features and drop those that exist upstream")
+    p.add_argument("--repo", required=True, help="local clone of the starter repository")
+    p.add_argument("--count", type=int, default=14, help="how many candidates to ask for")
+    p.set_defaults(fn=cmd_mine)
+
+    p = sub.add_parser("build", help="build and validate one mined candidate by id")
+    p.add_argument("--repo", required=True)
+    p.add_argument("--id", required=True)
+    p.add_argument("--out", default="tasks")
+    p.set_defaults(fn=cmd_build)
+
+    p = sub.add_parser("run", help="mine -> select -> build + validate until --count tasks pass")
+    p.add_argument("--repo", required=True)
+    p.add_argument("--count", type=int, default=5)
+    p.add_argument("--out", default="tasks")
+    p.set_defaults(fn=cmd_run)
+
+    p = sub.add_parser("report", help="write the static HTML evidence report to report/index.html")
+    p.add_argument("--out", default="tasks")
+    p.set_defaults(fn=cmd_report)
 
     p = sub.add_parser("llm-check", help="confirm the API key and model work (costs a fraction of a cent)")
     p.set_defaults(fn=cmd_llm_check)

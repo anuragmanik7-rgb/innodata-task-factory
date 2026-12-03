@@ -64,13 +64,19 @@ def derive_test_lists(image: str, spec: dict, evidence: Path) -> dict:
     all_ids = set(sol[0])
     feature_ids = sorted(t for t in all_ids if t.startswith(feature_prefixes))
     f2p = [t for t in feature_ids if passes(sol, t) and never_passes(base, t)]
-    p2p = sorted(
-        t for t in all_ids
-        if not t.startswith(feature_prefixes) and passes(sol, t) and passes(base, t)
-    )
+    # pass_to_pass: everything that passes both before and after, including guard tests in the
+    # new feature file that pin behaviour which must stay unchanged.
+    p2p = sorted(t for t in all_ids if passes(sol, t) and passes(base, t))
     problems = {
-        "feature_tests_passing_on_baseline": [t for t in feature_ids if not never_passes(base, t)],
         "feature_tests_failing_with_solution": [t for t in feature_ids if not passes(sol, t)],
+        "flaky_feature_tests": [
+            t for t in feature_ids if passes(sol, t) and not (passes(base, t) or never_passes(base, t))
+        ],
+        # existing tests that pass on the base commit but not with the reference solution
+        "regressions_with_solution": sorted(
+            t for t in set(base[0])
+            if not t.startswith(feature_prefixes) and passes(base, t) and not passes(sol, t)
+        ),
         "unstable_ids": sorted(set().union(*map(set, base + sol)) - set.intersection(*map(set, base + sol))),
     }
     return {"f2p": f2p, "p2p": p2p, "problems": problems, "runs_each": n}

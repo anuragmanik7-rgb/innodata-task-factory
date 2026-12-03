@@ -14,7 +14,7 @@ cd /app
 if [ -f /work/patch.diff ]; then git apply --whitespace=nowarn /work/patch.diff || exit 97; fi
 if [ -d /work/feature ]; then cp -r /work/feature/. /app/; fi
 OUTCOMES_JSON=/out/outcomes.json PYTHONPATH=/work python -m pytest -p outcome_plugin \
-    -q --no-header -p no:cacheprovider --maxfail=1000000 tests > /out/pytest.log 2>&1
+    -q --no-header -p no:cacheprovider --maxfail=1000000 --continue-on-collection-errors @@TARGETS@@ > /out/pytest.log 2>&1
 tail -n 1 /out/pytest.log
 """
 
@@ -24,8 +24,12 @@ def run_suite(
     patch: str | None = None,
     feature_files: dict[str, str] | None = None,
     keep_logs_in: Path | None = None,
+    targets: list[str] | None = None,
 ) -> dict[str, str]:
-    """Return {pytest node id: outcome}. Optionally apply a patch and add feature test files."""
+    """Return {pytest node id: outcome}. Optionally apply a patch and add feature test files.
+
+    targets: pytest paths to run (default: the whole `tests` directory).
+    """
     with tempfile.TemporaryDirectory(prefix="tfactory-") as tmp:
         work = Path(tmp) / "work"
         out = Path(tmp) / "out"
@@ -39,8 +43,9 @@ def run_suite(
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(content, encoding="utf-8", newline="\n")
 
+        script = _SCRIPT.replace("@@TARGETS@@", " ".join(targets or ["tests"]))
         proc = sandbox.run_script(
-            image, _SCRIPT, mounts={"/work": (work, True), "/out": (out, False)}
+            image, script, mounts={"/work": (work, True), "/out": (out, False)}
         )
         if proc.returncode == 97:
             raise RuntimeError("patch does not apply to the base commit")

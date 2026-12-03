@@ -18,7 +18,7 @@ cp -r /tests/feature/. /app/
 
 OUTCOMES_JSON=/logs/verifier/outcomes.json PYTHONPATH=/tests \
     python -m pytest -p outcome_plugin -q --no-header -p no:cacheprovider \
-    --maxfail=1000000 tests > /logs/verifier/pytest.log 2>&1
+    --maxfail=1000000 --continue-on-collection-errors tests > /logs/verifier/pytest.log 2>&1
 tail -n 5 /logs/verifier/pytest.log
 
 if [ ! -s /logs/verifier/outcomes.json ]; then
