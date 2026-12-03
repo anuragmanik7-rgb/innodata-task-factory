@@ -48,6 +48,15 @@ Every line cites the organizers' guide (`docs/inputs/organizer-guide.pdf`). Stat
 - Repeat runs to check test stability.
 - Optional extras from earlier plan (blind-solver check, `harbor check`): dropped unless time remains.
 
+## F. Consistency with our submitted idea (`Innodata _ IDEA SUBMISSION.pdf`)
+
+Not organizer requirements, but we already told them this, so stay consistent:
+- Python pipeline; Claude models/Claude Code; pytest + Harbor for evaluation -> matches our plan.
+- "Command-line and web dashboard" for triggering/inspecting/reporting -> deliver a CLI plus a **static HTML** report (no Django/Flask/FastAPI/React).
+- Idea text also mentions synthetic images / multimodal. That is Track 2 territory; the guide's Track 1 scope is repo feature tasks only, so we build only Track 1 and do not claim image generation.
+- Idea says "validation test logs, technical documentation, live working prototype demonstration" -> maps to B3, B5, B6.
+- Team name / problem statement / team leader fields in that template were blank; do not invent them.
+
 ## E. Not in the guide — do not claim
 
 - Any submission deadline (the guide only says finalists present live on December 20). Confirm the submission deadline on the organizers' page.

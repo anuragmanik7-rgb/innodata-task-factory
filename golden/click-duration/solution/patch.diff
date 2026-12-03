@@ -1,0 +1,92 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..b3340a5 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -907,6 +908,67 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class Duration(ParamType[float]):
++    """Converts a human readable length of time to a number of seconds,
++    returned as a :class:`float`.
++
++    A duration is one or more ``<number><unit>`` segments written without
++    spaces, such as ``90s``, ``5m``, ``1h30m`` or ``1.5h``. The units are
++    ``s`` (seconds), ``m`` (minutes, 60 seconds), ``h`` (hours, 3600
++    seconds) and ``d`` (days, 86400 seconds). They are case sensitive, may
++    appear in any order, and each unit may appear at most once. A number
++    without a unit is a number of seconds. Surrounding whitespace is
++    ignored. Negative values are not accepted.
++
++    Numbers passed in directly, for example as a default, are used as a
++    number of seconds.
++    """
++
++    name = "duration"
++
++    _units = {"s": 1, "m": 60, "h": 3600, "d": 86400}
++    _bare = re.compile(r"\d+(?:\.\d+)?")
++    _segment = re.compile(r"(\d+(?:\.\d+)?)([smhd])")
++
++    def convert(
++        self, value: float | str, param: Parameter | None, ctx: Context | None
++    ) -> float:
++        if isinstance(value, (int, float)) and not isinstance(value, bool):
++            if value >= 0:
++                return float(value)
++
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value), param, ctx
++            )
++
++        text = value.strip()
++
++        if self._bare.fullmatch(text):
++            return float(text)
++
++        total = 0.0
++        seen: set[str] = set()
++        pos = 0
++
++        while pos < len(text):
++            match = self._segment.match(text, pos)
++
++            if match is None or match.group(2) in seen:
++                break
++
++            seen.add(match.group(2))
++            total += float(match.group(1)) * self._units[match.group(2)]
++            pos = match.end()
++        else:
++            if seen:
++                return total
++
++        self.fail(_("{value!r} is not a valid duration.").format(value=text), param, ctx)
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None
