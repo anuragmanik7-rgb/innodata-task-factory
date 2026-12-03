@@ -1,0 +1,22 @@
+[project]
+name = "tfactory"
+version = "0.1.0"
+description = "Automated task factory: turns a repository at a commit into validated Harbor feature-development task packages."
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40",
+    "harbor==0.25.*",
+]
+
+[project.scripts]
+tfactory = "tfactory.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["tfactory*"]
+
+[tool.setuptools.package-data]
+tfactory = ["templates/*"]

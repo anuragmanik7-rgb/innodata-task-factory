@@ -1,0 +1,6 @@
+{
+ "task": "duration-param-type",
+ "fail_to_pass": 43,
+ "pass_to_pass": 2434,
+ "runs_each": 3
+}

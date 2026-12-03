@@ -1,0 +1,45 @@
+schema_version = "1.4"
+
+# The agent's changes are snapshotted as a patch (see [[verifier.collect]]) and
+# re-applied to a clean checkout of the base commit inside the verifier container.
+artifacts = ["/tmp/agent.patch"]
+
+[task]
+name = "taskfactory/@@TASK_ID@@"
+version = "1.0.0"
+description = @@DESCRIPTION@@
+authors = []
+keywords = @@KEYWORDS@@
+
+[metadata]
+repository = "@@REPO_WEB@@"
+base_commit = "@@BASE_COMMIT@@"
+base_tag = "@@TAG@@"
+license = "@@LICENSE@@"
+author_name = "unknown"
+author_email = "unknown"
+difficulty = "@@DIFFICULTY@@"
+category = "software_engineering"
+tags = @@KEYWORDS@@
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+command = "cd /app && git add -A -- . ':(exclude)tests' && git diff --cached --binary HEAD > /tmp/agent.patch"
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

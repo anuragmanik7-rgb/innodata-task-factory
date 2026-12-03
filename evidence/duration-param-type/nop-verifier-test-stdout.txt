@@ -1,0 +1,51 @@
+FAILED tests/test_duration.py::test_option_default_number - AttributeError: D...
+FAILED tests/test_duration.py::test_option_invalid_value - AttributeError: Du...
+FAILED tests/test_duration.py::test_argument_value - AttributeError: Duration
+FAILED tests/test_duration.py::test_help_metavar - AttributeError: Duration
+43 failed, 2434 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.35s
+feature tests passed: 0/43
+regression tests failing: 0/2434
+  FEATURE-FAIL tests/test_duration.py::test_argument_value -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[   ] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[-5] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[-5s] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[.5s] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1 h] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1.s] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1H] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1e3] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1h 30m] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1h1h] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[1h30] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[5S] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[5m5m] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[5x] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[abc] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[h] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[inf] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_invalid[nan] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_negative_number_fails -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_numbers_as_seconds -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[  45s  -45.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[0-0.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[0.5m-30.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[0s-0.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[1.5h-5400.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[1d-86400.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[1d2h3m4s-93784.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[1h30m-5400.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[2.5-2.5] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[2h-7200.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[30m1h-5400.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[5m-300.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[90-90.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_convert_valid[90s-90.0] -> failed
+  FEATURE-FAIL tests/test_duration.py::test_exported -> failed
+  FEATURE-FAIL tests/test_duration.py::test_help_metavar -> failed
+  FEATURE-FAIL tests/test_duration.py::test_info_dict -> failed
+  FEATURE-FAIL tests/test_duration.py::test_option_default_number -> failed
+  FEATURE-FAIL tests/test_duration.py::test_option_default_string -> failed
+  FEATURE-FAIL tests/test_duration.py::test_option_invalid_value -> failed
+  FEATURE-FAIL tests/test_duration.py::test_option_value -> failed
+reward: 0.0
