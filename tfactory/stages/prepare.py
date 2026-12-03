@@ -34,7 +34,10 @@ def prepare(repo: Path, commit: str, run_dir: Path) -> dict:
     full = sandbox.git(repo, "rev-parse", f"{commit}^{{commit}}")
     if not re.fullmatch(r"[0-9a-f]{40}", full):
         raise RuntimeError(f"could not resolve a 40-character hash from {commit!r}")
-    if sandbox.git(repo, "status", "--porcelain", "--untracked-files=no"):
+    # Line endings and file modes are ignored: a clone made on Windows (CRLF working files, no exec bits) looks
+    # completely modified to git inside a Linux container, although its content is the committed content.
+    if sandbox.git(repo, "-c", "core.autocrlf=input", "-c", "core.fileMode=false",
+                   "status", "--porcelain", "--untracked-files=no"):
         raise RuntimeError("the local clone has uncommitted changes; tasks must not start from a modified repo")
 
     try:

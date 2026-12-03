@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "Automated task factory: turns a repository at a commit into validated Harbor feature-development task packages."
 requires-python = ">=3.11"
 dependencies = [
-    "anthropic>=0.40",
-    "harbor==0.25.*",
+    "anthropic==2.16.0",
+    "harbor==0.25.0",
 ]
 
 [project.scripts]
