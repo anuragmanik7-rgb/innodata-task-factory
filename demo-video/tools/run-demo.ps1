@@ -30,9 +30,9 @@ $commit = 'cf19179e8e2fd54c601378cec9e0d21bb12b6fb1'
 $null = New-Item -ItemType Directory -Force -Path (Split-Path $Markers)
 Set-Content -Path $Markers -Value 'seconds,step,speed,title' -Encoding ascii
 
-# The task shown end to end: the first task of the committed run.
+# The task shown end to end: the committed task whose reference solution converged in the fewest rounds (shortest build).
 $summary = Get-Content evidence\run-summary.json -Raw -Encoding utf8 | ConvertFrom-Json
-$demo = @($summary.built)[0].id
+$demo = (@($summary.built) | Sort-Object solver_rounds, seconds | Select-Object -First 1).id
 $total = 13
 
 try { Start-Transcript -Path (Join-Path (Split-Path $Markers) 'demo-transcript.txt') -Force | Out-Null } catch {}
@@ -92,8 +92,8 @@ Run '(Get-Content evidence\stages\mining.json | ConvertFrom-Json) | Select-Objec
 
 Say 4 'select: the gate that keeps the five different' @('Structural rules (change kind, extended class, source files, difficulty), a behaviour-level novelty check',
                       'against docs and changelog, and a pairwise model check of the abstract mechanic. Rejections are recorded.')
-Run 'Get-Content evidence\stages\selection.json -Raw | ConvertFrom-Json | ForEach-Object { $_.decisions } | Select-Object -First 12 id, decision, @{n="reason";e={(@($_.reasons) -join "; ").Substring(0, [math]::Min(70, (@($_.reasons) -join "; ").Length))}} | Format-Table -AutoSize' 8
-Run '(Get-Content evidence\stages\selection.json -Raw | ConvertFrom-Json).diversity.pairs | Select-Object -First 10 a, b, same_core_mechanic, file_overlap | Format-Table -AutoSize' 8
+Run '(Get-Content evidence\stages\selection.json -Raw | ConvertFrom-Json) | Select-Object -First 16 id, decision, outcome, @{n="first structural reason";e={"$(@($_.structural_conflicts)[0])"}} | Format-Table -AutoSize' 9
+Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).diversity.pairs | Select-Object a, b, model_same_core_mechanic, file_overlap | Format-Table -AutoSize' 8
 
 Say 5 "build one task end to end: $demo" @('Contract, tests from the contract only (behavioural lint), a reference patch repaired in the container,',
                       'mutation-guided test strengthening, a feature-request description, a fairness review. (time-lapse)')
@@ -117,14 +117,14 @@ Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).built | Sel
 
 Say 10 'a real agent on the tasks' @('Claude Code with Claude Sonnet 5.5 was run on the tasks through the same harbor run command.',
                       'Rewards, cost and the agent''s patches are kept as evidence.')
-Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="rewards";e={$_.rewards -join ","}}, cost_usd | Format-Table -AutoSize' 8
+Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
 
 Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.')
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 6
 
 Say 12 'repeatability without a key' @('A fresh clone, no API key, strict replay: every model request must match a recorded one exactly.',
                       'All five task folders came out byte-identical, with zero fallbacks.')
-Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, minutes, replay_fallbacks | Format-Table -AutoSize' 8
+Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
 
 Say 13 'limits, stated plainly' @('One model family generates and reviews; survivor classification is model judgement; the novelty check only',
                       'sees the history we fetched. No task file was edited by hand.')

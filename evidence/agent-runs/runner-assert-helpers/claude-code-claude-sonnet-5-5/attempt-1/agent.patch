@@ -1,0 +1,74 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..551ab44 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -313,6 +313,69 @@ class Result:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"
+ 
++    def _fail(self, headline: str) -> t.NoReturn:
++        raise AssertionError(
++            f"{headline}\n"
++            f"exit code: {self.exit_code}\n"
++            f"exception: {self.exception!r}\n"
++            f"output:\n{self.output}"
++        )
++
++    def assert_success(self) -> Result:
++        """Assert that the exit code is 0. Returns this result."""
++        if self.exit_code != 0:
++            self._fail(f"Expected exit code 0, got {self.exit_code}.")
++        return self
++
++    def assert_exit_code(self, code: int) -> Result:
++        """Assert that the exit code equals ``code``. Returns this result."""
++        if self.exit_code != code:
++            self._fail(f"Expected exit code {code}, got {self.exit_code}.")
++        return self
++
++    def assert_output_contains(self, text: str, stream: str = "output") -> Result:
++        """Assert that ``text`` is in the given stream (``"output"``,
++        ``"stdout"`` or ``"stderr"``). Returns this result.
++        """
++        if stream == "output":
++            value = self.output
++        elif stream == "stdout":
++            value = self.stdout
++        elif stream == "stderr":
++            value = self.stderr
++        else:
++            raise ValueError(
++                f"Invalid stream {stream!r}. Choose from 'output', 'stdout' or"
++                " 'stderr'."
++            )
++        if text not in value:
++            self._fail(f"Expected {stream} to contain {text!r}.")
++        return self
++
++    def assert_failed_with(
++        self,
++        exception_type: type[BaseException] | tuple[t.Any, ...],
++    ) -> Result:
++        """Assert that the runner caught an exception of the given type (or
++        types). ``SystemExit`` never counts. Returns this result.
++        """
++        exc = self.exception
++        matched = isinstance(exc, exception_type)
++
++        def names(x: t.Any) -> list[str]:
++            if isinstance(x, tuple):
++                return [n for i in x for n in names(i)]
++            return [getattr(x, "__name__", None) or repr(x)]
++
++        name = " or ".join(names(exception_type))
++        if exc is None or isinstance(exc, SystemExit):
++            self._fail(f"Expected an exception of type {name}, but none was raised.")
++        if not matched:
++            self._fail(
++                f"Expected an exception of type {name}, got {type(exc).__name__}."
++            )
++        return self
++
+ 
+ class CliRunner:
+     """The CLI runner provides functionality to invoke a Click command line

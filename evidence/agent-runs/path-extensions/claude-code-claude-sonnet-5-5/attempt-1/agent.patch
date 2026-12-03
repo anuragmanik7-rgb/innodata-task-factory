@@ -1,0 +1,144 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..9ba535e 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,7 @@
++## Unreleased
++
++- {class}`Path` accepts `suffixes` and `suffix_case_sensitive` to require a file extension.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..ffc743b 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -1054,6 +1054,7 @@ class PathInfoDict(ParamTypeInfoDict):
+     writable: bool
+     readable: bool
+     allow_dash: bool
++    suffixes: list[str]
+ 
+ 
+ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+@@ -1078,6 +1079,16 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     :param path_type: Convert the incoming path value to this type. If
+         ``None``, keep Python's default, which is ``str``. Useful to
+         convert to :class:`pathlib.Path`.
++    :param suffixes: An iterable of suffixes such as ``".json"``. The
++        value must end with one of them. A single-dot suffix is compared
++        with the final extension reported by :func:`os.path.splitext`; a
++        suffix with several dots is matched against the end of the
++        value. Existing directories are exempt. A bare string counts as
++        one suffix.
++    :param suffix_case_sensitive: Compare suffixes case-sensitively.
++
++    .. versionchanged:: 8.6
++        Added the ``suffixes`` and ``suffix_case_sensitive`` parameters.
+ 
+     .. versionchanged:: 8.5.1
+         Reveal the actual type of the value as converted from raw input.
+@@ -1102,6 +1113,8 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+     executable: bool
+     resolve_path: bool
+     allow_dash: bool
++    suffixes: tuple[str, ...] | None
++    suffix_case_sensitive: bool
+     name: str
+ 
+     def __init__(
+@@ -1115,6 +1128,8 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         allow_dash: bool = False,
+         path_type: type[_PathT_co] | None = None,
+         executable: bool = False,
++        suffixes: cabc.Iterable[str] | None = None,
++        suffix_case_sensitive: bool = False,
+     ) -> None:
+         self.exists = exists
+         self.file_okay = file_okay
+@@ -1125,6 +1140,21 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         self.resolve_path = resolve_path
+         self.allow_dash = allow_dash
+         self.type: type[_PathT_co] | None = path_type
++        self.suffix_case_sensitive = suffix_case_sensitive
++
++        if isinstance(suffixes, str):
++            suffixes = (suffixes,)
++
++        suffix_tuple = tuple(suffixes) if suffixes is not None else ()
++
++        for item in suffix_tuple:
++            if not isinstance(item, str) or not item.startswith(".") or len(item) < 2:
++                raise ValueError(
++                    f"Invalid suffix {item!r}: suffixes must be strings"
++                    " starting with '.'."
++                )
++
++        self.suffixes = suffix_tuple or None
+ 
+         if self.file_okay and not self.dir_okay:
+             self.name = _("file")
+@@ -1134,7 +1164,7 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+             self.name = _("path")
+ 
+     def to_info_dict(self) -> PathInfoDict:
+-        return {
++        info: t.Any = {
+             "exists": self.exists,
+             "file_okay": self.file_okay,
+             "dir_okay": self.dir_okay,
+@@ -1144,6 +1174,32 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+             **super().to_info_dict(),
+         }
+ 
++        if self.suffixes is not None:
++            info["suffixes"] = list(self.suffixes)
++
++        return t.cast("PathInfoDict", info)
++
++    def _has_valid_suffix(self, value: str | os.PathLike[str]) -> bool:
++        assert self.suffixes is not None
++        text = os.fsdecode(os.fspath(value))
++
++        if not self.suffix_case_sensitive:
++            text = text.casefold()
++
++        extension = os.path.splitext(text)[1]
++
++        for suffix in self.suffixes:
++            if not self.suffix_case_sensitive:
++                suffix = suffix.casefold()
++
++            if suffix.count(".") == 1:
++                if extension == suffix:
++                    return True
++            elif text.endswith(suffix):
++                return True
++
++        return False
++
+     def coerce_path_result(self, value: str | os.PathLike[str]) -> _PathT_co:
+         path_type: type[t.Any] | None = self.type
+         rv: t.Any = value
+@@ -1170,6 +1226,20 @@ class Path(ParamType[_PathT_co, str | os.PathLike[str]], t.Generic[_PathT_co]):
+         is_dash = self.file_okay and self.allow_dash and rv == dash
+ 
+         if not is_dash:
++            if self.suffixes is not None and not (
++                os.path.isdir(value)
++            ):
++                if not self._has_valid_suffix(value):
++                    self.fail(
++                        _("{name} {filename!r} must end with one of: {suffixes}.").format(
++                            name=self.name.title(),
++                            filename=format_filename(value),
++                            suffixes=", ".join(self.suffixes),
++                        ),
++                        param,
++                        ctx,
++                    )
++
+             if self.resolve_path:
+                 rv = os.path.realpath(rv)
+ 

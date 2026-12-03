@@ -120,12 +120,20 @@ def build(tasks_root: Path, out_dir: Path) -> Path:
     for summary_file in sorted((ev / "agent-runs").glob("*/*/summary.json")) if (ev / "agent-runs").exists() else []:
         s = _read_json(summary_file, {})
         for t in s.get("trials", []):
-            agent_rows.append(f"<tr><td>{_esc(s.get('task'))}</td><td>{_esc(s.get('agent'))} / {_esc(s.get('model'))}</td>"
-                              f"<td>{_esc(t.get('reward'))}</td><td>{_esc(t.get('usage'))}</td></tr>")
+            usage = t.get("usage") or {}
+            reward = t.get("reward")
+            cost = usage.get("cost_usd", usage.get("total_cost_usd"))
+            failed = t.get("fail_to_pass_failed") or []
+            agent_rows.append(
+                f"<tr><td>{_esc(s.get('task'))}</td><td>{_esc(s.get('agent'))} / {_esc(s.get('model'))}</td>"
+                f"<td>{_esc(round(reward, 3) if isinstance(reward, (int, float)) else reward)}</td>"
+                f"<td>{len(failed)} of {_esc(t.get('fail_to_pass_total'))}</td>"
+                f"<td>{_esc(round(cost, 2) if isinstance(cost, (int, float)) else 'n/a')}</td>"
+                f"<td>{_esc(', '.join(f'{k}={v}' for k, v in usage.items() if k != 'cost_usd'))}</td></tr>")
     if agent_rows:
         parts.append("<h2>Solver evidence (a real agent run through Harbor)</h2><p>See evidence/agent-runs/README.md for the analysis.</p>"
-                     "<table><tr><th>task</th><th>agent / model</th><th>reward</th><th>usage reported by Harbor</th></tr>"
-                     + "".join(agent_rows) + "</table>")
+                     "<table><tr><th>task</th><th>agent / model</th><th>reward</th><th>feature tests failed</th>"
+                     "<th>cost (USD)</th><th>tokens reported by Harbor</th></tr>" + "".join(agent_rows) + "</table>")
 
     led = _ledger()
     run = summary.get("llm_this_run", {})
