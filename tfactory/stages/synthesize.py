@@ -1,10 +1,13 @@
 """Stage 4: turn one candidate into a complete task spec.
 
-contract -> tests (from the contract only) -> reference patch (repair loop against the tests and
-the existing suite) -> mutation-guided test strengthening -> instruction.md (from the contract only)
--> fairness review (each unpinned assertion is either described or dropped from the tests).
+contract -> tests (from the contract only; behavioural lint) -> reference patch (repair loop against the tests and
+the existing suite) -> mutation-guided test strengthening -> instruction.md (from the contract only; instruction lint)
+-> fairness review (each unpinned assertion is either described or dropped from the tests; implementation details are
+always dropped).
 
-Every model call goes through tfactory.llm (Claude Sonnet 5.5, ledgered, capped, cached).
+Every model call goes through tfactory.llm (Claude Sonnet 5.5, ledgered, capped, cached). Every prompt is built only from
+the repository at the commit, earlier model replies and normalised test output, so the same inputs give the same
+requests (exact replay).
 """
 
 from __future__ import annotations
@@ -17,18 +20,20 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from .. import llm, runner, sandbox
-from ..repo import RepoView
+from .. import config, lint, llm, progress, runner, sandbox
+from ..repo import RepoView, project_facts
 from . import mine, mutate, package
 
 MAX_SOLVER_ROUNDS = 5
-MAX_REVIEW_ROUNDS = 2
-MAX_STRENGTHEN_ROUNDS = 1
-INSTRUCTION_TARGET_CHARS = 4500  # a feature request, not a transcript of the tests
+MAX_REVIEW_ROUNDS = 3
+MAX_TEST_ATTEMPTS = 3
+INSTRUCTION_TARGET_CHARS = 4000  # a feature request, not a transcript of the tests
 INSTRUCTION_MAX_CHARS = 6500
-MIN_FEATURE_TESTS = 8
-EDITABLE_PREFIXES = ("src/", "docs/")
-EDITABLE_FILES = ("CHANGES.md",)
+MIN_FEATURE_TESTS = 8  # collected test items (parametrized cases count one each)
+MIN_TEST_FUNCTIONS = 6  # distinct test functions in the generated file
+# The candidate fields the later stages see (an explicit list, so extra bookkeeping never changes a prompt).
+CANDIDATE_FIELDS = ("id", "title", "axis", "kind", "change_kind", "mechanic", "summary", "interface", "behaviors",
+                    "affected_files", "check_terms", "difficulty")
 
 
 class Rejected(RuntimeError):
@@ -64,15 +69,17 @@ def parse_blocks(text: str) -> tuple[dict[str, list[tuple[str, str]]], dict[str,
     return edits, files
 
 
-def _editable(path: str) -> bool:
-    return path in EDITABLE_FILES or path.startswith(EDITABLE_PREFIXES)
+def _editable(path: str, facts: dict[str, str]) -> bool:
+    if path == facts["CHANGELOG"]:
+        return True
+    return path.startswith(tuple(d.strip() for d in facts["EDITABLE_DIRS"].split(" or ")))
 
 
-def build_patch(view: RepoView, edits: dict, new_files: dict[str, str]) -> str:
+def build_patch(view: RepoView, edits: dict, new_files: dict[str, str], facts: dict[str, str]) -> str:
     """Apply edit blocks to the base files in a scratch git repo and return a real `git diff`."""
     for path in list(edits) + list(new_files):
-        if not _editable(path):
-            raise ValueError(f"not allowed to change {path} (only src/, docs/ and CHANGES.md)")
+        if not _editable(path, facts):
+            raise ValueError(f"not allowed to change {path} (only {facts['EDITABLE_DIRS']} and {facts['CHANGELOG']})")
     tmp = Path(tempfile.mkdtemp(prefix="tfactory-patch-"))
     try:
         sandbox.git(tmp, "init", "-q")
@@ -123,14 +130,14 @@ def _write(path: Path, text: str) -> None:
 
 
 # ---------------------------------------------------------------- helpers
-def files_block(view: RepoView, paths: list[str], max_chars: int = 320_000) -> str:
+def files_block(view: RepoView, paths: list[str], changelog: str | None, max_chars: int = 320_000) -> str:
     parts, used = [], 0
     for p in paths:
         text = view.read(p)
         if text is None:
             continue
         note = ""
-        if p == "CHANGES.md":
+        if p == changelog:
             text = "\n".join(text.splitlines()[:30]) + "\n"
             note = " (first 30 lines only; edits are applied to the whole file)"
         if used + len(text) > max_chars:
@@ -140,7 +147,8 @@ def files_block(view: RepoView, paths: list[str], max_chars: int = 320_000) -> s
     return "\n".join(parts)
 
 
-_ASCII_MAP = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "→": "->", "…": "...", " ": " "})
+_ASCII_MAP = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-",
+                            "\u2192": "->", "\u2026": "...", "\u00a0": " "})
 
 
 def _ascii(text: str) -> str:
@@ -158,6 +166,23 @@ def _call(purpose: str, user: str, *, max_tokens: int, effort: str = "medium") -
         raise Rejected(f"{purpose}: {exc}") from exc
 
 
+# pytest output is quoted back to the model in the repair loop. Anything in it that changes from run to run on identical
+# code (timings, object addresses, temporary paths) is normalised, so identical code gives an identical request.
+_VOLATILE = [
+    (re.compile(r" in \d+(?:\.\d+)?s\b"), " in N.NNs"),
+    (re.compile(r"\b0x[0-9a-fA-F]{6,16}\b"), "0xADDR"),
+    (re.compile(r"/tmp/pytest-of-[^/\s]+/pytest-\d+/"), "/tmp/pytest/"),
+    (re.compile(r"/tmp/tmp[\w-]{6,}"), "/tmp/TMPDIR"),
+    (re.compile(r"\b(pid|PID)[ =:]\d+"), r"\1=N"),
+]
+
+
+def normalise_output(text: str) -> str:
+    for pattern, repl in _VOLATILE:
+        text = pattern.sub(repl, text)
+    return text
+
+
 def _failure_excerpt(log_path: Path, limit: int = 7000) -> str:
     if not log_path.exists():
         return "(no pytest log)"
@@ -166,27 +191,22 @@ def _failure_excerpt(log_path: Path, limit: int = 7000) -> str:
     if start == -1:
         start = text.find("= ERRORS =")
     body = text[start:] if start != -1 else text[-limit:]
-    return body[:limit]
-
-
-def _style_example(view: RepoView) -> str:
-    text = view.read("tests/test_types.py") or view.read("tests/test_options.py") or ""
-    return "\n".join(text.splitlines()[:70])
+    return normalise_output(body[:limit])
 
 
 # ---------------------------------------------------------------- stages
-def write_contract(cand: dict, view: RepoView, tag: str) -> dict:
-    wanted = list(dict.fromkeys(cand["affected_files"] + ["src/click/__init__.py", "CHANGES.md"]))
-    user = mine.prompt("spec", CANDIDATE=json.dumps({k: v for k, v in cand.items() if k != "novelty"}, indent=1),
-                       FILES=files_block(view, wanted))
+def write_contract(cand: dict, view: RepoView, facts: dict) -> dict:
+    wanted = list(dict.fromkeys(cand["affected_files"] + [f for f in (facts["PACKAGE_INIT"], facts["CHANGELOG"]) if f]))
+    brief = {k: cand[k] for k in CANDIDATE_FIELDS if k in cand}
+    user = mine.prompt("spec", CANDIDATE=json.dumps(brief, indent=1), FILES=files_block(view, wanted, facts["CHANGELOG"]),
+                       **{k: facts[k] for k in ("PROJECT", "PACKAGE_INIT", "CHANGELOG")})
     for attempt in range(2):
         try:
             data = llm.extract_json(_call(f"spec-{cand['id']}-{attempt}", user, max_tokens=14000))
             if isinstance(data, dict) and data.get("contract"):
                 files = [f for f in data.get("files_to_change", []) if view.exists(f)]
-                for must in ("CHANGES.md",):
-                    if must not in files:
-                        files.append(must)
+                if facts["CHANGELOG"] and view.exists(facts["CHANGELOG"]) and facts["CHANGELOG"] not in files:
+                    files.append(facts["CHANGELOG"])
                 data["files_to_change"] = files
                 return data
         except (ValueError, json.JSONDecodeError):
@@ -195,111 +215,108 @@ def write_contract(cand: dict, view: RepoView, tag: str) -> dict:
     raise Rejected("could not obtain a contract")
 
 
-_COMPLEMENT = {ast.Is: ast.IsNot, ast.IsNot: ast.Is, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq, ast.In: ast.NotIn, ast.NotIn: ast.In}
+tautologies = lint.tautologies  # kept importable from here
 
 
-def tautologies(source: str) -> list[int]:
-    """Line numbers of assertions that can never fail, e.g. `assert x is None or x is not None`."""
-    bad = []
-    for node in ast.walk(ast.parse(source)):
-        if not isinstance(node, ast.Assert):
-            continue
-        test = node.test
-        if isinstance(test, ast.Constant) and test.value:
-            bad.append(node.lineno)
-        elif isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], (ast.Eq, ast.Is)) \
-                and ast.dump(test.left) == ast.dump(test.comparators[0]):
-            bad.append(node.lineno)
-        elif isinstance(test, ast.BoolOp) and isinstance(test.op, ast.Or):
-            seen = {}
-            for value in test.values:
-                if isinstance(value, ast.Compare) and len(value.ops) == 1 and type(value.ops[0]) in _COMPLEMENT:
-                    key = (ast.dump(value.left), ast.dump(value.comparators[0]))
-                    if _COMPLEMENT[type(value.ops[0])] in seen.get(key, set()):
-                        bad.append(node.lineno)
-                    seen.setdefault(key, set()).add(type(value.ops[0]))
-    return sorted(set(bad))
-
-
-def write_tests(cand: dict, contract: str, view: RepoView, test_path: str, feedback: str = "") -> dict[str, str]:
-    for attempt in range(2):
-        user = mine.prompt("tests", TEST_PATH=test_path, STYLE_EXAMPLE=_style_example(view),
-                           CONTRACT=contract, FEEDBACK=feedback)
+def write_tests(cand: dict, contract: str, view: RepoView, facts: dict, test_path: str, feedback: str = "") -> dict[str, str]:
+    """Tests from the contract alone. Two static checks send a file back for a rewrite: assertions that can never fail,
+    and tests that pin implementation details (signature position, private names, patched internals, import hygiene)."""
+    style_path, style = view.style_example(cand["affected_files"])
+    source = ""
+    for attempt in range(MAX_TEST_ATTEMPTS):
+        user = mine.prompt("tests", TEST_PATH=test_path, STYLE_EXAMPLE=style, STYLE_PATH=style_path or "none",
+                           CONTRACT=contract, FEEDBACK=feedback, PROJECT=facts["PROJECT"], PACKAGE=facts["PACKAGE"])
         text = _call(f"tests-{cand['id']}-{_h(feedback)}", user, max_tokens=24000)
         _, files = parse_blocks(text)
         if test_path not in files:
             raise Rejected("test writer did not produce the requested file")
         source = files[test_path]
         try:
-            bad = tautologies(source)
-        except SyntaxError:
-            bad = []  # reported below
-        if not bad:
+            bad = lint.tautologies(source)
+            pins = lint.implementation_pins(source, facts["PACKAGE"])
+        except SyntaxError as exc:
+            raise Rejected(f"generated tests are not valid Python: {exc}") from exc
+        if not bad and not pins:
             break
-        feedback += ("\n\nThese assertions in your previous file can never fail (line numbers): " + ", ".join(map(str, bad))
-                     + ". Replace each with a real check of the contract or delete it. Previous file:\n" + source)
+        problems = []
+        if bad:
+            problems.append("These assertions can never fail (line numbers): " + ", ".join(map(str, bad))
+                            + ". Replace each with a real check of the contract or delete it.")
+        if pins:
+            problems.append("These lines test the implementation instead of user-visible behaviour; rewrite them to check what "
+                            "a user observes (call the API, check return values, errors and output) or delete them:\n"
+                            + "\n".join(f"- line {ln}: {why}" for ln, why in pins))
+        feedback += "\n\n" + "\n".join(problems) + "\nPrevious file:\n" + source
     else:
-        raise Rejected(f"tests contain assertions that can never fail (lines {bad})")
-    try:
-        tree = ast.parse(source)
-    except SyntaxError as exc:
-        raise Rejected(f"generated tests are not valid Python: {exc}") from exc
+        raise Rejected(f"tests still fail the static checks after {MAX_TEST_ATTEMPTS} attempts "
+                       f"(never-failing lines {lint.tautologies(source)}, implementation pins "
+                       f"{lint.implementation_pins(source, facts['PACKAGE'])[:5]})")
+    tree = ast.parse(source)
     n_tests = sum(isinstance(n, ast.FunctionDef) and n.name.startswith("test") for n in ast.walk(tree))
-    if n_tests < 6:
+    if n_tests < MIN_TEST_FUNCTIONS:
         raise Rejected(f"only {n_tests} test functions generated")
     return {test_path: source}
 
 
-def feature_tests_pass(state: dict, patch: str, tests: dict[str, str], test_path: str) -> bool:
-    outcomes = runner.run_suite(state["image"], patch=patch, feature_files=tests, targets=[test_path])
+def feature_tests_pass(state: dict, patch: str, tests: dict[str, str], test_path: str,
+                       keep_logs_in: Path | None = None) -> bool:
+    outcomes = runner.run_suite(state["image"], patch=patch, feature_files=tests, targets=[test_path],
+                                keep_logs_in=keep_logs_in, fixed_hash_seed=True)
     mine_ids = {k: v for k, v in outcomes.items() if k.startswith(test_path)}
     return bool(mine_ids) and all(v == "passed" for v in mine_ids.values()) and len(mine_ids) >= MIN_FEATURE_TESTS
 
 
-def strengthen(cand: dict, contract: str, view: RepoView, state: dict, tests: dict[str, str], test_path: str,
-               patch: str) -> tuple[dict[str, str], list[dict]]:
-    """Mutation-guided test strengthening (best effort).
+def strengthen(cand: dict, contract: str, view: RepoView, facts: dict, state: dict, tests: dict[str, str], test_path: str,
+               patch: str, evidence: Path) -> tuple[dict[str, str], list[dict]]:
+    """Mutation-guided test strengthening (best effort, one round with one repair attempt).
 
-    Break the reference solution one line at a time; every change no test notices points at behaviour the
-    tests do not pin (for example an enumerated unit that is never exercised). The test writer is shown the
-    survivors once and may add tests for those that follow from the contract. The new file is kept only if
-    it still passes with the reference solution.
+    Break the reference solution one small edit at a time; every change no test notices points at behaviour the tests
+    may not pin (for example an enumerated unit that is never exercised). The test writer is shown the survivors and may
+    add tests for those that follow from the contract. If the stronger file fails with the reference solution, the
+    failures are shown to the writer once; the new file is kept only if it passes with the reference solution.
     """
     log: list[dict] = []
-    for n in range(1, MAX_STRENGTHEN_ROUNDS + 1):
-        result = mutate.run({"id": cand["id"], "solution_patch": patch, "feature_files": tests}, state, None, image=state["image"])
-        survivors = [m for m in result["mutants"] if m["status"] == "survived"]
-        entry = {"round": n, "mutants": result["total"], "killed": result["killed"], "survivors": len(survivors)}
-        log.append(entry)
-        if not survivors:
-            break
-        listing = "\n".join(f"- {m['file']} line {m['line']} ({m['operator']}): {m['source']}" for m in survivors[:12])
-        feedback = (
-            "Your tests pass against the reference implementation, but mutation testing changed it in these small ways and no test "
-            "noticed:\n" + listing + "\n\nAdd tests for every one of these that reflects behaviour stated in the contract (for example "
-            "an enumerated unit, option, default, branch or error case that no test exercises). Skip a change only if it alters no "
-            "observable behaviour. Keep all existing tests that are correct. Your current file:\n" + tests[test_path]
-        )
+    result = mutate.run({"id": cand["id"], "solution_patch": patch, "feature_files": tests}, state, None, image=state["image"])
+    survivors = [m for m in result["mutants"] if m["status"] == "survived"]
+    entry = {"round": 1, "mutants": result["total"], "eligible": result.get("eligible"), "killed": result["killed"],
+             "survivors": len(survivors)}
+    log.append(entry)
+    if not survivors:
+        return tests, log
+    listing = "\n".join(f"- {m['file']} line {m['line']} ({m['operator']}): `{m['source']}` -> `{m.get('mutated', '')}`"
+                        for m in survivors[:20])
+    feedback = (
+        "Your tests pass against the reference implementation, but mutation testing changed it in these small ways and no test "
+        "noticed:\n" + listing + "\n\nAdd tests for every one of these that reflects behaviour stated in the contract (for example "
+        "an enumerated unit, option, default, branch or error case that no test exercises). Skip a change only if it alters no "
+        "observable behaviour. Keep all existing tests that are correct. Your current file:\n" + tests[test_path]
+    )
+    for attempt in range(2):
         try:
-            stronger = write_tests(cand, contract, view, test_path, feedback=feedback)
+            stronger = write_tests(cand, contract, view, facts, test_path, feedback=feedback)
         except Rejected as exc:
             entry["note"] = f"strengthening skipped: {exc}"
-            break
+            return tests, log
         if stronger == tests:
             entry["note"] = "the test writer changed nothing (survivors judged equivalent or not stated in the contract)"
-            break
-        if feature_tests_pass(state, patch, stronger, test_path):
+            return tests, log
+        logdir = evidence / "strengthen" / f"attempt-{attempt + 1}"
+        if feature_tests_pass(state, patch, stronger, test_path, keep_logs_in=logdir):
             entry["accepted"] = True
-            tests = stronger
-        else:
-            entry["accepted"] = False
-            entry["note"] = "strengthened tests did not pass with the reference solution; kept the original tests"
-            break
+            entry["attempts"] = attempt + 1
+            return stronger, log
+        entry["accepted"] = False
+        feedback = (
+            "Some of your strengthened tests fail against the reference implementation, so they assert something the contract "
+            "does not imply, or assert it wrongly. Pytest output:\n" + _failure_excerpt(logdir / "pytest.log")
+            + "\n\nFix or remove the failing tests; keep the ones that pass. Your current file:\n" + stronger[test_path]
+        )
+    entry["note"] = "strengthened tests still failed with the reference solution after one repair; kept the original tests"
     return tests, log
 
 
 def solve(
-    cand: dict, contract: dict, view: RepoView, image: str, tests: dict[str, str], test_path: str,
+    cand: dict, contract: dict, view: RepoView, facts: dict, image: str, tests: dict[str, str], test_path: str,
     baseline_passing: set[str], evidence: Path,
 ) -> tuple[str, dict[str, str], list[dict]]:
     """Repair loop. Returns (patch, tests, round log). Tests may be corrected when the solver disputes them."""
@@ -309,16 +326,18 @@ def solve(
     for n in range(1, MAX_SOLVER_ROUNDS + 1):
         rd = {"round": n}
         rounds.append(rd)
+        progress.log(f"  solve round {n}")
         user = mine.prompt(
             "solve", CONTRACT=contract["contract"], TESTS=tests[test_path],
-            FILES=files_block(view, contract["files_to_change"]), FEEDBACK=feedback,
+            FILES=files_block(view, contract["files_to_change"], facts["CHANGELOG"]), FEEDBACK=feedback,
+            **{k: facts[k] for k in ("PROJECT", "PACKAGE_INIT", "CHANGELOG", "CHANGELOG_HEAD", "NEXT_VERSION", "EDITABLE_DIRS")},
         )
         text = _call(f"solve-{cand['id']}-r{n}", user, max_tokens=32000)
         disputes = re.findall(r"^TEST-DISPUTE:\s*(.+)$", text, re.M)
         rd["disputes"] = disputes
         try:
             edits, new_files = parse_blocks(text)
-            patch = build_patch(view, edits, new_files)
+            patch = build_patch(view, edits, new_files, facts)
         except ValueError as exc:
             rd["error"] = str(exc)
             feedback = f"Your previous answer could not be applied: {exc}\nFix this and send the complete change again."
@@ -326,7 +345,8 @@ def solve(
         rd["patch_lines"] = patch.count("\n")
 
         logdir = evidence / "rounds" / f"round-{n}"
-        outcomes = runner.run_suite(image, patch=patch, feature_files=tests, keep_logs_in=logdir / "feature", targets=[test_path])
+        outcomes = runner.run_suite(image, patch=patch, feature_files=tests, keep_logs_in=logdir / "feature", targets=[test_path],
+                                    fixed_hash_seed=True)
         mine_ids = {k: v for k, v in outcomes.items() if k.startswith(test_path)}
         failed = sorted(k for k, v in mine_ids.items() if v != "passed")
         rd["feature_tests"] = {"total": len(mine_ids), "failed": len(failed)}
@@ -343,13 +363,14 @@ def solve(
                 "tests corrected), and still send the complete change. Otherwise fix your implementation."
             )
             if disputes:
-                tests = write_tests(cand, contract["contract"], view, test_path,
+                tests = write_tests(cand, contract["contract"], view, facts, test_path,
                                     feedback="Corrections requested by the implementer (apply only the justified ones, "
-                                             "keep everything else):\n" + "\n".join(disputes))
+                                             "keep everything else):\n" + "\n".join(disputes)
+                                             + "\nYour current file:\n" + tests[test_path])
                 rd["tests_revised"] = True
             continue
 
-        full = runner.run_suite(image, patch=patch, feature_files=tests, keep_logs_in=logdir / "full")
+        full = runner.run_suite(image, patch=patch, feature_files=tests, keep_logs_in=logdir / "full", fixed_hash_seed=True)
         regressions = sorted(t for t in baseline_passing if full.get(t) != "passed")
         rd["regressions"] = len(regressions)
         if regressions:
@@ -359,7 +380,7 @@ def solve(
                 + "\n\nFix the implementation without changing existing behaviour."
             )
             continue
-        verdict = review_patch(contract["contract"], patch, cand["id"], n)
+        verdict = review_patch(contract["contract"], patch, cand["id"], n, facts)
         rd["patch_review"] = verdict
         if verdict["verdict"] != "ok":
             feedback = (
@@ -375,9 +396,9 @@ def solve(
     raise Rejected("reference solution did not converge: " + json.dumps(rounds[-1])[:400])
 
 
-def review_patch(contract: str, patch: str, cand_id: str, n: int) -> dict:
+def review_patch(contract: str, patch: str, cand_id: str, n: int, facts: dict) -> dict:
     """Maintainer-style review of the reference patch: reject workarounds that only exist to satisfy tests."""
-    user = mine.prompt("patch_review", CONTRACT=contract, PATCH=patch)
+    user = mine.prompt("patch_review", CONTRACT=contract, PATCH=patch, PROJECT=facts["PROJECT"])
     for attempt in range(2):
         try:
             data = llm.extract_json(_call(f"patch-review-{cand_id}-{n}{'b' * attempt}", user, max_tokens=8000, effort="medium"))
@@ -391,9 +412,9 @@ def review_patch(contract: str, patch: str, cand_id: str, n: int) -> dict:
     return data
 
 
-def write_instruction(cand: dict, contract: str, tag: str, feedback: str = "") -> str:
+def write_instruction(cand: dict, contract: str, facts: dict, feedback: str = "") -> str:
     """The description is written from the contract alone; the tests are never shown to the writer."""
-    user = mine.prompt("instruction", TAG=tag, CONTRACT=contract, FEEDBACK=feedback,
+    user = mine.prompt("instruction", PROJECT=facts["PROJECT"], CONTRACT=contract, FEEDBACK=feedback,
                        TARGET_CHARS=str(INSTRUCTION_TARGET_CHARS), MAX_CHARS=str(INSTRUCTION_MAX_CHARS))
     text = _call(f"instruction-{cand['id']}-{_h(feedback)}", user, max_tokens=12000)
     return _strip_fence(text.strip()) + "\n"
@@ -406,28 +427,81 @@ def review(instruction: str, tests: dict[str, str], cand_id: str, n: int) -> dic
     except (ValueError, json.JSONDecodeError):
         return {"verdict": "revise", "gaps": [{"test": "?", "asserts": "?", "missing_or_conflicting": "reviewer reply was not valid JSON"}]}
     data.setdefault("gaps", [])
+    for gap in data["gaps"]:
+        # A "describe" whose suggested sentence would itself dictate the implementation (placement, signature position,
+        # import policy, formula, regex) cannot go into a feature request: the assertion is dropped instead.
+        if str(gap.get("resolution", "describe")).lower() != "drop":
+            issues = lint.instruction_issues(str(gap.get("suggestion", "")) + " " + str(gap.get("asserts", "")))
+            issues = [i for i in issues if not i.startswith(("has ", "enumerates ", "talks about tests"))]
+            if issues:
+                gap["resolution"] = "drop"
+                gap["converted_to_drop"] = issues[0][:200]
     data["verdict"] = "ok" if not data["gaps"] else "revise"
     return data
 
 
+def _patch_stats(patch: str) -> dict:
+    files: dict[str, int] = {}
+    cur = None
+    for line in patch.splitlines():
+        if line.startswith("diff --git"):
+            cur = line.split(" b/", 1)[1]
+            files[cur] = 0
+        elif cur and line[:1] in "+-" and not line.startswith(("+++", "---")):
+            files[cur] += 1
+    src = {f: n for f, n in files.items() if f.endswith(".py")}
+    return {"files": sorted(files), "changed_lines": sum(files.values()), "source_files": sorted(src),
+            "source_changed_lines": sum(src.values())}
+
+
 def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_passing: set[str]) -> dict:
     view = RepoView(repo, state["commit"])
-    tag = state.get("tag") or state["commit"][:7]
+    facts = project_facts(view, state)
     cand = {**cand, "title": _ascii(cand["title"]), "summary": _ascii(cand["summary"])}
     evidence.mkdir(parents=True, exist_ok=True)
     test_path = f"tests/test_{cand['id'].replace('-', '_')}.py"
 
-    contract = write_contract(cand, view, tag)
+    with progress.stage("contract"):
+        contract = write_contract(cand, view, facts)
     (evidence / "contract.md").write_text(contract["contract"], encoding="utf-8")
 
-    tests = write_tests(cand, contract["contract"], view, test_path)
-    patch, tests, rounds = solve(cand, contract, view, state["image"], tests, test_path, baseline_passing, evidence)
+    with progress.stage("tests", "written from the contract only, behavioural lint"):
+        tests = write_tests(cand, contract["contract"], view, facts, test_path)
+    with progress.stage("reference solution", f"repair loop, up to {MAX_SOLVER_ROUNDS} rounds"):
+        patch, tests, rounds = solve(cand, contract, view, facts, state["image"], tests, test_path, baseline_passing, evidence)
 
-    tests, strengthening = strengthen(cand, contract["contract"], view, state, tests, test_path, patch)
+    with progress.stage("mutation-guided test strengthening"):
+        tests, strengthening = strengthen(cand, contract["contract"], view, facts, state, tests, test_path, patch, evidence)
 
-    instruction = write_instruction(cand, contract["contract"], tag)
-    reviews = []
+    with progress.stage("instruction + fairness review", f"up to {MAX_REVIEW_ROUNDS} revisions"):
+        instruction, reviews, dropped, lint_log = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+
+    (evidence / "review.json").write_text(json.dumps(reviews, indent=1), encoding="utf-8")
+    (evidence / "synthesis.json").write_text(
+        json.dumps({"candidate": cand["id"], "rounds": rounds, "strengthening": strengthening,
+                    "assertions_dropped_as_unpinned": dropped, "instruction_lint": lint_log,
+                    "instruction_chars": len(instruction), "patch": _patch_stats(patch)}, indent=1),
+        encoding="utf-8")
+    return {
+        "id": cand["id"],
+        "title": cand["title"],
+        "summary": cand["summary"],
+        "difficulty": cand.get("difficulty", "medium"),
+        "keywords": [cand["axis"], cand.get("change_kind", cand["kind"])],
+        "instruction_md": instruction,
+        "solution_patch": patch,
+        "feature_files": tests,
+        "axis": cand["axis"],
+        "change_kind": cand.get("change_kind"),
+        "check_terms": cand["check_terms"],
+    }
+
+
+def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch):
+    instruction = write_instruction(cand, contract["contract"], facts)
+    reviews: list[dict] = []
     dropped_assertions: list[dict] = []
+    lint_log: list[dict] = []
     for n in range(MAX_REVIEW_ROUNDS + 1):
         leak = None
         try:
@@ -437,25 +511,31 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
             })
         except ValueError as exc:
             leak = str(exc)
+        style = lint.instruction_issues(instruction)
+        lint_log.append({"round": n, "issues": style, "chars": len(instruction)})
+        if not leak and style:
+            leak = ("the description reads like an implementation spec or a test list in these places:\n- " + "\n- ".join(style)
+                    + "\nRewrite those parts as user-visible behaviour (what a user calls and observes), or remove them.")
         if not leak and len(instruction) > INSTRUCTION_MAX_CHARS:
             leak = (f"the description is {len(instruction)} characters; it must stay under {INSTRUCTION_MAX_CHARS} (aim for "
                     f"{INSTRUCTION_TARGET_CHARS}). Remove lists of scenarios and detail a maintainer would not write.")
         verdict = review(instruction, tests, cand["id"], n) if not leak else {"verdict": "revise", "gaps": [], "leak": leak}
         reviews.append(verdict)
         if verdict["verdict"] == "ok":
-            break
+            return instruction, reviews, dropped_assertions, lint_log
         if n == MAX_REVIEW_ROUNDS:
-            raise Rejected("instruction still leaves test assertions unpinned after revisions")
+            raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
+                           + (leak or json.dumps(verdict["gaps"])[:300]))
         gaps = verdict["gaps"]
         drop = [g for g in gaps if str(g.get("resolution", "describe")).lower() == "drop"]
         describe = [g for g in gaps if g not in drop]
         if drop:
-            # An incidental detail is not worth padding the description with: loosen or remove the assertion instead,
-            # and keep the change only if the tests still pass with the reference solution.
+            # An incidental or implementation detail does not belong in a feature request: loosen or remove the assertion
+            # instead, and keep the change only if the tests still pass with the reference solution.
             wanted = "\n".join(f"- {g.get('test')}: {g.get('asserts')} ({g.get('suggestion', 'remove or loosen')})" for g in drop)
             try:
                 looser = write_tests(
-                    cand, contract["contract"], view, test_path,
+                    cand, contract["contract"], view, facts, test_path,
                     feedback="The task description will NOT mention the following details, so the tests must not pin them. Remove or loosen "
                              "exactly these assertions and keep everything else unchanged:\n" + wanted + "\nYour current file:\n" + tests[test_path],
                 )
@@ -464,9 +544,12 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
                 ok = False
             if ok:
                 tests = looser
-                dropped_assertions += [{"test": g.get("test"), "asserts": g.get("asserts")} for g in drop]
+                dropped_assertions += [{"test": g.get("test"), "asserts": g.get("asserts"),
+                                        **({"why": g["converted_to_drop"]} if g.get("converted_to_drop") else {})} for g in drop]
             else:
-                describe += drop  # could not loosen the tests safely: the description must carry the detail after all
+                describe += [g for g in drop if not g.get("converted_to_drop")]
+                if any(g.get("converted_to_drop") for g in drop):
+                    raise Rejected("a test pins an implementation detail and could not be loosened safely")
         if not describe and not leak and drop:
             continue  # only the tests changed; review again
         problems = leak or "\n".join(
@@ -475,26 +558,10 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
             for g in describe
         )
         instruction = write_instruction(
-            cand, contract["contract"], tag,
+            cand, contract["contract"], facts,
             feedback="A reviewer found problems with your previous description:\n" + problems
-            + "\nAdd one short, precise sentence or bullet per problem (do not list test scenarios) and keep the description under "
-            + f"{INSTRUCTION_TARGET_CHARS} characters. Keep everything else. Previous description:\n" + instruction,
+            + "\nFix each one with one short, precise sentence or bullet stated as user-visible behaviour (do not list test "
+            + f"scenarios, do not say where code goes) and keep the description under {INSTRUCTION_TARGET_CHARS} characters. "
+            + "Keep everything else. Previous description:\n" + instruction,
         )
-
-    (evidence / "review.json").write_text(json.dumps(reviews, indent=1), encoding="utf-8")
-    (evidence / "synthesis.json").write_text(
-        json.dumps({"candidate": cand["id"], "rounds": rounds, "strengthening": strengthening,
-                    "assertions_dropped_as_unpinned": dropped_assertions, "instruction_chars": len(instruction)}, indent=1),
-        encoding="utf-8")
-    return {
-        "id": cand["id"],
-        "title": cand["title"],
-        "summary": cand["summary"],
-        "difficulty": cand.get("difficulty", "medium"),
-        "keywords": [cand["axis"], cand["kind"]],
-        "instruction_md": instruction,
-        "solution_patch": patch,
-        "feature_files": tests,
-        "axis": cand["axis"],
-        "check_terms": cand["check_terms"],
-    }
+    raise Rejected("instruction loop ended without a verdict")  # pragma: no cover
