@@ -1,4 +1,4 @@
-You review the reference implementation of an evaluation task as a strict maintainer of the click library would review a pull request.
+You review the reference implementation of an evaluation task as a strict maintainer of @@PROJECT@@ would review a pull request.
 
 Flag only real problems:
 1. Workarounds whose purpose is to keep existing tests passing or to satisfy test details rather than to implement the feature (overridden equality or hash, hidden or filtered keys, special cases for test environments, version checks, swallowed exceptions).

@@ -8,7 +8,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from .. import config, render, runner, sandbox
+from .. import config, progress, render, runner, sandbox
 
 
 def _repo_url(repo: Path) -> str:
@@ -56,8 +56,9 @@ def prepare(repo: Path, commit: str, run_dir: Path) -> dict:
     }
     state["image"] = f"tfactory-{state['repo_name']}-{full[:7]}:verifier"
 
+    progress.log(f"prepare: {state['repo_name']} at {full} (tag {tag}), clean working tree")
     # Build the verifier image from the same Dockerfile every task will ship.
-    with tempfile.TemporaryDirectory(prefix="tfactory-img-") as tmp:
+    with progress.stage("build verifier image", state["image"]), tempfile.TemporaryDirectory(prefix="tfactory-img-") as tmp:
         ctx = Path(tmp)
         (ctx / "env").mkdir()
         (ctx / "tests").mkdir()
@@ -65,10 +66,11 @@ def prepare(repo: Path, commit: str, run_dir: Path) -> dict:
         sandbox.build_image(state["image"], ctx / "tests", run_dir / "logs" / "image-build.log")
 
     # Baseline: every existing test must pass at this commit (guide requirement).
-    runs = [
-        runner.run_suite(state["image"], keep_logs_in=run_dir / "logs" / f"baseline-{i}")
-        for i in range(config.STABILITY_RUNS)
-    ]
+    with progress.stage("baseline", f"existing test suite, {config.STABILITY_RUNS} runs"):
+        runs = [
+            runner.run_suite(state["image"], keep_logs_in=run_dir / "logs" / f"baseline-{i}")
+            for i in range(config.STABILITY_RUNS)
+        ]
     ids = set(runs[0])
     unstable_ids = sorted(ids ^ set().union(*map(set, runs)))
     failing = sorted(
