@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One-command repeatability check (bash: Linux, macOS, WSL, Git Bash).
 #
-# Clones this repository (its committed HEAD) into a new folder, links the click clone next to it, and re-runs the whole
+# Clones this repository (its committed HEAD) into a new folder, uses the click clone where it is, and re-runs the whole
 # pipeline (prepare + run --count 5 + report) in STRICT replay mode: no API key, every model request must match a recorded
 # request exactly. It then checks that
 #   1. five tasks were built and the task folders under tasks/ are byte-identical to the committed ones,
@@ -35,8 +35,8 @@ say() { echo "[verify] $*" | tee -a "$LOG"; }
 
 say "repository: $REPO (HEAD $(git -C "$REPO" rev-parse HEAD))"
 git clone -q "$REPO" "$CLONE" || { say "git clone failed"; exit 2; }
-if ln -s "$CLICK" "$WORK/click-src" 2>/dev/null; then LINKED="$WORK/click-src"; else LINKED="$CLICK"; fi
-say "fresh clone: $CLONE; click clone used at $LINKED (-> $CLICK)"
+LINKED="$CLICK"   # used in place (Git Bash's ln -s would copy it)
+say "fresh clone: $CLONE; click clone: $CLICK (HEAD $(git -C "$CLICK" rev-parse HEAD))"
 
 # Strict replay, and no key anywhere: the clone has no .env, and the variable is removed for the child processes.
 export TFACTORY_LLM_MODE=replay PYTHONUTF8=1 PYTHONIOENCODING=utf-8

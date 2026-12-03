@@ -4,7 +4,7 @@
 #   run-demo.ps1 -Repo <fresh clone of the task factory> -Flag <file that record-demo.ps1 creates when recording has started>
 #
 # Each step prints a short caption, types the command, runs it and writes a marker line (seconds since recording start,
-# step number, speed) to markers.csv. Steps marked as time-lapse are sped up afterwards by assemble-demo.ps1.
+# step number, speed) to markers.csv. Steps marked as time-lapse are sped up afterwards by assemble_demo.py.
 param(
     [Parameter(Mandatory)] [string]$Repo,
     [Parameter(Mandatory)] [string]$Flag,
@@ -14,14 +14,26 @@ param(
 $ErrorActionPreference = 'Continue'
 if (-not $Markers) { $Markers = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\raw\markers.csv' }
 $Markers = [System.IO.Path]::GetFullPath($Markers)
+
+# UTF-8 end to end, so that Python's output (and Harbor's box drawing) is not shown as mojibake in the console.
+try { chcp 65001 > $null } catch {}
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
 $env:PYTHONUTF8 = '1'
-$env:TFACTORY_LLM_MODE = 'replay'
+$env:PYTHONIOENCODING = 'utf-8'
+$env:TFACTORY_LLM_MODE = 'replay'          # strict replay: recorded responses only, no API key in this window
+Remove-Item Env:TFACTORY_REPLAY_FALLBACK -ErrorAction SilentlyContinue
 Remove-Item Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
 Set-Location $Repo
 $env:Path = (Join-Path $Repo '.venv\Scripts') + ';' + $env:Path
 $commit = 'cf19179e8e2fd54c601378cec9e0d21bb12b6fb1'
 $null = New-Item -ItemType Directory -Force -Path (Split-Path $Markers)
 Set-Content -Path $Markers -Value 'seconds,step,speed,title' -Encoding ascii
+
+# The task shown end to end: the first task of the committed run.
+$summary = Get-Content evidence\run-summary.json -Raw -Encoding utf8 | ConvertFrom-Json
+$demo = @($summary.built)[0].id
+$total = 13
 
 try { Start-Transcript -Path (Join-Path (Split-Path $Markers) 'demo-transcript.txt') -Force | Out-Null } catch {}
 function prompt { 'tfactory> ' }
@@ -34,20 +46,20 @@ Clear-Host
 
 function Pause-Reading([double]$s) { Start-Sleep -Milliseconds ([int]($s * 1000 * $Pace)) }
 
+function Mark([int]$n, [string]$speed, [string]$title) {
+    '{0:N1},{1},{2},{3}' -f ((Get-Date) - $t0).TotalSeconds, $n, $speed, $title | Add-Content -Path $Markers -Encoding ascii
+}
+
 function Say([int]$n, [string]$title, [string[]]$caption) {
     $script:Step = $n
     Mark $n 1 $title
     Clear-Host
     Write-Host ('=' * 100) -ForegroundColor DarkCyan
-    Write-Host ("  STEP {0}/12  {1}" -f $n, $title) -ForegroundColor Cyan
+    Write-Host ("  STEP {0}/{1}  {2}" -f $n, $total, $title) -ForegroundColor Cyan
     Write-Host ('=' * 100) -ForegroundColor DarkCyan
     foreach ($line in $caption) { Write-Host ("  " + $line) -ForegroundColor Yellow }
     Write-Host ''
     Pause-Reading 5
-}
-
-function Mark([int]$n, [string]$speed, [string]$title) {
-    '{0:N1},{1},{2},{3}' -f ((Get-Date) - $t0).TotalSeconds, $n, $speed, $title | Add-Content -Path $Markers -Encoding ascii
 }
 
 $script:Step = 0
@@ -57,7 +69,7 @@ function Run([string]$cmd, [double]$after = 3, [int]$speed = 1) {
     Write-Host ''
     Pause-Reading 0.5
     if ($speed -ne 1) { Mark $script:Step $speed 'long command (time-lapse)' }
-    # native stderr lines become plain text; everything else (including Format-List / Format-Table output) goes through Out-String
+    # native stderr lines (the pipeline's progress output) become plain text; everything else goes through Out-String
     Invoke-Expression $cmd 2>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { "$_" } else { $_ } } | Out-String -Stream | Out-Host
     if ($speed -ne 1) { Mark $script:Step 1 'normal speed' }
     Pause-Reading $after
@@ -66,60 +78,57 @@ function Run([string]$cmd, [double]$after = 3, [int]$speed = 1) {
 # ---------------------------------------------------------------------------------------------------------------
 Say 1 'What this is' @('A pipeline, not hand-written tasks: it reads pallets/click at release 8.5.1 and produces five',
                       'Harbor feature tasks, each checked by the organizers'' own commands.',
-                      'Model responses come from the recorded run (replay mode): no API key is set in this window.')
-Run 'Get-Content README.md -TotalCount 14' 6
+                      'Model responses come from the recorded run (strict replay): no API key is set in this window.')
+Run 'Get-Content README.md -TotalCount 12' 6
 
 Say 2 'prepare: pin the commit and baseline the existing tests' @('The commit is resolved to its full 40-character hash, the tree must be clean, and the existing click test',
-                      'suite runs three times in Docker. Only tests that pass in all three runs form the baseline.')
-Run 'tfactory --help' 4
+                      'suite runs three times in Docker. Only tests that pass in all three runs form the baseline. (time-lapse)')
 Run "tfactory prepare --repo ..\click-src --commit $commit" 4 6
 
-Say 3 'mine: propose features and drop any that already exist' @('One model call proposes features from an outline of the code. Each candidate''s new names are searched in',
-                      'the base tree, upstream main and the later commits; candidates whose names exist are dropped.')
+Say 3 'mine: propose features in different areas' @('One model call lists the feature areas of the code base and proposes candidates in them. New names that',
+                      'already exist in the base tree, upstream main or later commits are dropped.')
 Run 'tfactory mine --repo ..\click-src' 4
 Run '(Get-Content evidence\stages\mining.json | ConvertFrom-Json) | Select-Object proposed, accepted, dropped_not_novel | Format-List' 4
 
-Say 4 'select: rank, then a diversity gate' @('A second call ranks the candidates. The gate takes only candidates from different feature areas with',
-                      'low source-file overlap and low interface-vocabulary similarity.')
-Run 'Get-Content evidence\stages\ranked-queue.json | ConvertFrom-Json | Select-Object -First 7' 5
-Run '(Get-Content evidence\run-summary.json | ConvertFrom-Json).diversity | ConvertTo-Json -Depth 3' 6
+Say 4 'select: the gate that keeps the five different' @('Structural rules (change kind, extended class, source files, difficulty), a behaviour-level novelty check',
+                      'against docs and changelog, and a pairwise model check of the abstract mechanic. Rejections are recorded.')
+Run 'Get-Content evidence\stages\selection.json -Raw | ConvertFrom-Json | ForEach-Object { $_.decisions } | Select-Object -First 12 id, decision, @{n="reason";e={(@($_.reasons) -join "; ").Substring(0, [math]::Min(70, (@($_.reasons) -join "; ").Length))}} | Format-Table -AutoSize' 8
+Run '(Get-Content evidence\stages\selection.json -Raw | ConvertFrom-Json).diversity.pairs | Select-Object -First 10 a, b, same_core_mechanic, file_overlap | Format-Table -AutoSize' 8
 
-Say 5 'synthesize (1/2): contract, tests, reference patch' @('The contract is the single source of truth. Tests are written from it without seeing any implementation.',
-                      'The reference patch is a real git diff, run in the container and repaired for up to five rounds.')
-Run 'Get-Content evidence\echo-table\contract.md -TotalCount 22' 6
-Run '(Get-Content evidence\echo-table\synthesis.json | ConvertFrom-Json) | Select-Object instruction_chars, @{n="solver_rounds";e={@($_.rounds).Count}}, strengthening | Format-List' 5
+Say 5 "build one task end to end: $demo" @('Contract, tests from the contract only (behavioural lint), a reference patch repaired in the container,',
+                      'mutation-guided test strengthening, a feature-request description, a fairness review. (time-lapse)')
+Run "tfactory build --repo ..\click-src --id $demo" 4 8
 
-Say 6 'synthesize (2/2): build one task end to end' @('The solution is mutated line by line; changes the tests miss go back to the test writer. The task description is',
-                      'written from the contract alone. A reviewer then lists every assertion the description does not pin down.')
-Run 'tfactory build --repo ..\click-src --id echo-table' 4 6
-Run 'Get-Content tasks\click-cf19179\echo-table\instruction.md -TotalCount 24' 7
+Say 6 'the task description is a feature request' @('Motivation, proposal, examples and behaviour rules; no placement, signature positions, helper names or',
+                      'test talk (a lint rejects those). The writer never sees the tests.')
+Run "Get-Content tasks\click-cf19179\$demo\instruction.md -TotalCount 26" 9
 
-Say 7 'validate with the organizers'' commands' @('No-op agent: reward 0.0. Reference solution: reward 1.0. `harbor lint` is clean too.')
-Run 'harbor run -p tasks/click-cf19179/echo-table -a nop -k 1 -o out/demo-nop --no-delete -y' 3 6
-Run 'harbor run -p tasks/click-cf19179/echo-table -a oracle -k 1 -o out/demo-oracle --no-delete -y' 3 6
+Say 7 'validate with the organizers'' commands' @('No-op agent: reward 0.0. Reference solution: reward 1.0. (time-lapse)')
+Run "harbor run -p tasks/click-cf19179/$demo -a nop -k 1 -o out/demo-nop --no-delete -y" 3 6
+Run "harbor run -p tasks/click-cf19179/$demo -a oracle -k 1 -o out/demo-oracle --no-delete -y" 3 6
 
-Say 8 'offline run and mutation testing' @('The feature tests are re-run with Docker networking disabled. Mutation testing breaks the reference',
-                      'solution one line at a time and checks that the tests notice.')
-Run '(Get-Content evidence\echo-table\offline.json | ConvertFrom-Json) | Select-Object passed | Format-List' 3
-Run '(Get-Content evidence\echo-table\mutation.json | ConvertFrom-Json) | Select-Object total, killed, score | Format-List' 3
-Run 'Get-Content evidence\echo-table\mutation.json | ConvertFrom-Json | ForEach-Object { $_.mutants } | Where-Object status -eq "survived" | Select-Object line, operator | Format-Table' 5
+Say 8 'mutation testing' @('The reference solution is broken one small edit at a time by 14 operators (capped and sampled per operator).',
+                      'Every surviving mutant is listed and classified; none is hidden.')
+Run "(Get-Content evidence\$demo\mutation.json -Raw | ConvertFrom-Json) | Select-Object eligible, total, killed, score, capped | Format-List" 3
+Run "(Get-Content evidence\$demo\mutation.json -Raw | ConvertFrom-Json).survivor_triage.survivors | Select-Object line, operator, class | Format-Table -AutoSize" 6
 
-Say 9 'the five tasks' @('Five tasks, all with nop 0.0 and oracle 1.0; the numbers below are read from evidence/run-summary.json.')
-Run '(Get-Content evidence\run-summary.json | ConvertFrom-Json).built | Select-Object id, axis, @{n="f2p";e={$_.lists.fail_to_pass}}, @{n="p2p";e={$_.lists.pass_to_pass}}, nop, oracle, mutation_score | Format-Table -AutoSize' 8
-Run '"model spend so far (USD): " + [math]::Round(((Get-Content evidence\llm_ledger.jsonl | ForEach-Object { ($_ | ConvertFrom-Json).cost_usd } | Measure-Object -Sum).Sum), 2) + " of the 50 cap"' 5
+Say 9 'the five tasks' @('All five with nop 0.0 and oracle 1.0; the numbers are read from evidence/run-summary.json.')
+Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).built | Select-Object id, change_kind, difficulty, @{n="f2p";e={$_.lists.fail_to_pass}}, nop, oracle, @{n="mutants killed";e={"{0}/{1}" -f $_.mutation.killed, $_.mutation.total}} | Format-Table -AutoSize' 9
 
-Say 10 'failure cases' @('Candidates that fail are replaced automatically and never hand-fixed; the reason is kept.')
-Run '(Get-Content evidence\run-summary.json | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 4
-Run 'Get-Content evidence\default-map-from-json-file\failure.txt -TotalCount 12' 6
+Say 10 'a real agent on the tasks' @('Claude Code with Claude Sonnet 5.5 was run on the tasks through the same harbor run command.',
+                      'Rewards, cost and the agent''s patches are kept as evidence.')
+Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="rewards";e={$_.rewards -join ","}}, cost_usd | Format-Table -AutoSize' 8
 
-Say 11 'repeatability without a key' @('From a fresh clone with no API key, replay mode rebuilt all five tasks from the stored model responses:',
-                      'identical task folders, nop 0.0 and oracle 1.0 again, 0 dollars spent.')
-Run 'Get-Content evidence\replay-check\README.txt' 8
+Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.')
+Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 6
 
-Say 12 'limits, stated plainly' @('One model family generates and reviews; surviving mutants can be equivalent; the novelty check only sees the',
-                      'history we fetched. No task file was edited by hand.')
-Run 'Get-Content docs\MANUAL_FIXES.md -TotalCount 5' 5
-Run 'Select-String -Path docs\TECHNICAL.md -Pattern "^## 8" -Context 0,8 | ForEach-Object { $_.Context.PostContext }' 8
+Say 12 'repeatability without a key' @('A fresh clone, no API key, strict replay: every model request must match a recorded one exactly.',
+                      'All five task folders came out byte-identical, with zero fallbacks.')
+Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, minutes, replay_fallbacks | Format-Table -AutoSize' 8
+
+Say 13 'limits, stated plainly' @('One model family generates and reviews; survivor classification is model judgement; the novelty check only',
+                      'sees the history we fetched. No task file was edited by hand.')
+Run 'Get-Content docs\MANUAL_FIXES.md -TotalCount 6' 5
 
 Write-Host ''
 Write-Host '  END' -ForegroundColor Cyan

@@ -1,6 +1,6 @@
 # Innodata AI Hackathon — Track 1: Coding Task Factory
 
-**Source of truth: `docs/inputs/organizer-guide.pdf`** (identical text to the organizers' Google Doc, saved as `docs/inputs/organizer-guide-*.txt`). Do not add, assume or "improve" requirements beyond it. Every requirement is traced in `docs/REQUIREMENTS.md`. Anything that is OUR design choice (not in the guide) must be labelled as such there and in the technical doc. `docs/PLAN.md` is an older draft that contains extras not in the guide; where it conflicts with the guide, the guide wins.
+**Source of truth: `docs/inputs/organizer-guide.pdf`** (identical text to the organizers' Google Doc, saved as `docs/inputs/organizer-guide-*.txt`). Do not add, assume or "improve" requirements beyond it. Every requirement is traced in `docs/REQUIREMENTS.md`. Anything that is OUR design choice (not in the guide) must be labelled as such there and in the technical doc. `docs/internal/PLAN.md` is an older planning note that contains extras not in the guide; where it conflicts with the guide, the guide wins.
 
 ## Rules taken verbatim from the guide
 

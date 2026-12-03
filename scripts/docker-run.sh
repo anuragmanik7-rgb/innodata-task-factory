@@ -7,6 +7,9 @@
 # Environment: CLICK_SRC (path of the click clone, default ../click-src), ANTHROPIC_API_KEY (or a .env file in the
 # repository), TFACTORY_LLM_MODE=replay to reuse the recorded model responses without a key.
 set -euo pipefail
+# Git Bash on Windows would otherwise rewrite the /c/... paths and the volume specs before docker sees them;
+# Docker Desktop reads /c/Users/... as the Windows path, and the same string is the path inside the container.
+export MSYS_NO_PATHCONV=1
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLICK="$(cd "${CLICK_SRC:-$REPO/../click-src}" && pwd)"

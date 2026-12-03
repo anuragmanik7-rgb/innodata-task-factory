@@ -281,6 +281,7 @@ def strengthen(cand: dict, contract: str, view: RepoView, facts: dict, state: di
     entry = {"round": 1, "mutants": result["total"], "eligible": result.get("eligible"), "killed": result["killed"],
              "survivors": len(survivors)}
     log.append(entry)
+    progress.log(f"  {result['total']} mutants ({result.get('eligible')} eligible), {result['killed']} killed, {len(survivors)} survived")
     if not survivors:
         return tests, log
     listing = "\n".join(f"- {m['file']} line {m['line']} ({m['operator']}): `{m['source']}` -> `{m.get('mutated', '')}`"
@@ -304,6 +305,7 @@ def strengthen(cand: dict, contract: str, view: RepoView, facts: dict, state: di
         if feature_tests_pass(state, patch, stronger, test_path, keep_logs_in=logdir):
             entry["accepted"] = True
             entry["attempts"] = attempt + 1
+            progress.log(f"  stronger tests accepted (attempt {attempt + 1})")
             return stronger, log
         entry["accepted"] = False
         feedback = (
@@ -312,6 +314,7 @@ def strengthen(cand: dict, contract: str, view: RepoView, facts: dict, state: di
             + "\n\nFix or remove the failing tests; keep the ones that pass. Your current file:\n" + stronger[test_path]
         )
     entry["note"] = "strengthened tests still failed with the reference solution after one repair; kept the original tests"
+    progress.log("  " + entry["note"])
     return tests, log
 
 

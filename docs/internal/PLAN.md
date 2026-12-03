@@ -1,7 +1,6 @@
-# Innodata AI Hackathon — Track 1: Coding Task Factory — Build Plan
+# (Planning note) Innodata AI Hackathon — Track 1: Coding Task Factory — Build Plan
 
-> **Historical plan, written before the build.** The pipeline as built differs from it (for example there is no bug-fix classifier, no 80 percent mutation threshold and no
-> test-strengthening stage). `docs/TECHNICAL.md` describes what exists and `docs/REQUIREMENTS.md` maps the guide to it.
+> Internal planning note written before the build; it is not a description of the submission. `docs/TECHNICAL.md` describes what exists.
 
 Deadline: **not stated in the organizer guide** (an earlier note of "6 Dec 2026, 11:55 PM IST" was never verified; confirm it on the organizers' page and submit with a buffer). The guide only says finalists present live on 20 Dec.
 Plan written 2 Dec 2026. Build on the **laptop** with Claude Code, in a **new repo** (not `sentiment`).

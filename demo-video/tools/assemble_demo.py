@@ -23,16 +23,17 @@ FINAL = ROOT / "final"
 CAPTIONS = {
     1: "A pipeline, not hand-written tasks: it reads pallets/click 8.5.1 and builds five Harbor feature tasks, checked by the organizers' own commands.",
     2: "prepare: the commit is pinned to its 40-character hash and the existing suite runs three times in Docker; flaky tests are dropped. (Time-lapse.)",
-    3: "mine: one model call proposes features; any whose new names already exist upstream are dropped.",
-    4: "select: candidates are ranked, then a diversity gate keeps five different feature areas with low file and vocabulary overlap.",
-    5: "synthesize: contract first, tests from the contract alone, then a reference patch that is a real git diff, repaired in the container.",
-    6: "build one task end to end (time-lapse): mutation-guided test strengthening, description from the contract, fairness review.",
-    7: "validate with the judges' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)",
-    8: "The feature tests also pass with the network off. Mutation testing breaks the solution line by line; survivors are listed, not hidden.",
-    9: "Five tasks, nop 0.0 and oracle 1.0 for all; spend is read from the ledger.",
-    10: "Failed candidates are replaced automatically, never hand-fixed; the reason is kept.",
-    11: "No API key needed to reproduce: all five tasks rebuilt from a fresh clone, identical, 0 dollars.",
-    12: "Limits, stated plainly. No task file was edited by hand.",
+    3: "mine: one model call lists feature areas and proposes candidates; any whose new names already exist upstream are dropped.",
+    4: "select: structural rules, a behaviour-level novelty check and a pairwise mechanic check keep the five tasks genuinely different.",
+    5: "build one task end to end (time-lapse): contract, behavioural tests, reference patch repaired in Docker, mutation-guided strengthening, review.",
+    6: "The description is a feature request: motivation, examples and behaviour rules. A lint rejects placement, signature-position and test talk.",
+    7: "validate with the organizers' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)",
+    8: "Mutation testing with 14 operators, capped and sampled per operator; every survivor is listed and classified.",
+    9: "Five tasks of different change kinds and sizes, nop 0.0 and oracle 1.0 for all.",
+    10: "A real agent (Claude Code, Claude Sonnet 5.5) was run on the tasks with the same harbor command; rewards and cost are kept.",
+    11: "Failed candidates are replaced automatically, never hand-fixed; the reason is kept.",
+    12: "No API key needed to reproduce: strict replay from a fresh clone rebuilt all five tasks byte-identical, zero fallbacks.",
+    13: "Limits, stated plainly. No task file was edited by hand.",
 }
 
 
