@@ -44,6 +44,17 @@ def cmd_validate(args) -> int:
     return 0 if report["passed"] else 1
 
 
+def cmd_llm_check(args) -> int:
+    """Tiny call to confirm the key and model work; prints spend so far (never the key)."""
+    from . import llm
+
+    result = llm.complete("llm-check", "Reply with exactly the word OK.", "ping", max_tokens=200, effort="low")
+    print(json.dumps({"model": llm.MODEL, "reply": result.text.strip()[:40], "cached": result.cached,
+                      "call_cost_usd": round(result.cost_usd, 6), "spent_usd": llm.spent_usd(),
+                      "budget_usd": llm.budget_usd()}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     config.load_dotenv()
     parser = argparse.ArgumentParser(prog="tfactory", description="Automated Harbor task factory")
@@ -63,6 +74,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("validate", help="harbor lint + nop (0.0) + oracle (1.0)")
     p.add_argument("--task", required=True, help="task directory")
     p.set_defaults(fn=cmd_validate)
+
+    p = sub.add_parser("llm-check", help="confirm the API key and model work (costs a fraction of a cent)")
+    p.set_defaults(fn=cmd_llm_check)
 
     args = parser.parse_args(argv)
     return args.fn(args)

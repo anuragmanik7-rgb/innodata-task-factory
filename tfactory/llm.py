@@ -1,0 +1,194 @@
+"""LLM client: Claude Sonnet 5.5 with a hard spend cap, a call ledger and record/replay.
+
+* Model: claude-sonnet-5-5 (declared in docs/TECHNICAL.md).
+* Spend cap: TFACTORY_BUDGET_USD (default 50). Before every live call the worst-case cost
+  of that call (estimated input + the full max_tokens of output) is added to the running
+  total from the ledger; if that would pass the cap the call is refused. This is a
+  client-side guard; set a spend limit on the key's workspace in the Anthropic Console too.
+* Ledger: evidence/llm_ledger.jsonl, one line per live call (no prompts, no keys).
+* Record/replay: responses are cached in llm_cache/ keyed by the full request. Modes via
+  TFACTORY_LLM_MODE: auto (default: cache hit else live), live (always call), replay
+  (cache only, never call, so judges can re-run the pipeline without a key).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from . import config
+
+MODEL = config.DEFAULT_MODEL
+
+# Claude Sonnet 5.5 list prices, USD per million tokens (claude-api reference, 2026-11).
+PRICE_INPUT = 2.00
+PRICE_OUTPUT = 10.00  # thinking tokens are billed as output
+PRICE_CACHE_READ = 0.10
+PRICE_CACHE_WRITE = 2.50  # conservative (1.25x input); prompt caching is not used
+
+LEDGER = config.ROOT / "evidence" / "llm_ledger.jsonl"
+CACHE_DIR = config.ROOT / "llm_cache"
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class LLMRefusal(RuntimeError):
+    pass
+
+
+class LLMTruncated(RuntimeError):
+    pass
+
+
+class ReplayMiss(RuntimeError):
+    pass
+
+
+@dataclass
+class LLMResult:
+    text: str
+    cached: bool
+    cost_usd: float
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+def budget_usd() -> float:
+    return float(os.environ.get("TFACTORY_BUDGET_USD", "50"))
+
+
+def spent_usd() -> float:
+    if not LEDGER.exists():
+        return 0.0
+    total = 0.0
+    for line in LEDGER.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            total += json.loads(line).get("cost_usd", 0.0)
+    return round(total, 6)
+
+
+def cost_of(usage) -> float:
+    return (
+        (getattr(usage, "input_tokens", 0) or 0) * PRICE_INPUT
+        + (getattr(usage, "output_tokens", 0) or 0) * PRICE_OUTPUT
+        + (getattr(usage, "cache_read_input_tokens", 0) or 0) * PRICE_CACHE_READ
+        + (getattr(usage, "cache_creation_input_tokens", 0) or 0) * PRICE_CACHE_WRITE
+    ) / 1_000_000
+
+
+def _worst_case(system: str, user: str, max_tokens: int) -> float:
+    est_input = (len(system) + len(user)) / 2.5  # deliberately pessimistic chars-per-token
+    return (est_input * PRICE_INPUT + max_tokens * PRICE_OUTPUT) / 1_000_000
+
+
+def _key(purpose: str, system: str, user: str, max_tokens: int, effort: str) -> str:
+    blob = json.dumps([MODEL, system, user, max_tokens, effort], ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:32]
+
+
+def _client():
+    import anthropic
+
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise RuntimeError("ANTHROPIC_API_KEY is not set (environment variable or gitignored .env)")
+    return anthropic.Anthropic(max_retries=3, timeout=900.0)
+
+
+def complete(
+    purpose: str,
+    system: str,
+    user: str,
+    *,
+    max_tokens: int = 16000,
+    effort: str = "medium",
+) -> LLMResult:
+    """One Claude call with budget guard, ledger and record/replay."""
+    mode = os.environ.get("TFACTORY_LLM_MODE", "auto")
+    key = _key(purpose, system, user, max_tokens, effort)
+    cache_file = CACHE_DIR / f"{key}.json"
+
+    if mode != "live" and cache_file.exists():
+        data = json.loads(cache_file.read_text(encoding="utf-8"))
+        return LLMResult(data["text"], True, 0.0, data.get("input_tokens", 0), data.get("output_tokens", 0))
+    if mode == "replay":
+        raise ReplayMiss(f"no cached response for '{purpose}' ({key}); re-run with a key in auto/live mode")
+
+    spent, cap = spent_usd(), budget_usd()
+    worst = _worst_case(system, user, max_tokens)
+    if spent + worst > cap:
+        raise BudgetExceeded(
+            f"refusing call '{purpose}': spent ${spent:.2f} + worst case ${worst:.2f} would pass the ${cap:.2f} cap"
+        )
+
+    client = _client()
+    started = time.time()
+    with client.messages.stream(
+        model=MODEL,
+        max_tokens=max_tokens,
+        system=system,
+        messages=[{"role": "user", "content": user}],
+        output_config={"effort": effort},
+    ) as stream:
+        message = stream.get_final_message()
+
+    cost = cost_of(message.usage)
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with LEDGER.open("a", encoding="utf-8", newline="\n") as fh:
+        fh.write(
+            json.dumps(
+                {
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "purpose": purpose,
+                    "model": MODEL,
+                    "effort": effort,
+                    "input_tokens": message.usage.input_tokens,
+                    "output_tokens": message.usage.output_tokens,
+                    "cost_usd": round(cost, 6),
+                    "seconds": round(time.time() - started, 1),
+                    "stop_reason": message.stop_reason,
+                    "request": key,
+                }
+            )
+            + "\n"
+        )
+
+    if message.stop_reason == "refusal":
+        raise LLMRefusal(f"model refused '{purpose}'")
+    if message.stop_reason == "max_tokens":
+        raise LLMTruncated(f"'{purpose}' hit max_tokens={max_tokens}; raise it or shorten the task")
+
+    text = "".join(b.text for b in message.content if b.type == "text")
+    CACHE_DIR.mkdir(exist_ok=True)
+    cache_file.write_text(
+        json.dumps(
+            {
+                "purpose": purpose,
+                "model": MODEL,
+                "text": text,
+                "input_tokens": message.usage.input_tokens,
+                "output_tokens": message.usage.output_tokens,
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    return LLMResult(text, False, cost, message.usage.input_tokens, message.usage.output_tokens)
+
+
+def extract_json(text: str):
+    """Parse the first JSON object/array in a model reply (tolerates code fences and prose)."""
+    fenced = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    candidate = fenced.group(1) if fenced else text
+    start = min((i for i in (candidate.find("{"), candidate.find("[")) if i != -1), default=-1)
+    if start == -1:
+        raise ValueError("no JSON found in model reply")
+    decoder = json.JSONDecoder()
+    value, _ = decoder.raw_decode(candidate[start:])
+    return value
