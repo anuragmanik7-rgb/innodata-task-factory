@@ -169,4 +169,4 @@ E         Use -v to get more diff
 tests/test_info_dict.py:214: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_info_dict.py::test_parameter[Choice ParamType] - AssertionE...
-1 failed, 2460 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.20s
+1 failed, 2460 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.50s

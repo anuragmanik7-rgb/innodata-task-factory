@@ -2,7 +2,7 @@
 =================================== FAILURES ===================================
 _______________ test_group_own_params_checked_before_subcommand ________________
 
-runner = <click.testing.CliRunner object at 0x7540de745190>
+runner = <click.testing.CliRunner object at 0x78fe33717170>
 
     def test_group_own_params_checked_before_subcommand(runner):
         @click.group()
@@ -31,4 +31,4 @@ E           Error: Options are  exclusive: '--a', '--b'.
 tests/test_mutually_exclusive_group.py:221: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_mutually_exclusive_group.py::test_group_own_params_checked_before_subcommand
-1 failed, 33 passed in 0.22s
+1 failed, 33 passed in 0.16s

@@ -36,7 +36,7 @@ sssssssssssssssssssss..................ss............................... [ 66%]
 =================================== FAILURES ===================================
 _________________________ test_none_or_one_supplied_ok _________________________
 
-runner = <click.testing.CliRunner object at 0x7978ec4d0f50>
+runner = <click.testing.CliRunner object at 0x712125d7e960>
 
     def test_none_or_one_supplied_ok(runner):
 >       result = runner.invoke(make_abc(), [])
@@ -125,7 +125,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _______________________ test_two_supplied_declared_order _______________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0f590>
+runner = <click.testing.CliRunner object at 0x7121206ff740>
 
     def test_two_supplied_declared_order(runner):
 >       result = runner.invoke(make_abc(), ["--c", "1", "--a", "1"])
@@ -214,7 +214,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ___________________ test_exclusive_error_has_usage_and_hint ____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0ff20>
+runner = <click.testing.CliRunner object at 0x7121206fde50>
 
     def test_exclusive_error_has_usage_and_hint(runner):
 >       result = runner.invoke(make_abc(), ["--a", "1", "--b", "2"])
@@ -303,7 +303,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ____________________ test_required_error_has_usage_and_hint ____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0ee10>
+runner = <click.testing.CliRunner object at 0x7121206fecc0>
 
     def test_required_error_has_usage_and_hint(runner):
 >       result = runner.invoke(make_abc(required=True), [])
@@ -392,15 +392,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _____________________ test_exclusive_error_carries_context _____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0f8f0>
+runner = <click.testing.CliRunner object at 0x7121206ffb90>
 
     def test_exclusive_error_carries_context(runner):
-        result = runner.invoke(
->           make_abc(), ["--a", "1", "--b", "2"], standalone_mode=False
-            ^^^^^^^^^^
-        )
+>       result = runner.invoke(make_abc(), ["--a", "1", "--b", "2"], standalone_mode=False)
+                               ^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:55: 
+tests/test_mutually_exclusive_group.py:54: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -483,13 +481,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _____________________ test_required_error_carries_context ______________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bacfb0>
+runner = <click.testing.CliRunner object at 0x7121204a1b50>
 
     def test_required_error_carries_context(runner):
 >       result = runner.invoke(make_abc(required=True), [], standalone_mode=False)
                                ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:66: 
+tests/test_mutually_exclusive_group.py:64: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -572,13 +570,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _____________________________ test_three_supplied ______________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0fa10>
+runner = <click.testing.CliRunner object at 0x7121206ffe30>
 
     def test_three_supplied(runner):
 >       result = runner.invoke(make_abc(), ["--a", "1", "--b", "2", "--c", "3"])
                                ^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:76: 
+tests/test_mutually_exclusive_group.py:74: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -661,13 +659,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _______________________ test_repeated_option_counts_once _______________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0f050>
+runner = <click.testing.CliRunner object at 0x7121206ff8f0>
 
     def test_repeated_option_counts_once(runner):
 >       result = runner.invoke(make_abc(), ["--a", "1", "--a", "2"])
                                ^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:82: 
+tests/test_mutually_exclusive_group.py:80: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -750,13 +748,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ____________________ test_required_none_supplied_and_one_ok ____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0e750>
+runner = <click.testing.CliRunner object at 0x7121206fd5e0>
 
     def test_required_none_supplied_and_one_ok(runner):
 >       result = runner.invoke(make_abc(required=True), [])
                                ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:87: 
+tests/test_mutually_exclusive_group.py:85: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -839,8 +837,8 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ______________ test_required_not_satisfied_by_env_or_default[kw0] ______________
 
-runner = <click.testing.CliRunner object at 0x7978e6baffb0>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7978e6baeea0>
+runner = <click.testing.CliRunner object at 0x7121204a0e00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7121204a1160>
 kw = {'envvar': 'A_VAR'}
 
     @pytest.mark.parametrize("kw", [{"envvar": "A_VAR"}, {"default": "x"}])
@@ -849,7 +847,7 @@ kw = {'envvar': 'A_VAR'}
 >       result = runner.invoke(make_abc(required=True, **kw), [])
                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:97: 
+tests/test_mutually_exclusive_group.py:95: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -932,8 +930,8 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ______________ test_required_not_satisfied_by_env_or_default[kw1] ______________
 
-runner = <click.testing.CliRunner object at 0x7978e6bac8c0>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7978e6bacc50>
+runner = <click.testing.CliRunner object at 0x7121204a1670>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7121204a1970>
 kw = {'default': 'x'}
 
     @pytest.mark.parametrize("kw", [{"envvar": "A_VAR"}, {"default": "x"}])
@@ -942,7 +940,7 @@ kw = {'default': 'x'}
 >       result = runner.invoke(make_abc(required=True, **kw), [])
                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:97: 
+tests/test_mutually_exclusive_group.py:95: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -1025,8 +1023,8 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ____________________ test_env_or_default_not_supplied[kw0] _____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bad880>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7978e6badc40>
+runner = <click.testing.CliRunner object at 0x7121204a2450>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7121204a2690>
 kw = {'envvar': 'A_VAR'}
 
     @pytest.mark.parametrize("kw", [{"envvar": "A_VAR"}, {"default": "x"}])
@@ -1035,7 +1033,7 @@ kw = {'envvar': 'A_VAR'}
 >       result = runner.invoke(make_abc(**kw), ["--b", "1"])
                                ^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:105: 
+tests/test_mutually_exclusive_group.py:103: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -1118,8 +1116,8 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ____________________ test_env_or_default_not_supplied[kw1] _____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0e570>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7978e6e0eb10>
+runner = <click.testing.CliRunner object at 0x7121206fdfa0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7121206feab0>
 kw = {'default': 'x'}
 
     @pytest.mark.parametrize("kw", [{"envvar": "A_VAR"}, {"default": "x"}])
@@ -1128,7 +1126,7 @@ kw = {'default': 'x'}
 >       result = runner.invoke(make_abc(**kw), ["--b", "1"])
                                ^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:105: 
+tests/test_mutually_exclusive_group.py:103: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -1220,7 +1218,7 @@ ___________________ test_exclusive_sets_attribute_and_order ____________________
 >       @click.exclusive_options("a", "b", required=True)
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:115: 
+tests/test_mutually_exclusive_group.py:113: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1309,14 +1307,14 @@ ____________________ test_default_empty_sets_and_info_dict _____________________
                ^^^^^^^^^^^^^^^^^^
 E       AttributeError: 'Command' object has no attribute 'exclusive_sets'
 
-tests/test_mutually_exclusive_group.py:132: AttributeError
+tests/test_mutually_exclusive_group.py:130: AttributeError
 _________________________ test_info_dict_includes_sets _________________________
 
     def test_info_dict_includes_sets():
 >       cli = make_abc()
               ^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:138: 
+tests/test_mutually_exclusive_group.py:136: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -1410,7 +1408,7 @@ _________________________ test_group_info_dict_nested __________________________
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:152: 
+tests/test_mutually_exclusive_group.py:150: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1489,7 +1487,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _______________________ test_first_violated_set_reported _______________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bad220>
+runner = <click.testing.CliRunner object at 0x7121204a1fa0>
 
     def test_first_violated_set_reported(runner):
         @click.command()
@@ -1500,7 +1498,7 @@ runner = <click.testing.CliRunner object at 0x7978e6bad220>
 >       @click.exclusive_options("a", "b", required=True)
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:169: 
+tests/test_mutually_exclusive_group.py:167: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1579,13 +1577,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _________________________ test_placement_above_command _________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6baf350>
+runner = <click.testing.CliRunner object at 0x7121204a39e0>
 
     def test_placement_above_command(runner):
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:180: 
+tests/test_mutually_exclusive_group.py:178: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1668,7 +1666,7 @@ __________________________ test_mixed_placement_order __________________________
 >       @click.exclusive_options("c", "d")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:193: 
+tests/test_mutually_exclusive_group.py:191: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1753,7 +1751,7 @@ _______________________ test_command_twice_no_duplicate ________________________
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:209: 
+tests/test_mutually_exclusive_group.py:207: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1832,7 +1830,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _______________________ test_group_command_carries_over ________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0d7c0>
+runner = <click.testing.CliRunner object at 0x7121204a1c40>
 
     def test_group_command_carries_over(runner):
         @click.group()
@@ -1845,7 +1843,7 @@ runner = <click.testing.CliRunner object at 0x7978e6e0d7c0>
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:227: 
+tests/test_mutually_exclusive_group.py:224: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -1924,7 +1922,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _______________ test_group_own_params_checked_before_subcommand ________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0e870>
+runner = <click.testing.CliRunner object at 0x7121206ff200>
 
     def test_group_own_params_checked_before_subcommand(runner):
         @click.group()
@@ -1933,7 +1931,7 @@ runner = <click.testing.CliRunner object at 0x7978e6e0e870>
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:240: 
+tests/test_mutually_exclusive_group.py:237: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2012,7 +2010,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ___________________________ test_argument_and_option ___________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bb8fe0>
+runner = <click.testing.CliRunner object at 0x7121204b2630>
 
     def test_argument_and_option(runner):
         @click.command()
@@ -2021,7 +2019,7 @@ runner = <click.testing.CliRunner object at 0x7978e6bb8fe0>
 >       @click.exclusive_options("path", "url")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:260: 
+tests/test_mutually_exclusive_group.py:257: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2100,7 +2098,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 __________________________ test_label_first_spelling ___________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bbbc20>
+runner = <click.testing.CliRunner object at 0x7121204b0950>
 
     def test_label_first_spelling(runner):
         @click.command()
@@ -2109,7 +2107,7 @@ runner = <click.testing.CliRunner object at 0x7978e6bbbc20>
 >       @click.exclusive_options("aa", "on")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:275: 
+tests/test_mutually_exclusive_group.py:272: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2188,7 +2186,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ___________________________ test_name_is_identifier ____________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0f770>
+runner = <click.testing.CliRunner object at 0x7121206ff260>
 
     def test_name_is_identifier(runner):
         @click.command()
@@ -2197,7 +2195,7 @@ runner = <click.testing.CliRunner object at 0x7978e6e0f770>
 >       @click.exclusive_options("input_file", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:288: 
+tests/test_mutually_exclusive_group.py:285: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2281,7 +2279,7 @@ ______________________________ test_too_few_names ______________________________
 >           click.exclusive_options("a")
             ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:299: 
+tests/test_mutually_exclusive_group.py:296: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2365,7 +2363,7 @@ _____________________________ test_duplicate_name ______________________________
 >           click.exclusive_options("a", "b", "a")
             ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:307: 
+tests/test_mutually_exclusive_group.py:304: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2444,7 +2442,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _______________________ test_unknown_name_at_parse_time ________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bbba40>
+runner = <click.testing.CliRunner object at 0x7121204b3a70>
 
     def test_unknown_name_at_parse_time(runner):
         @click.command()
@@ -2452,7 +2450,7 @@ runner = <click.testing.CliRunner object at 0x7978e6bbba40>
 >       @click.exclusive_options("a", "x", "y")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:314: 
+tests/test_mutually_exclusive_group.py:311: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2531,7 +2529,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _____________________ test_unknown_name_precedes_violation _____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bb8aa0>
+runner = <click.testing.CliRunner object at 0x7121204b1550>
 
     def test_unknown_name_precedes_violation(runner):
         @click.command()
@@ -2540,7 +2538,7 @@ runner = <click.testing.CliRunner object at 0x7978e6bb8aa0>
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:327: 
+tests/test_mutually_exclusive_group.py:324: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2619,7 +2617,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _____________________________ test_case_sensitive ______________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bba6f0>
+runner = <click.testing.CliRunner object at 0x7121204b2e70>
 
     def test_case_sensitive(runner):
         @click.command()
@@ -2628,7 +2626,7 @@ runner = <click.testing.CliRunner object at 0x7978e6bba6f0>
 >       @click.exclusive_options("A", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:340: 
+tests/test_mutually_exclusive_group.py:337: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2707,13 +2705,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ________________________________ test_help_wins ________________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6badbb0>
+runner = <click.testing.CliRunner object at 0x7121204a1d00>
 
     def test_help_wins(runner):
 >       result = runner.invoke(make_abc(), ["--a", "1", "--b", "2", "--help"])
                                ^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:349: 
+tests/test_mutually_exclusive_group.py:346: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -2796,7 +2794,7 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 ___________________ test_missing_parameter_takes_precedence ____________________
 
-runner = <click.testing.CliRunner object at 0x7978e6e0fdd0>
+runner = <click.testing.CliRunner object at 0x712125d627e0>
 
     def test_missing_parameter_takes_precedence(runner):
         @click.command()
@@ -2806,7 +2804,7 @@ runner = <click.testing.CliRunner object at 0x7978e6e0fdd0>
 >       @click.exclusive_options("a", "b")
          ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:359: 
+tests/test_mutually_exclusive_group.py:356: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'exclusive_options'
@@ -2885,13 +2883,13 @@ E       AttributeError: exclusive_options
 src/click/__init__.py:144: AttributeError
 _________________________ test_precedes_extra_argument _________________________
 
-runner = <click.testing.CliRunner object at 0x7978e6bb9640>
+runner = <click.testing.CliRunner object at 0x7121204b20c0>
 
     def test_precedes_extra_argument(runner):
 >       result = runner.invoke(make_abc(), ["--a", "1", "--b", "2", "extra"])
                                ^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:370: 
+tests/test_mutually_exclusive_group.py:367: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -2978,7 +2976,7 @@ _________________________ test_resilient_parsing_skips _________________________
 >       cli = make_abc(required=True)
               ^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_mutually_exclusive_group.py:377: 
+tests/test_mutually_exclusive_group.py:374: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 tests/test_mutually_exclusive_group.py:11: in make_abc
     @click.exclusive_options("a", "b", "c", required=required)
@@ -3095,4 +3093,4 @@ FAILED tests/test_mutually_exclusive_group.py::test_help_wins - AttributeErro...
 FAILED tests/test_mutually_exclusive_group.py::test_missing_parameter_takes_precedence
 FAILED tests/test_mutually_exclusive_group.py::test_precedes_extra_argument
 FAILED tests/test_mutually_exclusive_group.py::test_resilient_parsing_skips
-35 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.53s
+35 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.18s

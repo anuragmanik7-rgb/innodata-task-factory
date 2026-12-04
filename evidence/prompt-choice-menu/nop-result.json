@@ -1,13 +1,13 @@
 {
-    "id": "8e71165e-6ab1-4492-b92f-0fbd6fdc44e4",
+    "id": "9f34fb45-d2ae-446f-b391-029d14026042",
     "task_name": "taskfactory/prompt-choice-menu",
-    "trial_name": "prompt-choice-menu__bZQcXxQ",
-    "trial_uri": "file:///C:/Users/AnuragManik7/innodata-task-factory/out/prompt-choice-menu/nop/2026-12-04__13-52-43/prompt-choice-menu__bZQcXxQ",
+    "trial_name": "prompt-choice-menu__zg6KAQH",
+    "trial_uri": "file:///C:/Users/AnuragManik7/innodata-task-factory/out/prompt-choice-menu/nop/2026-12-04__19-02-32/prompt-choice-menu__zg6KAQH",
     "task_id": {
         "path": "tasks\\click-cf19179\\prompt-choice-menu"
     },
     "source": null,
-    "task_checksum": "8a13c2c8288d3612cdb1a547fd2d109631aa9d0c1997f8beed132c63604296b8",
+    "task_checksum": "527ad9148a961a4e604a5997ca2c9288fc5393fd7b238fb990857207861a5cf7",
     "config": {
         "task": {
             "path": "tasks\\click-cf19179\\prompt-choice-menu",
@@ -19,8 +19,8 @@
             "download_dir": null,
             "source": null
         },
-        "trial_name": "prompt-choice-menu__bZQcXxQ",
-        "trials_dir": "C:\\Users\\AnuragManik7\\innodata-task-factory\\out\\prompt-choice-menu\\nop\\2026-12-04__13-52-43",
+        "trial_name": "prompt-choice-menu__zg6KAQH",
+        "trials_dir": "C:\\Users\\AnuragManik7\\innodata-task-factory\\out\\prompt-choice-menu\\nop\\2026-12-04__19-02-32",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,
@@ -74,7 +74,7 @@
         "artifacts": [],
         "extra_instruction_paths": [],
         "extra_instructions": [],
-        "job_id": "75e7bcfe-f9dc-4810-89bc-10c93cda64c5",
+        "job_id": "ede413e7-4e6d-408c-a975-89302c7a4c32",
         "source_trial": null
     },
     "agent_info": {
@@ -98,23 +98,23 @@
     },
     "verifier_environment_mode": "separate",
     "exception_info": null,
-    "started_at": "2026-12-04T08:22:47.933726Z",
-    "finished_at": "2026-12-04T08:24:42.314377Z",
+    "started_at": "2026-12-04T13:32:36.106477Z",
+    "finished_at": "2026-12-04T13:34:20.252293Z",
     "environment_setup": {
-        "started_at": "2026-12-04T08:22:49.257523Z",
-        "finished_at": "2026-12-04T08:23:14.242622Z"
+        "started_at": "2026-12-04T13:32:37.267990Z",
+        "finished_at": "2026-12-04T13:33:00.947276Z"
     },
     "agent_setup": {
-        "started_at": "2026-12-04T08:23:14.242723Z",
-        "finished_at": "2026-12-04T08:23:14.242850Z"
+        "started_at": "2026-12-04T13:33:00.947365Z",
+        "finished_at": "2026-12-04T13:33:00.947477Z"
     },
     "agent_execution": {
-        "started_at": "2026-12-04T08:23:14.243016Z",
-        "finished_at": "2026-12-04T08:23:14.247566Z"
+        "started_at": "2026-12-04T13:33:00.947617Z",
+        "finished_at": "2026-12-04T13:33:00.951279Z"
     },
     "verifier": {
-        "started_at": "2026-12-04T08:23:35.442878Z",
-        "finished_at": "2026-12-04T08:24:42.314350Z"
+        "started_at": "2026-12-04T13:33:20.467620Z",
+        "finished_at": "2026-12-04T13:34:20.252276Z"
     },
     "step_results": null
 }

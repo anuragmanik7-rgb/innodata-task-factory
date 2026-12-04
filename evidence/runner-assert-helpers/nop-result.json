@@ -1,8 +1,8 @@
 {
-    "id": "0662eb7b-6841-494c-88ef-f14acab85c17",
+    "id": "bc2530be-fc09-4f79-bca9-40a2cd249e40",
     "task_name": "taskfactory/runner-assert-helpers",
-    "trial_name": "runner-assert-helpers__BQ5oLB9",
-    "trial_uri": "file:///C:/Users/AnuragManik7/innodata-task-factory/out/runner-assert-helpers/nop/2026-12-04__13-42-39/runner-assert-helpers__BQ5oLB9",
+    "trial_name": "runner-assert-helpers__9AY99Uv",
+    "trial_uri": "file:///C:/Users/AnuragManik7/innodata-task-factory/out/runner-assert-helpers/nop/2026-12-04__18-53-16/runner-assert-helpers__9AY99Uv",
     "task_id": {
         "path": "tasks\\click-cf19179\\runner-assert-helpers"
     },
@@ -19,8 +19,8 @@
             "download_dir": null,
             "source": null
         },
-        "trial_name": "runner-assert-helpers__BQ5oLB9",
-        "trials_dir": "C:\\Users\\AnuragManik7\\innodata-task-factory\\out\\runner-assert-helpers\\nop\\2026-12-04__13-42-39",
+        "trial_name": "runner-assert-helpers__9AY99Uv",
+        "trials_dir": "C:\\Users\\AnuragManik7\\innodata-task-factory\\out\\runner-assert-helpers\\nop\\2026-12-04__18-53-16",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,
@@ -74,7 +74,7 @@
         "artifacts": [],
         "extra_instruction_paths": [],
         "extra_instructions": [],
-        "job_id": "f5ab208c-cfc0-440d-8493-69dfbeae6125",
+        "job_id": "7f16c757-7d4d-487e-bad7-c689c8f928d9",
         "source_trial": null
     },
     "agent_info": {
@@ -98,23 +98,23 @@
     },
     "verifier_environment_mode": "separate",
     "exception_info": null,
-    "started_at": "2026-12-04T08:12:44.309462Z",
-    "finished_at": "2026-12-04T08:14:32.593957Z",
+    "started_at": "2026-12-04T13:23:21.262428Z",
+    "finished_at": "2026-12-04T13:25:07.396780Z",
     "environment_setup": {
-        "started_at": "2026-12-04T08:12:45.664667Z",
-        "finished_at": "2026-12-04T08:13:11.182672Z"
+        "started_at": "2026-12-04T13:23:22.597526Z",
+        "finished_at": "2026-12-04T13:23:47.424105Z"
     },
     "agent_setup": {
-        "started_at": "2026-12-04T08:13:11.182770Z",
-        "finished_at": "2026-12-04T08:13:11.182888Z"
+        "started_at": "2026-12-04T13:23:47.424222Z",
+        "finished_at": "2026-12-04T13:23:47.424364Z"
     },
     "agent_execution": {
-        "started_at": "2026-12-04T08:13:11.183031Z",
-        "finished_at": "2026-12-04T08:13:11.210224Z"
+        "started_at": "2026-12-04T13:23:47.424541Z",
+        "finished_at": "2026-12-04T13:23:47.427218Z"
     },
     "verifier": {
-        "started_at": "2026-12-04T08:13:31.968947Z",
-        "finished_at": "2026-12-04T08:14:32.593940Z"
+        "started_at": "2026-12-04T13:24:07.604218Z",
+        "finished_at": "2026-12-04T13:25:07.396762Z"
     },
     "step_results": null
 }

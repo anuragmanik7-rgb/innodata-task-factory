@@ -64,7 +64,7 @@ ______________________ test_no_default_prompt_and_number _______________________
 >       assert v == "red"
 E       AssertionError: assert None == 'red'
 
-tests/test_prompt_choice_menu.py:43: AssertionError
+tests/test_prompt_choice_menu.py:42: AssertionError
 ______________________________ test_prompt_suffix ______________________________
 
     def test_prompt_suffix():
@@ -72,7 +72,7 @@ ______________________________ test_prompt_suffix ______________________________
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:49: AssertionError
+tests/test_prompt_choice_menu.py:48: AssertionError
 __________________ test_name_case_insensitive_original_casing __________________
 
     def test_name_case_insensitive_original_casing():
@@ -80,7 +80,7 @@ __________________ test_name_case_insensitive_original_casing __________________
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:55: AssertionError
+tests/test_prompt_choice_menu.py:54: AssertionError
 ___________________________ test_whitespace_stripped ___________________________
 
     def test_whitespace_stripped():
@@ -88,7 +88,7 @@ ___________________________ test_whitespace_stripped ___________________________
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:62: AssertionError
+tests/test_prompt_choice_menu.py:61: AssertionError
 ___________________________ test_invalid_then_valid ____________________________
 
     def test_invalid_then_valid():
@@ -96,7 +96,7 @@ ___________________________ test_invalid_then_valid ____________________________
 >       assert v == "red"
 E       AssertionError: assert None == 'red'
 
-tests/test_prompt_choice_menu.py:69: AssertionError
+tests/test_prompt_choice_menu.py:68: AssertionError
 ___________________________ test_invalid_entries[0] ____________________________
 
 bad = '0'
@@ -107,7 +107,7 @@ bad = '0'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 ___________________________ test_invalid_entries[+1] ___________________________
 
 bad = '+1'
@@ -118,7 +118,7 @@ bad = '+1'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 ___________________________ test_invalid_entries[-1] ___________________________
 
 bad = '-1'
@@ -129,7 +129,7 @@ bad = '-1'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 __________________________ test_invalid_entries[1.0] ___________________________
 
 bad = '1.0'
@@ -140,7 +140,7 @@ bad = '1.0'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 _________________________ test_invalid_entries[\u0663] _________________________
 
 bad = '٣'
@@ -151,7 +151,7 @@ bad = '٣'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 ___________________________ test_invalid_entries[re] ___________________________
 
 bad = 're'
@@ -162,7 +162,7 @@ bad = 're'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 __________________________ test_invalid_entries[redd] __________________________
 
 bad = 'redd'
@@ -173,7 +173,7 @@ bad = 'redd'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 ___________________________ test_invalid_entries[3] ____________________________
 
 bad = '3'
@@ -184,7 +184,7 @@ bad = '3'
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:78: AssertionError
+tests/test_prompt_choice_menu.py:77: AssertionError
 ______________________________ test_leading_zeros ______________________________
 
     def test_leading_zeros():
@@ -192,7 +192,7 @@ ______________________________ test_leading_zeros ______________________________
 >       assert v == "green"
 E       AssertionError: assert None == 'green'
 
-tests/test_prompt_choice_menu.py:84: AssertionError
+tests/test_prompt_choice_menu.py:83: AssertionError
 _______________________ test_number_precedence_over_name _______________________
 
     def test_number_precedence_over_name():
@@ -200,7 +200,7 @@ _______________________ test_number_precedence_over_name _______________________
 >       assert v == "1"
 E       AssertionError: assert None == '1'
 
-tests/test_prompt_choice_menu.py:89: AssertionError
+tests/test_prompt_choice_menu.py:88: AssertionError
 ____________________ test_out_of_range_number_falls_to_name ____________________
 
     def test_out_of_range_number_falls_to_name():
@@ -208,7 +208,7 @@ ____________________ test_out_of_range_number_falls_to_name ____________________
 >       assert v == "10"
 E       AssertionError: assert None == '10'
 
-tests/test_prompt_choice_menu.py:94: AssertionError
+tests/test_prompt_choice_menu.py:93: AssertionError
 ________________ test_empty_without_default_reprompts_silently _________________
 
     def test_empty_without_default_reprompts_silently():
@@ -216,7 +216,7 @@ ________________ test_empty_without_default_reprompts_silently _________________
 >       assert v == "red"
 E       AssertionError: assert None == 'red'
 
-tests/test_prompt_choice_menu.py:102: AssertionError
+tests/test_prompt_choice_menu.py:101: AssertionError
 _______________________________ test_duplicates ________________________________
 
     def test_duplicates():
@@ -224,7 +224,7 @@ _______________________________ test_duplicates ________________________________
 >       assert v == "a"
 E       AssertionError: assert None == 'a'
 
-tests/test_prompt_choice_menu.py:109: AssertionError
+tests/test_prompt_choice_menu.py:108: AssertionError
 ______________________ test_default_number_is_first_match ______________________
 
     def test_default_number_is_first_match():
@@ -232,7 +232,7 @@ ______________________ test_default_number_is_first_match ______________________
 >       assert v == "b"
 E       AssertionError: assert None == 'b'
 
-tests/test_prompt_choice_menu.py:117: AssertionError
+tests/test_prompt_choice_menu.py:116: AssertionError
 _______________________________ test_single_item _______________________________
 
     def test_single_item():
@@ -240,7 +240,7 @@ _______________________________ test_single_item _______________________________
 >       assert v == "only"
 E       AssertionError: assert None == 'only'
 
-tests/test_prompt_choice_menu.py:123: AssertionError
+tests/test_prompt_choice_menu.py:122: AssertionError
 ___________________________ test_casefold_semantics ____________________________
 
     def test_casefold_semantics():
@@ -248,7 +248,7 @@ ___________________________ test_casefold_semantics ____________________________
 >       assert v == "Stra\u00dfe"
 E       AssertionError: assert None == 'Straße'
 
-tests/test_prompt_choice_menu.py:130: AssertionError
+tests/test_prompt_choice_menu.py:129: AssertionError
 _____________________________ test_empty_text_line _____________________________
 
     def test_empty_text_line():
@@ -256,7 +256,7 @@ _____________________________ test_empty_text_line _____________________________
 >       assert v == "a"
 E       AssertionError: assert None == 'a'
 
-tests/test_prompt_choice_menu.py:135: AssertionError
+tests/test_prompt_choice_menu.py:134: AssertionError
 _____________________________ test_positional_args _____________________________
 
     def test_positional_args():
@@ -271,7 +271,7 @@ _____________________________ test_positional_args _____________________________
                ^^^^^^^^
 E       KeyError: 'v'
 
-tests/test_prompt_choice_menu.py:147: KeyError
+tests/test_prompt_choice_menu.py:146: KeyError
 _________________________ test_err_true_all_to_stderr __________________________
 
     def test_err_true_all_to_stderr():
@@ -286,7 +286,7 @@ _________________________ test_err_true_all_to_stderr __________________________
                ^^^^^^^^
 E       KeyError: 'v'
 
-tests/test_prompt_choice_menu.py:159: KeyError
+tests/test_prompt_choice_menu.py:158: KeyError
 ____________________________ test_empty_items_error ____________________________
 
     def test_empty_items_error():
@@ -294,7 +294,7 @@ ____________________________ test_empty_items_error ____________________________
 >           click.prompt_menu("x", [])
             ^^^^^^^^^^^^^^^^^
 
-tests/test_prompt_choice_menu.py:171: 
+tests/test_prompt_choice_menu.py:170: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'prompt_menu'
@@ -378,7 +378,7 @@ __________________________ test_default_not_in_items ___________________________
 >           click.prompt_menu("x", ["a", "b"], default="A")
             ^^^^^^^^^^^^^^^^^
 
-tests/test_prompt_choice_menu.py:176: 
+tests/test_prompt_choice_menu.py:175: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'prompt_menu'
@@ -462,7 +462,7 @@ ______________________ test_empty_items_wins_over_default ______________________
 >           click.prompt_menu("x", [], default="a")
             ^^^^^^^^^^^^^^^^^
 
-tests/test_prompt_choice_menu.py:181: 
+tests/test_prompt_choice_menu.py:180: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'prompt_menu'
@@ -541,14 +541,14 @@ E       AttributeError: prompt_menu
 src/click/__init__.py:144: AttributeError
 ________________________ test_validation_before_output _________________________
 
-capsys = <_pytest.capture.CaptureFixture object at 0x7ad168bed1c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x724cb32071a0>
 
     def test_validation_before_output(capsys):
         with pytest.raises(ValueError):
 >           click.prompt_menu("x", ["a"], default="z")
             ^^^^^^^^^^^^^^^^^
 
-tests/test_prompt_choice_menu.py:186: 
+tests/test_prompt_choice_menu.py:185: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 name = 'prompt_menu'
@@ -635,7 +635,7 @@ _______________________________ test_eof_aborts ________________________________
 E       AssertionError: assert 'Aborted!' in ''
 E        +  where '' = <Result AttributeError('prompt_menu')>.output
 
-tests/test_prompt_choice_menu.py:195: AssertionError
+tests/test_prompt_choice_menu.py:194: AssertionError
 ________________________ test_eof_after_invalid_aborts _________________________
 
     def test_eof_after_invalid_aborts():
@@ -645,7 +645,7 @@ ________________________ test_eof_after_invalid_aborts _________________________
 E       AssertionError: assert 'Aborted!' in ''
 E        +  where '' = <Result AttributeError('prompt_menu')>.output
 
-tests/test_prompt_choice_menu.py:201: AssertionError
+tests/test_prompt_choice_menu.py:200: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_prompt_choice_menu.py::test_same_object_and_export - Import...
 FAILED tests/test_prompt_choice_menu.py::test_default_example_output - Assert...
@@ -680,4 +680,4 @@ FAILED tests/test_prompt_choice_menu.py::test_empty_items_wins_over_default
 FAILED tests/test_prompt_choice_menu.py::test_validation_before_output - Attr...
 FAILED tests/test_prompt_choice_menu.py::test_eof_aborts - AssertionError: as...
 FAILED tests/test_prompt_choice_menu.py::test_eof_after_invalid_aborts - Asse...
-33 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.98s
+33 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.63s

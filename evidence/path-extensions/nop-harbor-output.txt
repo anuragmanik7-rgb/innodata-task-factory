@@ -1,4 +1,4 @@
-  1/1 Mean: 0.000 ---------------------------------------- 0:01:40 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:46 0:00:00
 adhoc • nop
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,14 +13,14 @@ adhoc • nop
 └────────┴───────┘
 
 Job Info
-Total runtime: 1m 41s
+Total runtime: 1m 46s
 Results written to 
 C:\Users\AnuragManik7\innodata-task-factory\out\path-extensions\nop\2026-12-04_
-_13-33-49\result.json
+_18-44-36\result.json
 Inspect results by running `harbor view 
 C:\Users\AnuragManik7\innodata-task-factory\out\path-extensions\nop`
 Share results by running `harbor upload 
 C:\Users\AnuragManik7\innodata-task-factory\out\path-extensions\nop\2026-12-04_
-_13-33-49`
+_18-44-36`
 
 

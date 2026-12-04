@@ -3,10 +3,10 @@ Traceback (most recent call last):
     result = build_one(cand, state, repo, run_dir, tasks_root)
   File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 40, in build_one
     spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
-  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 488, in synthesize
-    instruction, reviews, dropped, lint_log = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
-                                              ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 544, in _instruction_loop
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 503, in synthesize
+    instruction, reviews, dropped, lint_log, tests = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+                                                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 570, in _instruction_loop
     raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
                    + (leak or json.dumps(verdict["gaps"])[:300]))
 tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_help_listing", "asserts": "Exact column alignment `  add               Plain.` (padding to width of 'remove (rm, del)' plus two spaces) and that no line has 'hid' in it", "missing_or_conflicting": "The description says the whole text counts for column width, but the exact padding is 

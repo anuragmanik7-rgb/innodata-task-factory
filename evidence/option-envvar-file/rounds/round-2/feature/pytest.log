@@ -21,15 +21,15 @@ _______________________________ test_help_extras _______________________________
             in " ".join(out.split())
         )
 E       AssertionError: assert '[env var: APP_PASSWORD; env var file: APP_PASSWORD_FILE; default: none]' in 'Usage: cli [OPTIONS] Options: --password TEXT [env var: APP_PASSWORD; env var file: APP_PASSWORD_FILE] --o TEXT [env var file: ONLY_FILE] --help Show this message and exit.'
-E        +  where 'Usage: cli [OPTIONS] Options: --password TEXT [env var: APP_PASSWORD; env var file: APP_PASSWORD_FILE] --o TEXT [env var file: ONLY_FILE] --help Show this message and exit.' = <built-in method join of str object at 0x73f0d9f90800>(['Usage:', 'cli', '[OPTIONS]', 'Options:', '--password', 'TEXT', ...])
-E        +    where <built-in method join of str object at 0x73f0d9f90800> = ' '.join
-E        +    and   ['Usage:', 'cli', '[OPTIONS]', 'Options:', '--password', 'TEXT', ...] = <built-in method split of str object at 0x73f0d842cb70>()
-E        +      where <built-in method split of str object at 0x73f0d842cb70> = 'Usage: cli [OPTIONS]\n\nOptions:\n  --password TEXT  [env var: APP_PASSWORD; env var file: APP_PASSWORD_FILE]\n  --o TEXT         [env var file: ONLY_FILE]\n  --help           Show this message and exit.\n'.split
+E        +  where 'Usage: cli [OPTIONS] Options: --password TEXT [env var: APP_PASSWORD; env var file: APP_PASSWORD_FILE] --o TEXT [env var file: ONLY_FILE] --help Show this message and exit.' = <built-in method join of str object at 0x77d2e5198800>(['Usage:', 'cli', '[OPTIONS]', 'Options:', '--password', 'TEXT', ...])
+E        +    where <built-in method join of str object at 0x77d2e5198800> = ' '.join
+E        +    and   ['Usage:', 'cli', '[OPTIONS]', 'Options:', '--password', 'TEXT', ...] = <built-in method split of str object at 0x77d2e3634b70>()
+E        +      where <built-in method split of str object at 0x77d2e3634b70> = 'Usage: cli [OPTIONS]\n\nOptions:\n  --password TEXT  [env var: APP_PASSWORD; env var file: APP_PASSWORD_FILE]\n  --o TEXT         [env var file: ONLY_FILE]\n  --help           Show this message and exit.\n'.split
 
 tests/test_option_envvar_file.py:295: AssertionError
 _________________________ test_guard_envvar_unchanged __________________________
 
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73f0d8664170>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77d2e386c170>
 
     def test_guard_envvar_unchanged(monkeypatch):
         monkeypatch.setenv("GUARD_PW", "e")
@@ -48,4 +48,4 @@ tests/test_option_envvar_file.py:340: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_option_envvar_file.py::test_help_extras - AssertionError: a...
 FAILED tests/test_option_envvar_file.py::test_guard_envvar_unchanged - Assert...
-2 failed, 35 passed in 0.19s
+2 failed, 35 passed in 0.23s

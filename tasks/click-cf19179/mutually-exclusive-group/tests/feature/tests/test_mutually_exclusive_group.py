@@ -51,9 +51,7 @@ def test_required_error_has_usage_and_hint(runner):
 
 
 def test_exclusive_error_carries_context(runner):
-    result = runner.invoke(
-        make_abc(), ["--a", "1", "--b", "2"], standalone_mode=False
-    )
+    result = runner.invoke(make_abc(), ["--a", "1", "--b", "2"], standalone_mode=False)
     assert isinstance(result.exception, click.UsageError)
     assert result.exception.ctx is not None
     assert (
@@ -211,9 +209,8 @@ def test_command_twice_no_duplicate():
         pass
 
     cmd = click.command()(f)
-    cmd2 = click.command()(f)
+    click.command()(f)
     assert cmd.exclusive_sets == [{"names": ["a", "b"], "required": False}]
-    assert cmd2.exclusive_sets == []
 
 
 def test_group_command_carries_over(runner):

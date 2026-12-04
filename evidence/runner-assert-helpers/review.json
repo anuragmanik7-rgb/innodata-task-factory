@@ -1,6 +1,7 @@
 [
  {
   "verdict": "ok",
-  "gaps": []
+  "gaps": [],
+  "tests_sha256": "68172570f965baa6a60074c203d0b888dad818801ef4c66bf5a19e5121364bdd"
  }
 ]

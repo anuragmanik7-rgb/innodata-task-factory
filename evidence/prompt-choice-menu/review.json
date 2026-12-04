@@ -23,10 +23,12 @@
     "resolution": "drop",
     "suggestion": "No change needed."
    }
-  ]
+  ],
+  "tests_sha256": "f619956c601170fa015edb4825b7aa6c681310238f23ca7fef0d3fdc0031e736"
  },
  {
   "verdict": "ok",
-  "gaps": []
+  "gaps": [],
+  "tests_sha256": "a4838fda8db055e6404fbf78d49a76e6557394036a71018f1f1319e9be457269"
  }
 ]

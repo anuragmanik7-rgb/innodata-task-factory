@@ -5,7 +5,7 @@
 ........................................................................ [ 14%]
 ........................................................................ [ 17%]
 ........................................................................ [ 20%]
-........................................................................ [ 22%]
+........................................................................ [ 23%]
 ........................................................................ [ 25%]
 ........................................................................ [ 28%]
 ........................................................................ [ 31%]
@@ -13,36 +13,27 @@
 ........................................................................ [ 37%]
 ........................................................................ [ 40%]
 ........................................................................ [ 43%]
-........................................................................ [ 45%]
+........................................................................ [ 46%]
 ........................................................................ [ 48%]
 ........................................................................ [ 51%]
 ........................................................................ [ 54%]
 ..........................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 57%]
-FFFFFFFFFFFFFFFFFFF.F................................................... [ 60%]
+FFFFFFFFFFFF.F.......................................................... [ 60%]
 ........................................................................ [ 63%]
-...............sssssssssssssssssssss..................ss................ [ 65%]
-........................................................................ [ 68%]
+........sssssssssssssssssssss..................ss....................... [ 66%]
+........................................................................ [ 69%]
 ........................................................................ [ 71%]
-..........................................................s............. [ 74%]
+...................................................s.................... [ 74%]
 ........................................................................ [ 77%]
 ........................................................................ [ 80%]
 ........................................................................ [ 83%]
 ........................................................................ [ 86%]
-........................................................................ [ 88%]
-........................................................................ [ 91%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
 ........................................................................ [ 94%]
 ........................................................................ [ 97%]
-..............................................................           [100%]
+.......................................................                  [100%]
 =================================== FAILURES ===================================
-___________________________ test_attributes_default ____________________________
-
-    def test_attributes_default():
-        p = click.Path()
->       assert p.suffixes is None
-               ^^^^^^^^^^
-E       AttributeError: 'Path' object has no attribute 'suffixes'
-
-tests/test_path_extensions.py:14: AttributeError
 ____________________________ test_attributes_given _____________________________
 
     def test_attributes_given():
@@ -50,15 +41,16 @@ ____________________________ test_attributes_given _____________________________
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:19: TypeError
+tests/test_path_extensions.py:13: TypeError
 _________________________ test_suffixes_none_and_empty _________________________
 
     def test_suffixes_none_and_empty():
->       assert click.Path(suffixes=None).suffixes is None
-               ^^^^^^^^^^^^^^^^^^^^^^^^^
-E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
+        p = click.Path()
+>       assert p.suffixes is None
+               ^^^^^^^^^^
+E       AttributeError: 'Path' object has no attribute 'suffixes'
 
-tests/test_path_extensions.py:26: TypeError
+tests/test_path_extensions.py:21: AttributeError
 ___________________________ test_generator_consumed ____________________________
 
     def test_generator_consumed():
@@ -66,7 +58,7 @@ ___________________________ test_generator_consumed ____________________________
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:32: TypeError
+tests/test_path_extensions.py:29: TypeError
 ________________________ test_bare_string_single_suffix ________________________
 
     def test_bare_string_single_suffix():
@@ -74,62 +66,29 @@ ________________________ test_bare_string_single_suffix ________________________
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:37: TypeError
-__________________________ test_invalid_suffix[json] ___________________________
-
-bad = 'json'
-
-    @pytest.mark.parametrize("bad", ["json", ".", "", 5, None])
-    def test_invalid_suffix(bad):
-        with pytest.raises(ValueError) as ei:
->           click.Path(suffixes=[bad])
-E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
-
-tests/test_path_extensions.py:47: TypeError
+tests/test_path_extensions.py:34: TypeError
 ____________________________ test_invalid_suffix[.] ____________________________
 
 bad = '.'
 
-    @pytest.mark.parametrize("bad", ["json", ".", "", 5, None])
+    @pytest.mark.parametrize("bad", [".", ""])
     def test_invalid_suffix(bad):
-        with pytest.raises(ValueError) as ei:
+        with pytest.raises(ValueError):
 >           click.Path(suffixes=[bad])
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:47: TypeError
+tests/test_path_extensions.py:44: TypeError
 ____________________________ test_invalid_suffix[] _____________________________
 
 bad = ''
 
-    @pytest.mark.parametrize("bad", ["json", ".", "", 5, None])
+    @pytest.mark.parametrize("bad", [".", ""])
     def test_invalid_suffix(bad):
-        with pytest.raises(ValueError) as ei:
+        with pytest.raises(ValueError):
 >           click.Path(suffixes=[bad])
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:47: TypeError
-____________________________ test_invalid_suffix[5] ____________________________
-
-bad = 5
-
-    @pytest.mark.parametrize("bad", ["json", ".", "", 5, None])
-    def test_invalid_suffix(bad):
-        with pytest.raises(ValueError) as ei:
->           click.Path(suffixes=[bad])
-E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
-
-tests/test_path_extensions.py:47: TypeError
-__________________________ test_invalid_suffix[None] ___________________________
-
-bad = None
-
-    @pytest.mark.parametrize("bad", ["json", ".", "", 5, None])
-    def test_invalid_suffix(bad):
-        with pytest.raises(ValueError) as ei:
->           click.Path(suffixes=[bad])
-E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
-
-tests/test_path_extensions.py:47: TypeError
+tests/test_path_extensions.py:44: TypeError
 ______________________ test_invalid_suffix_first_offender ______________________
 
     def test_invalid_suffix_first_offender():
@@ -137,7 +96,7 @@ ______________________ test_invalid_suffix_first_offender ______________________
 >           click.Path(suffixes=[".ok", "bad", "worse"])
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:55: TypeError
+tests/test_path_extensions.py:49: TypeError
 ________________________ test_single_dot_match[a.json] _________________________
 
 value = 'a.json'
@@ -148,7 +107,7 @@ value = 'a.json'
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:63: TypeError
+tests/test_path_extensions.py:57: TypeError
 ______________________ test_single_dot_match[a.tar.json] _______________________
 
 value = 'a.tar.json'
@@ -159,7 +118,7 @@ value = 'a.tar.json'
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:63: TypeError
+tests/test_path_extensions.py:57: TypeError
 ______________________ test_single_dot_match[dir/x.json] _______________________
 
 value = 'dir/x.json'
@@ -170,7 +129,7 @@ value = 'dir/x.json'
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:63: TypeError
+tests/test_path_extensions.py:57: TypeError
 _______________________ test_single_dot_no_match[.json] ________________________
 
 value = '.json'
@@ -184,7 +143,7 @@ value = '.json'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 ______________________ test_single_dot_no_match[.bashrc] _______________________
 
 value = '.bashrc'
@@ -198,7 +157,7 @@ value = '.bashrc'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 _______________________ test_single_dot_no_match[README] _______________________
 
 value = 'README'
@@ -212,7 +171,7 @@ value = 'README'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 ________________________ test_single_dot_no_match[dir/] ________________________
 
 value = 'dir/'
@@ -226,7 +185,7 @@ value = 'dir/'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 __________________________ test_single_dot_no_match[] __________________________
 
 value = ''
@@ -240,7 +199,7 @@ value = ''
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 ______________________ test_single_dot_no_match[a.jsonx] _______________________
 
 value = 'a.jsonx'
@@ -254,7 +213,7 @@ value = 'a.jsonx'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 _____________________ test_single_dot_no_match[a.json.bak] _____________________
 
 value = 'a.json.bak'
@@ -268,7 +227,7 @@ value = 'a.json.bak'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:71: TypeError
+tests/test_path_extensions.py:65: TypeError
 ________________________ test_compound_match[x.tar.gz] _________________________
 
 value = 'x.tar.gz'
@@ -279,7 +238,7 @@ value = 'x.tar.gz'
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:76: TypeError
+tests/test_path_extensions.py:70: TypeError
 _________________________ test_compound_match[.tar.gz] _________________________
 
 value = '.tar.gz'
@@ -290,7 +249,7 @@ value = '.tar.gz'
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:76: TypeError
+tests/test_path_extensions.py:70: TypeError
 _______________________ test_compound_match[a.b.tar.gz] ________________________
 
 value = 'a.b.tar.gz'
@@ -301,7 +260,7 @@ value = 'a.b.tar.gz'
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:76: TypeError
+tests/test_path_extensions.py:70: TypeError
 _________________________ test_compound_no_match[x.gz] _________________________
 
 value = 'x.gz'
@@ -313,7 +272,7 @@ value = 'x.gz'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:82: TypeError
+tests/test_path_extensions.py:76: TypeError
 ________________________ test_compound_no_match[x.tar] _________________________
 
 value = 'x.tar'
@@ -325,7 +284,7 @@ value = 'x.tar'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:82: TypeError
+tests/test_path_extensions.py:76: TypeError
 _____________________ test_compound_no_match[x.tar.gz.bak] _____________________
 
 value = 'x.tar.gz.bak'
@@ -337,7 +296,7 @@ value = 'x.tar.gz.bak'
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:82: TypeError
+tests/test_path_extensions.py:76: TypeError
 __________________________ test_multiple_suffixes_any __________________________
 
     def test_multiple_suffixes_any():
@@ -345,7 +304,7 @@ __________________________ test_multiple_suffixes_any __________________________
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:86: TypeError
+tests/test_path_extensions.py:80: TypeError
 ________________________ test_case_insensitive_default _________________________
 
     def test_case_insensitive_default():
@@ -353,7 +312,7 @@ ________________________ test_case_insensitive_default _________________________
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:92: TypeError
+tests/test_path_extensions.py:86: TypeError
 __________________ test_case_insensitive_compound_value_upper __________________
 
     def test_case_insensitive_compound_value_upper():
@@ -361,15 +320,7 @@ __________________ test_case_insensitive_compound_value_upper __________________
                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:98: TypeError
-_________________________ test_case_sensitive_compound _________________________
-
-    def test_case_sensitive_compound():
->       p = click.Path(suffixes=[".tar.gz"], suffix_case_sensitive=True)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
-
-tests/test_path_extensions.py:104: TypeError
+tests/test_path_extensions.py:92: TypeError
 _____________________________ test_case_sensitive ______________________________
 
     def test_case_sensitive():
@@ -377,7 +328,7 @@ _____________________________ test_case_sensitive ______________________________
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:114: TypeError
+tests/test_path_extensions.py:98: TypeError
 _____________________________ test_failure_message _____________________________
 
     def test_failure_message():
@@ -385,7 +336,7 @@ _____________________________ test_failure_message _____________________________
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:121: TypeError
+tests/test_path_extensions.py:112: TypeError
 __________________________ test_failure_message_names __________________________
 
     def test_failure_message_names():
@@ -394,7 +345,7 @@ __________________________ test_failure_message_names __________________________
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:129: TypeError
+tests/test_path_extensions.py:120: TypeError
 ___________________________ test_bytes_and_pathlike ____________________________
 
 tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_bytes_and_pathlike0')
@@ -404,7 +355,7 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_bytes_and_pathlike0')
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:137: TypeError
+tests/test_path_extensions.py:128: TypeError
 ________________________ test_checked_before_existence _________________________
 
 tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_checked_before_existence0')
@@ -416,20 +367,7 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_checked_before_existence
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:150: TypeError
-________________ test_existing_file_wrong_suffix_no_exists_flag ________________
-
-tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_existing_file_wrong_suffi0')
-
-    def test_existing_file_wrong_suffix_no_exists_flag(tmp_path):
-        f = tmp_path / "data.txt"
-        f.write_text("x")
-        with pytest.raises(click.BadParameter) as ei:
->           conv(click.Path(suffixes=[".json"]), str(f))
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
-
-tests/test_path_extensions.py:166: TypeError
+tests/test_path_extensions.py:141: TypeError
 _____________________ test_good_suffix_then_normal_checks ______________________
 
 tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_good_suffix_then_normal_c0')
@@ -439,7 +377,7 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_good_suffix_then_normal_
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:171: TypeError
+tests/test_path_extensions.py:154: TypeError
 ________________________ test_existing_directory_exempt ________________________
 
 tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_existing_directory_exempt0')
@@ -451,7 +389,7 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_existing_directory_exemp
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:183: TypeError
+tests/test_path_extensions.py:165: TypeError
 ______________________ test_directory_with_dir_okay_false ______________________
 
 tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_directory_with_dir_okay_f0')
@@ -463,7 +401,7 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_directory_with_dir_okay_
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:195: TypeError
+tests/test_path_extensions.py:177: TypeError
 ____________________________ test_dash_allowed[-0] _____________________________
 
 dash = '-'
@@ -474,7 +412,7 @@ dash = '-'
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:204: TypeError
+tests/test_path_extensions.py:184: TypeError
 ____________________________ test_dash_allowed[-1] _____________________________
 
 dash = b'-'
@@ -485,7 +423,7 @@ dash = b'-'
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:204: TypeError
+tests/test_path_extensions.py:184: TypeError
 ____________________________ test_dash_not_allowed _____________________________
 
     def test_dash_not_allowed():
@@ -494,7 +432,7 @@ ____________________________ test_dash_not_allowed _____________________________
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E           TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:210: TypeError
+tests/test_path_extensions.py:190: TypeError
 _________________________ test_cli_error_and_exit_code _________________________
 
     def test_cli_error_and_exit_code():
@@ -503,7 +441,7 @@ _________________________ test_cli_error_and_exit_code _________________________
                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:216: TypeError
+tests/test_path_extensions.py:196: TypeError
 ___________________________ test_cli_argument_error ____________________________
 
     def test_cli_argument_error():
@@ -512,7 +450,7 @@ ___________________________ test_cli_argument_error ____________________________
                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:233: TypeError
+tests/test_path_extensions.py:213: TypeError
 _________________________ test_multiple_first_failing __________________________
 
     def test_multiple_first_failing():
@@ -521,7 +459,7 @@ _________________________ test_multiple_first_failing __________________________
                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:247: TypeError
+tests/test_path_extensions.py:227: TypeError
 _______________________ test_default_and_envvar_checked ________________________
 
     def test_default_and_envvar_checked():
@@ -532,24 +470,15 @@ _______________________ test_default_and_envvar_checked ________________________
         )
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:262: TypeError
-_______________________ test_to_info_dict_with_suffixes ________________________
+tests/test_path_extensions.py:242: TypeError
+______________________________ test_to_info_dict _______________________________
 
-    def test_to_info_dict_with_suffixes():
+    def test_to_info_dict():
 >       d = click.Path(suffixes=(".json", ".yaml")).to_info_dict()
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:278: TypeError
-______________________ test_to_info_dict_without_suffixes ______________________
-
-    def test_to_info_dict_without_suffixes():
-        assert "suffixes" not in click.Path().to_info_dict()
->       assert "suffixes" not in click.Path(suffixes=[]).to_info_dict()
-                                 ^^^^^^^^^^^^^^^^^^^^^^^
-E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
-
-tests/test_path_extensions.py:286: TypeError
+tests/test_path_extensions.py:258: TypeError
 _________________________ test_resolve_path_unchanged __________________________
 
 tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_resolve_path_unchanged0')
@@ -561,18 +490,14 @@ tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_resolve_path_unchanged0'
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E       TypeError: Path.__init__() got an unexpected keyword argument 'suffixes'
 
-tests/test_path_extensions.py:304: TypeError
+tests/test_path_extensions.py:281: TypeError
 =========================== short test summary info ============================
-FAILED tests/test_path_extensions.py::test_attributes_default - AttributeErro...
 FAILED tests/test_path_extensions.py::test_attributes_given - TypeError: Path...
-FAILED tests/test_path_extensions.py::test_suffixes_none_and_empty - TypeErro...
+FAILED tests/test_path_extensions.py::test_suffixes_none_and_empty - Attribut...
 FAILED tests/test_path_extensions.py::test_generator_consumed - TypeError: Pa...
 FAILED tests/test_path_extensions.py::test_bare_string_single_suffix - TypeEr...
-FAILED tests/test_path_extensions.py::test_invalid_suffix[json] - TypeError: ...
 FAILED tests/test_path_extensions.py::test_invalid_suffix[.] - TypeError: Pat...
 FAILED tests/test_path_extensions.py::test_invalid_suffix[] - TypeError: Path...
-FAILED tests/test_path_extensions.py::test_invalid_suffix[5] - TypeError: Pat...
-FAILED tests/test_path_extensions.py::test_invalid_suffix[None] - TypeError: ...
 FAILED tests/test_path_extensions.py::test_invalid_suffix_first_offender - Ty...
 FAILED tests/test_path_extensions.py::test_single_dot_match[a.json] - TypeErr...
 FAILED tests/test_path_extensions.py::test_single_dot_match[a.tar.json] - Typ...
@@ -593,13 +518,11 @@ FAILED tests/test_path_extensions.py::test_compound_no_match[x.tar.gz.bak] - ...
 FAILED tests/test_path_extensions.py::test_multiple_suffixes_any - TypeError:...
 FAILED tests/test_path_extensions.py::test_case_insensitive_default - TypeErr...
 FAILED tests/test_path_extensions.py::test_case_insensitive_compound_value_upper
-FAILED tests/test_path_extensions.py::test_case_sensitive_compound - TypeErro...
 FAILED tests/test_path_extensions.py::test_case_sensitive - TypeError: Path._...
 FAILED tests/test_path_extensions.py::test_failure_message - TypeError: Path....
 FAILED tests/test_path_extensions.py::test_failure_message_names - TypeError:...
 FAILED tests/test_path_extensions.py::test_bytes_and_pathlike - TypeError: Pa...
 FAILED tests/test_path_extensions.py::test_checked_before_existence - TypeErr...
-FAILED tests/test_path_extensions.py::test_existing_file_wrong_suffix_no_exists_flag
 FAILED tests/test_path_extensions.py::test_good_suffix_then_normal_checks - T...
 FAILED tests/test_path_extensions.py::test_existing_directory_exempt - TypeEr...
 FAILED tests/test_path_extensions.py::test_directory_with_dir_okay_false - Ty...
@@ -610,7 +533,6 @@ FAILED tests/test_path_extensions.py::test_cli_error_and_exit_code - TypeErro...
 FAILED tests/test_path_extensions.py::test_cli_argument_error - TypeError: Pa...
 FAILED tests/test_path_extensions.py::test_multiple_first_failing - TypeError...
 FAILED tests/test_path_extensions.py::test_default_and_envvar_checked - TypeE...
-FAILED tests/test_path_extensions.py::test_to_info_dict_with_suffixes - TypeE...
-FAILED tests/test_path_extensions.py::test_to_info_dict_without_suffixes - Ty...
+FAILED tests/test_path_extensions.py::test_to_info_dict - TypeError: Path.__i...
 FAILED tests/test_path_extensions.py::test_resolve_path_unchanged - TypeError...
-50 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.54s
+43 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.15s

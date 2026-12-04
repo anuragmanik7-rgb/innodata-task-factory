@@ -9,10 +9,12 @@
     "resolution": "drop",
     "suggestion": "Remove the assertion `cmd2.exclusive_sets == []`. Keep only the check that `cmd.exclusive_sets` contains a single entry with no duplicates."
    }
-  ]
+  ],
+  "tests_sha256": "50df55310c5065902406d2f501626704ad4aac0bd1510703a43ce07281aa10f3"
  },
  {
   "verdict": "ok",
-  "gaps": []
+  "gaps": [],
+  "tests_sha256": "86ddd9ac054ec44c8679d6e7a4595c034d737072488e5413922e346020c40097"
  }
 ]

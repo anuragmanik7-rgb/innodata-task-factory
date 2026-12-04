@@ -524,7 +524,7 @@
    "file": "src/click/decorators.py",
    "line": 255,
    "operator": "delete stmt",
-   "status": "killed",
+   "status": "survived",
    "source": "del f.__click_exclusive__  # type: ignore",
    "mutated": "pass"
   },
@@ -722,8 +722,8 @@
   }
  ],
  "total": 90,
- "killed": 90,
- "score": 1.0,
+ "killed": 89,
+ "score": 0.989,
  "eligible": 90,
  "max_mutants": 150,
  "capped": false,
@@ -756,8 +756,8 @@
   "delete stmt": {
    "eligible": 23,
    "sampled": 23,
-   "killed": 23,
-   "survived": 0
+   "killed": 22,
+   "survived": 1
   },
   "drop arg": {
    "eligible": 6,
@@ -809,8 +809,21 @@
   }
  },
  "survivor_triage": {
-  "method": "none needed (no survivors)",
-  "survivors": [],
-  "counts": {}
+  "method": "model judgement (claude-sonnet-5-5) from the contract and the patch; not a proof",
+  "survivors": [
+   {
+    "mutant": 65,
+    "file": "src/click/decorators.py",
+    "line": 255,
+    "operator": "delete stmt",
+    "source": "del f.__click_exclusive__  # type: ignore",
+    "mutated": "pass",
+    "class": "real-gap",
+    "reason": "Without the del, the attribute stays on the function, so a second command created from the same function (e.g. cmd1 = click.command()(func); cmd2 = click.command()(func)) gets the declared sets, whereas the contract and reference give cmd2.exclusive_sets == []."
+   }
+  ],
+  "counts": {
+   "real-gap": 1
+  }
  }
 }

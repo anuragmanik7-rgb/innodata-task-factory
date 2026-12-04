@@ -19,12 +19,14 @@
    "oracle": 1.0,
    "mutation": {
     "total": 90,
-    "killed": 90,
-    "score": 1.0,
+    "killed": 89,
+    "score": 0.989,
     "eligible": 90,
     "capped": false
    },
-   "mutation_survivor_classes": {},
+   "mutation_survivor_classes": {
+    "real-gap": 1
+   },
    "patch": {
     "files": [
      "CHANGES.md",
@@ -44,8 +46,8 @@
    },
    "instruction_chars": 5811,
    "solver_rounds": 3,
-   "llm_cost_usd": 0.0,
-   "seconds": 625
+   "llm_cost_usd": 0.0214,
+   "seconds": 567
   },
   {
    "id": "help-sections",
@@ -84,8 +86,8 @@
    },
    "instruction_chars": 3971,
    "solver_rounds": 2,
-   "llm_cost_usd": 0.5518,
-   "seconds": 581
+   "llm_cost_usd": 0.0,
+   "seconds": 470
   },
   {
    "id": "path-extensions",
@@ -96,7 +98,7 @@
    "task_dir": "tasks/click-cf19179/path-extensions",
    "lists": {
     "task": "path-extensions",
-    "fail_to_pass": 50,
+    "fail_to_pass": 43,
     "pass_to_pass": 2435,
     "runs_each": 3
    },
@@ -128,7 +130,7 @@
    "instruction_chars": 4079,
    "solver_rounds": 1,
    "llm_cost_usd": 0.0,
-   "seconds": 509
+   "seconds": 532
   },
   {
    "id": "runner-assert-helpers",
@@ -170,7 +172,7 @@
    "instruction_chars": 4256,
    "solver_rounds": 1,
    "llm_cost_usd": 0.0,
-   "seconds": 535
+   "seconds": 503
   },
   {
    "id": "prompt-choice-menu",
@@ -212,7 +214,7 @@
    "instruction_chars": 4497,
    "solver_rounds": 5,
    "llm_cost_usd": 0.0,
-   "seconds": 622
+   "seconds": 546
   }
  ],
  "log": [
@@ -224,9 +226,9 @@
   {
    "id": "mutually-exclusive-group",
    "status": "built",
-   "llm_cost_usd": 0.0,
-   "seconds": 625,
-   "mutation_score": 1.0
+   "llm_cost_usd": 0.0214,
+   "seconds": 567,
+   "mutation_score": 0.989
   },
   {
    "id": "group-aliases",
@@ -251,8 +253,8 @@
   {
    "id": "help-sections",
    "status": "built",
-   "llm_cost_usd": 0.5518,
-   "seconds": 581,
+   "llm_cost_usd": 0.0,
+   "seconds": 470,
    "mutation_score": 1.0
   },
   {
@@ -269,21 +271,21 @@
    "id": "path-extensions",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 509,
+   "seconds": 532,
    "mutation_score": 0.959
   },
   {
    "id": "runner-assert-helpers",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 535,
+   "seconds": 503,
    "mutation_score": 0.971
   },
   {
    "id": "prompt-choice-menu",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 622,
+   "seconds": 546,
    "mutation_score": 1.0
   }
  ],
@@ -506,17 +508,17 @@
  },
  "llm_this_run": {
   "mode": "auto",
-  "live_calls": 57,
-  "exact_cache_hits": 122,
+  "live_calls": 1,
+  "exact_cache_hits": 179,
   "replay_fallbacks": 0,
   "fallback_steps": [],
-  "ledger_lines": 57,
-  "cost_usd": 3.1784,
-  "input_tokens": 910430,
-  "output_tokens": 135758,
-  "first_call": "2026-12-04T12:59:49",
-  "last_call": "2026-12-04T13:47:58"
+  "ledger_lines": 1,
+  "cost_usd": 0.0214,
+  "input_tokens": 7674,
+  "output_tokens": 601,
+  "first_call": "2026-12-04T18:22:11",
+  "last_call": "2026-12-04T18:22:11"
  },
- "llm_spent_usd_all_time": 33.598338,
- "seconds": 4559
+ "llm_spent_usd_all_time": 33.619696,
+ "seconds": 3475
 }

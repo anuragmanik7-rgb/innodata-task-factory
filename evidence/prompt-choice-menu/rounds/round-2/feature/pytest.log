@@ -86,4 +86,4 @@ E       AttributeError: __all__. Did you mean: '__file__'?
 src/click/__init__.py:145: AttributeError
 =========================== short test summary info ============================
 FAILED tests/test_prompt_choice_menu.py::test_same_object_and_export - Attrib...
-1 failed, 32 passed in 0.14s
+1 failed, 32 passed in 0.13s

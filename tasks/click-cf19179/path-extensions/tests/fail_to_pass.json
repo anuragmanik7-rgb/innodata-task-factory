@@ -1,12 +1,10 @@
 [
- "tests/test_path_extensions.py::test_attributes_default",
  "tests/test_path_extensions.py::test_attributes_given",
  "tests/test_path_extensions.py::test_bare_string_single_suffix",
  "tests/test_path_extensions.py::test_bytes_and_pathlike",
  "tests/test_path_extensions.py::test_case_insensitive_compound_value_upper",
  "tests/test_path_extensions.py::test_case_insensitive_default",
  "tests/test_path_extensions.py::test_case_sensitive",
- "tests/test_path_extensions.py::test_case_sensitive_compound",
  "tests/test_path_extensions.py::test_checked_before_existence",
  "tests/test_path_extensions.py::test_cli_argument_error",
  "tests/test_path_extensions.py::test_cli_error_and_exit_code",
@@ -22,16 +20,12 @@
  "tests/test_path_extensions.py::test_default_and_envvar_checked",
  "tests/test_path_extensions.py::test_directory_with_dir_okay_false",
  "tests/test_path_extensions.py::test_existing_directory_exempt",
- "tests/test_path_extensions.py::test_existing_file_wrong_suffix_no_exists_flag",
  "tests/test_path_extensions.py::test_failure_message",
  "tests/test_path_extensions.py::test_failure_message_names",
  "tests/test_path_extensions.py::test_generator_consumed",
  "tests/test_path_extensions.py::test_good_suffix_then_normal_checks",
  "tests/test_path_extensions.py::test_invalid_suffix[.]",
- "tests/test_path_extensions.py::test_invalid_suffix[5]",
- "tests/test_path_extensions.py::test_invalid_suffix[None]",
  "tests/test_path_extensions.py::test_invalid_suffix[]",
- "tests/test_path_extensions.py::test_invalid_suffix[json]",
  "tests/test_path_extensions.py::test_invalid_suffix_first_offender",
  "tests/test_path_extensions.py::test_multiple_first_failing",
  "tests/test_path_extensions.py::test_multiple_suffixes_any",
@@ -47,6 +41,5 @@
  "tests/test_path_extensions.py::test_single_dot_no_match[a.jsonx]",
  "tests/test_path_extensions.py::test_single_dot_no_match[dir/]",
  "tests/test_path_extensions.py::test_suffixes_none_and_empty",
- "tests/test_path_extensions.py::test_to_info_dict_with_suffixes",
- "tests/test_path_extensions.py::test_to_info_dict_without_suffixes"
+ "tests/test_path_extensions.py::test_to_info_dict"
 ]

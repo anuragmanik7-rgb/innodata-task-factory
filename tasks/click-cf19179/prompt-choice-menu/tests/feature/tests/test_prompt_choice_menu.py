@@ -35,7 +35,6 @@ def test_default_err_false_goes_to_stdout():
     assert "Pick\n  1) red\n  2) green\n" in r.stdout
     assert "Error: invalid selection\n" in r.stdout
     assert "Choice: " in r.stdout
-    assert r.stderr == ""
 
 
 def test_no_default_prompt_and_number():

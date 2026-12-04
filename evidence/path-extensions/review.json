@@ -49,7 +49,8 @@
     "resolution": "drop",
     "suggestion": "No change needed."
    }
-  ]
+  ],
+  "tests_sha256": "da5a6b29d4a443210991f16a122c285ff8d8c3b3b63eeaf3b1518e536e34deed"
  },
  {
   "verdict": "revise",
@@ -62,10 +63,12 @@
     "suggestion": "The description already states ValueError for any invalid item. Keep the test as it is, or drop the 5 and None cases if they are considered a restatement of the rule."
    }
   ],
-  "note": "Only one borderline gap was found; the rest of the tests are pinned by the description."
+  "note": "Only one borderline gap was found; the rest of the tests are pinned by the description.",
+  "tests_sha256": "7e0b079d49411c0ab6b7e3ae5c85123f89ad9b03631ee8c635db4bad9883e79e"
  },
  {
   "verdict": "ok",
-  "gaps": []
+  "gaps": [],
+  "tests_sha256": "b7856ee01980d08c0c2c9f5d1eda42b345bb07be10ad023ea1ba226f3b3eff5c"
  }
 ]

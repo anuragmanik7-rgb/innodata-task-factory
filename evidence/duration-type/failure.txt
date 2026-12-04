@@ -3,10 +3,10 @@ Traceback (most recent call last):
     result = build_one(cand, state, repo, run_dir, tasks_root)
   File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 40, in build_one
     spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
-  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 488, in synthesize
-    instruction, reviews, dropped, lint_log = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
-                                              ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 544, in _instruction_loop
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 503, in synthesize
+    instruction, reviews, dropped, lint_log, tests = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+                                                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 570, in _instruction_loop
     raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
                    + (leak or json.dumps(verdict["gaps"])[:300]))
 tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_no_inference_from_timedelta_default", "asserts": "The type inferred from a timedelta default is not a Duration, and its class name is not 'Duration'.", "missing_or_conflicting": "The description says Duration is not inferred from a timedelta default, but not which type is inferred in

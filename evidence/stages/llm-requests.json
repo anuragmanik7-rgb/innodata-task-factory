@@ -160,6 +160,11 @@
   "source": "cache"
  },
  {
+  "purpose": "mutant-triage-mutually-exclusive-group",
+  "request": "37b71b4e25c5b6361e0d4a69c8d2bf19",
+  "source": "live"
+ },
+ {
   "purpose": "novelty-group-aliases",
   "request": "e889c9599e907783016e8a0c931dbbd3",
   "source": "cache"
@@ -222,7 +227,7 @@
  {
   "purpose": "tests-group-aliases-eed287f2",
   "request": "8d0b9596e31079902230e802ef446e8c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-group-aliases-a77a2b07",
@@ -232,17 +237,17 @@
  {
   "purpose": "review-group-aliases-2",
   "request": "5d69e445ee2c847bc7b435a9e2740647",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-group-aliases-7ab8aa6b",
   "request": "4b4d33471ef98a8ab04dd35d1d87f21d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-group-aliases-3",
   "request": "16abcb8245840d3bb0a24809ae3b3e75",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-duration-type",
@@ -252,7 +257,7 @@
  {
   "purpose": "mechanic-duration-type-vs-mutually-exclusive-group",
   "request": "9d067c5dda6c0cfc011626a7a2e3b17b",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-duration-type-0",
@@ -347,242 +352,242 @@
  {
   "purpose": "novelty-runner-input-script",
   "request": "cb568f5fd2e3d169dcd03e543b88b7c4",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mechanic-runner-input-script-vs-mutually-exclusive-group",
   "request": "4ef56a3252b04992e1d0c017fabc7d2f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-runner-input-script-0",
   "request": "489c7fa68f51944d6a3299bcefa2801d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-runner-input-script-da39a3ee",
   "request": "36daf43352936dda4b99c2bcf59b5540",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-runner-input-script-r1",
   "request": "b33c245b386308f29e65a44611c41cbb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-runner-input-script-r2",
   "request": "95616021950334c3fb1da722d9fac544",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-runner-input-script-941a5585",
   "request": "13ecfd2d69ac5f75abc197b4d57c1806",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-runner-input-script-r3",
   "request": "88230bd13c4416969d244b891f20253f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-runner-input-script-3",
   "request": "8127bcf0458734868f7f963a261ede3f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-runner-input-script-r4",
   "request": "6a08413eefa9f248176389bd262f2e83",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-runner-input-script-4",
   "request": "595c9915ece5dfe4b235b1e1b4599f80",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-runner-input-script-r5",
   "request": "1e3e6a8e3fa9c6f7e2e92a02a6577d8b",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-option-envvar-file",
   "request": "94372c424dfaa4561de957b1949b9582",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mechanic-option-envvar-file-vs-mutually-exclusive-group",
   "request": "7ccbf6528b05779203fc8e959d5d270d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-option-envvar-file-0",
   "request": "38e9cc1c2f64ccf5b44d5d4d96338ed0",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-option-envvar-file-da39a3ee",
   "request": "f3cebb9a1dbb48caf62eeb4106e75a6b",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-option-envvar-file-r1",
   "request": "7231488967fa247dfc7fb9c3a2b826d7",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-option-envvar-file-r2",
   "request": "a550e871922479d845c4496416fecac2",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-option-envvar-file-1f5e8130",
   "request": "52e5fce83a75dc543d8d0dce052594c0",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-option-envvar-file-r3",
   "request": "865acbac3d6c83e30a673e8d733868d0",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-option-envvar-file-3",
   "request": "035c11c3ede8fe9662d861ef44dbb6c1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-option-envvar-file-ee0a3b6b",
   "request": "0eabfc1c0cc31937a3adcf341342a619",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-option-envvar-file-da39a3ee",
   "request": "3a4ae42a4b7f36d055756888ee297b4a",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-option-envvar-file-0",
   "request": "c673200e2090fa9dfc8ad9badca589a4",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-option-envvar-file-937e49a4",
   "request": "89433ac4cd4cf4a7a9e52aabf76954bc",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-option-envvar-file-9d5183c7",
   "request": "65f70ca2c3384dbf3b1ae2924bd6fc74",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-option-envvar-file-1",
   "request": "0e8a0b34c995a5020a2e62217c201718",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-option-envvar-file-c80ec294",
   "request": "1bed9a9e48d9d27c47c70bbc20198839",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-option-envvar-file-2",
   "request": "29f6a96bbad6cbefc2ab1226902a726c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-option-envvar-file-c96583d2",
   "request": "6d1bf1382b42572ee152280d8cbae333",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-option-envvar-file-3",
   "request": "53b508bf9a43edd19dea83b90844a264",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-help-sections",
   "request": "1f541268cb28ea2594868f651bb64b35",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mechanic-help-sections-vs-mutually-exclusive-group",
   "request": "be8a5a000a451afabe0322f4538cf45c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-help-sections-0",
   "request": "b5855faa0818ac999c7b58f12e189ee6",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-help-sections-da39a3ee",
   "request": "09c9125dcd611f3cd58dcf5bd3ca7e54",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-help-sections-r1",
   "request": "21df924609fcd2daaec6ae1f3cfa353b",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-help-sections-1",
   "request": "f5f7268c4561b64f981cbe1d5117ec72",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-help-sections-r2",
   "request": "3b0ed02fdc0f4d34c18fe4e38b643502",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-help-sections-2",
   "request": "59d2f55eb0232e3944843d44fba92ae1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-help-sections-da39a3ee",
   "request": "0946c41002670d11cc95223b1ae022cf",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-help-sections-74048cd2",
   "request": "08ef3f1f3c00a1e70e30e7a2fb3aa757",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-help-sections-1",
   "request": "96d39dcef98e7d4a7d35af05132c1dd1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-choice-prefix-match",
   "request": "f469885df058d7f8a051edcfa55103ce",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mechanic-choice-prefix-match-vs-mutually-exclusive-group+help-sections",
   "request": "ef1542d29d449a4f36dfb26d0ecc1f51",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-choice-prefix-match-0",
   "request": "f35ef0b7e20e0f9797a704aa3cf87455",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-choice-prefix-match-da39a3ee",
   "request": "4f21fe405eba19d5749cecb5811a602c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-choice-prefix-match-r1",
   "request": "b413ee22ed29b9f51a721fa9417cfcdb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-choice-prefix-match-r2",
   "request": "796de2cd03c95756e248ff11287197ee",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-choice-prefix-match-r3",
@@ -607,7 +612,7 @@
  {
   "purpose": "mechanic-completion-cache-help-vs-mutually-exclusive-group+help-sections",
   "request": "a6ef85373f8a3c1b65e89545744ecddb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-completion-cache-help-0",
@@ -682,7 +687,7 @@
  {
   "purpose": "mechanic-path-extensions-vs-mutually-exclusive-group+help-sections",
   "request": "de433531fb289bf5666c68f09e8ab813",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-path-extensions-0",
@@ -757,7 +762,7 @@
  {
   "purpose": "mechanic-runner-assert-helpers-vs-mutually-exclusive-group+help-sections+path-extensions",
   "request": "1c93fa5a7b9eb288843f596e5c1ac520",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-runner-assert-helpers-0",
@@ -807,7 +812,7 @@
  {
   "purpose": "mechanic-prompt-choice-menu-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
   "request": "fb70ed843eb71219c07108387573b984",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-prompt-choice-menu-0",
