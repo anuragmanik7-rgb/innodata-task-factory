@@ -31,7 +31,7 @@ git -C ..\click-src checkout 8.5.1                      # commit cf19179e8e2fd54
 # key (only for live runs): export it, or put it in a gitignored .env file in this folder
 #   ANTHROPIC_API_KEY=...
 #   TFACTORY_MODEL=claude-sonnet-5-5
-#   TFACTORY_BUDGET_USD=50
+#   TFACTORY_BUDGET_USD=65
 ```
 
 ## Check that the committed run reproduces (no key needed)
@@ -118,9 +118,12 @@ transitive dependencies are not pinned.
 
 ## Cost control
 
-`TFACTORY_BUDGET_USD` (default 50) is a hard client-side cap: before each call the worst-case cost (input estimate plus
-the full `max_tokens` of output) is added to the running total in `evidence/llm_ledger.jsonl`, and the call is refused if
-the cap would be passed. Also set a spend limit on the key's workspace in the Anthropic Console.
+`TFACTORY_BUDGET_USD` (default 65) is one overall, hard client-side cap that includes everything already spent. Before
+each call the worst-case cost (input estimate plus the full `max_tokens` of output) is added to the running total of the
+pipeline's calls (`evidence/llm_ledger.jsonl`) and of the solver-agent runs (`evidence/solver_ledger.jsonl`), and the call
+is refused if the cap would be passed; `tfactory agent-run` checks its per-attempt budget times the attempts the same
+way. At the time of writing the total is about 35.7 USD (33.62 pipeline, 2.10 solver runs). Also set a spend limit on the
+key's workspace in the Anthropic Console; this repository cannot do that for you.
 
 ## Validating a task yourself (the organizers' commands)
 

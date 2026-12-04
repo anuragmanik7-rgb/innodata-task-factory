@@ -20,7 +20,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .. import config, progress
+from .. import config, llm, progress
 from .validate import harbor_bin
 
 
@@ -52,6 +52,8 @@ def run(task_dir: Path, agent: str, model: str, max_budget_usd: float, attempts:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise RuntimeError("ANTHROPIC_API_KEY is not set (environment variable or gitignored .env)")
     task_dir = Path(task_dir)
+    # Worst case: every attempt spends its whole per-attempt budget. Refused if that would pass the overall cap.
+    llm.check_budget(f"agent run on {task_dir.name}", max_budget_usd * attempts)
     name = label or f"{agent}-{model.split('/')[-1]}"
     out_dir = config.ROOT / "out" / "agent-runs" / task_dir.name / name
     shutil.rmtree(out_dir, ignore_errors=True)
@@ -108,4 +110,6 @@ def run(task_dir: Path, agent: str, model: str, max_budget_usd: float, attempts:
                "command": " ".join(c if not c.endswith(("harbor", "harbor.exe")) else "harbor" for c in cmd).replace(
                    str(config.ROOT) + os.sep, "")}
     (evidence / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    spent = sum((t["usage"].get("cost_usd") or t["usage"].get("total_cost_usd") or 0) for t in trials)
+    llm.record_solver_spend(f"agent run {agent} ({model}) on {task_dir.name} [{name}]", spent)
     return summary

@@ -280,9 +280,11 @@ after that change.)
   assertion that the review had asked to drop and that r4 no longer ships.
 * **Model usage.** This run: 1 live call (survivor triage for `mutually-exclusive-group`) and 179 recorded answers
   reused, 0 replay fallbacks, 0.02 USD. Whole development (all rounds, trials, stopped attempts, see
-  `docs/MANUAL_FIXES.md`): 529 calls, 10.05 M input and 1.35 M output tokens, 33.62 USD of the 50 USD cap
-  (`evidence/llm_ledger.jsonl`), plus 2.10 USD for all solver runs (1.03 on r2, 0.55 on r3, 0.52 on r4; not in the
-  ledger; Claude Code's own cost figure).
+  `docs/MANUAL_FIXES.md`): 529 calls, 10.05 M input and 1.35 M output tokens, 33.62 USD
+  (`evidence/llm_ledger.jsonl`), plus 2.10 USD for all solver runs (1.03 on r2, 0.55 on r3, 0.52 on r4; Claude Code's
+  own cost figure, recorded in `evidence/solver_ledger.jsonl`), 35.72 USD in all. The overall cap is now 65 USD
+  (`TFACTORY_BUDGET_USD`) and counts both ledgers; the generation run itself was held to 50 USD, as it was before the cap
+  was raised on 2026-12-05.
 * **Earlier task sets.** The previous sets (tags `tasks-click-8.5.1`, commit `bda51b3`; `tasks-click-8.5.1-r2`,
   commit `1a26093`; `tasks-click-8.5.1-r3`, commit `8f0f1ce`) stay in git history with their evidence. The first one
   had two tasks with the same mechanic (help-output grouping), which the current gate rejects. r2 and r3 shipped tests
