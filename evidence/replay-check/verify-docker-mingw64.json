@@ -1,0 +1,24 @@
+{
+ "result": "PASS",
+ "mode": "container (scripts/docker-run.sh all)",
+ "repository_head": "33f3fda106478f37f89f4049e67fa257e3c32fa3",
+ "pipeline_exit_code": 0,
+ "minutes": 39.6,
+ "checks": {
+  "five tasks built": true,
+  "nop 0.0 and oracle 1.0 for every task": true,
+  "no live model call": true,
+  "zero replay fallbacks": true,
+  "tasks/ byte-identical to the committed folders": true,
+  "same model request sequence as the recorded run": true
+ },
+ "changed_task_files": [],
+ "changed_evidence_results": [],
+ "model_requests": {
+  "recorded": 179,
+  "replayed": 179,
+  "exact_cache_hits": 179,
+  "replay_fallbacks": 0
+ },
+ "host": "nt; linux/amd64 Docker 29.10.1"
+}

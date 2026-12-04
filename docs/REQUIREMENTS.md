@@ -29,7 +29,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 
 | # | Deliverable | Status |
 |---|---|---|
-| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one-command strict replay check from a fresh clone (`scripts/verify-fresh-clone.*`). partly: that check has not yet passed for this task set (the one attempt ran out of host memory; `docs/TECHNICAL.md` section 9) |
+| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one-command strict replay check from a fresh clone (`scripts/verify-fresh-clone.*`). It passed for this task set natively, in the pipeline's container and via `docker-run.sh` under Git Bash, all on the Windows machine that produced the tasks; not tried on a Linux or macOS host (`docs/TECHNICAL.md` section 9, `evidence/replay-check/`) |
 | B2 | Sample task packages tagged to starting commit(s) | done: `tasks/click-cf19179/` (five tasks, `base_commit` in each `task.toml`); git tag `tasks-click-8.5.1-r3` (earlier sets keep the tags `tasks-click-8.5.1` and `tasks-click-8.5.1-r2`) |
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`); solver-agent runs in `evidence/agent-runs/` |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done: 14 operators, cap 150 with stratified sampling, every survivor classified by a model call (not a proof); per task figures in `docs/TECHNICAL.md` section 9 |
@@ -38,7 +38,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 
 ## C. Judging criteria -> what we show
 
-1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. The pipeline runs on the host or inside its own container (`Dockerfile`, `scripts/docker-run.*`). Strict replay (no fallback) from a fresh clone is checked by `scripts/verify-fresh-clone.*`; for this task set it has not passed yet (one native attempt, stopped by host memory exhaustion; container mode not run), see `docs/TECHNICAL.md` section 9. All runs were on one Windows 11 machine with Docker Desktop; the task containers are Linux, the pipeline ran natively on Windows.
+1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. The pipeline runs on the host or inside its own container (`Dockerfile`, `scripts/docker-run.*`). Strict replay (no fallback) from a fresh clone is checked by `scripts/verify-fresh-clone.*`; for this task set it passed natively, in the pipeline's container (`docker-run.ps1 all`) and with `verify-fresh-clone.sh --docker` (`docker-run.sh all`) under Git Bash, after one native attempt on the previous set ran out of host memory and one Git Bash attempt failed on a `docker-run.sh` path bug (fixed); see `docs/TECHNICAL.md` section 9. All runs were on one Windows 11 machine with Docker Desktop; the task containers and the pipeline's container are Linux; no Linux or macOS host was tried.
 2. **Validity & Evidence**: nop = 0.0 and oracle = 1.0 for all 5 tasks, with logs; test-suite integrity (B4).
 3. **Quality & Novelty**: realistic features, clear `instruction.md`, 5 meaningfully different behaviours.
 

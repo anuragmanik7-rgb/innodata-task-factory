@@ -32,7 +32,7 @@ CAPTIONS = {
     9: "Five tasks of different change kinds and sizes, nop 0.0 and oracle 1.0 for all.",
     10: "A real agent (Claude Code, Claude Sonnet 5.5) was run on the tasks with the same harbor command; rewards and cost are kept.",
     11: "A candidate that fails a check is replaced automatically, never hand-fixed, with its reason kept; an environment failure stops the run instead.",
-    12: "Reproducing without an API key: strict replay from a fresh clone; the recorded result of each check is shown as it was.",
+    12: "Reproducing without an API key: strict replay from a fresh clone passed natively, in the container and via Git Bash, all on one Windows host.",
     13: "Limits, stated plainly. No task file was edited by hand.",
 }
 

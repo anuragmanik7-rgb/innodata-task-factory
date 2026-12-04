@@ -48,10 +48,11 @@ scripts\verify-fresh-clone.ps1                      # native venv;  -Docker: the
 scripts/verify-fresh-clone.sh                       # native venv;  --docker: the pipeline in its container
 ```
 
-It should take 45 to 60 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
-close other heavy programs. Our own attempt for this task set did not finish: the host ran out of virtual memory during
-the first build and strict replay then stopped the diverged run, so there is no PASS result yet (`docs/TECHNICAL.md`,
-section 9; log in `evidence/replay-check/`).
+It takes 40 to 60 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
+close other heavy programs. Our runs for this task set, on the Windows machine that produced it: PASS natively
+(`verify-fresh-clone.ps1`), PASS in the container (`-Docker`), and PASS with `verify-fresh-clone.sh --docker` under Git
+Bash on the same Windows host; no native Linux or macOS host was tried (`docs/TECHNICAL.md`, section 9;
+`evidence/replay-check/`).
 
 ## Run
 

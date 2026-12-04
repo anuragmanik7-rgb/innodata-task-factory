@@ -28,6 +28,9 @@ written by hand and say so in their first line: `evidence/agent-runs/README.md` 
   the agent ran (no model call). All three are kept in `evidence/agent-runs/mutually-exclusive-group/`.
 * An earlier fresh-clone replay attempt was stopped by the host running out of virtual memory
   (`evidence/replay-check/README.md`).
+* The first Git Bash fresh-clone check failed before the pipeline started because `scripts/docker-run.sh` gave
+  `docker build` a path the Windows Docker client cannot open. The script (not the generator) was fixed in commit
+  `33f3fda` to build from a relative context, and the check was run again; both results are kept.
 
 ## Changes to the generator after review (round 3), and why
 

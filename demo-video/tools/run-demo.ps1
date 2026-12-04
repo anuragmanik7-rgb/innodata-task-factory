@@ -126,8 +126,8 @@ Say 11 'failure cases' @('Candidates that fail a check are replaced automaticall
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 6
 
 Say 12 'repeatability without a key' @('A fresh clone, no API key, strict replay: every model request must match a recorded one exactly.',
-                      'The recorded result of each check (PASS or FAIL, mode, host) is read from evidence/replay-check.')
-Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, host, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
+                      'The recorded result of each passing check (mode, host, minutes) is read from evidence/replay-check; the failed attempts are listed in its README.')
+Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | Where-Object Name -notmatch "failed" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, host, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
 
 Say 13 'limits, stated plainly' @('One model family generates and reviews; survivor classification is model judgement; the novelty check only',
                       'sees the history we fetched. No task file was edited by hand.')

@@ -6,7 +6,7 @@ The guide asks for a walkthrough video of the pipeline end to end (deliverable B
 track) was recorded on 2026-12-03, from the **previous version** of the pipeline and its earlier task set (tag
 `tasks-click-8.5.1`). It does not show the current selection gate, the mutation sampling and triage, the solver runs or
 the current five tasks. The recording script below has been updated for the current pipeline, but it has **not been
-re-recorded** yet.
+re-recorded** yet; it is to be recorded from the final state of this branch.
 
 The video is a recording of one scripted terminal session (`demo-video/tools/run-demo.ps1`), run in a fresh clone of this
 repository in strict replay mode (no API key in the window). Every command is real and its output is real. Long
@@ -28,7 +28,7 @@ The updated script has these steps:
 | 9 | The five tasks from `evidence/run-summary.json` |
 | 10 | Solver evidence from `evidence/agent-runs/` |
 | 11 | Failure cases from the run summary |
-| 12 | Fresh-clone strict replay results from `evidence/replay-check/` |
+| 12 | Fresh-clone strict replay results from `evidence/replay-check/`: the passing native, container and Git Bash runs (the failed attempts are listed in that folder's README) |
 | 13 | Limits and `docs/MANUAL_FIXES.md` |
 
 To record: `demo-video\tools\record-demo.ps1 -Repo <fresh clone with a venv and ..\click-src>` (run `prepare` once in

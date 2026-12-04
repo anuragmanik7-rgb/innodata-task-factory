@@ -199,9 +199,9 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
 * The behaviour-level novelty check and the fairness review are model judgements. The novelty check may answer
   "partly" (the library offers a related but not the same behaviour); "partly" is admitted, only "yes" rejects.
 * Everything was run on one Windows 11 machine with Docker Desktop (WSL2). The task, verifier and agent containers are
-  Linux; the pipeline itself ran natively on Windows for this task set (the pipeline's own container was exercised only
-  for the earlier set, section 9). A native Linux or macOS host has not been tried.
-* Strict replay from a fresh clone has not yet passed for this task set (section 9).
+  Linux. The pipeline was run natively on Windows and, for the fresh-clone checks, in its own Linux container
+  (section 9). The bash scripts were run only under Git Bash on that Windows host; a native Linux or macOS host has
+  not been tried.
 * Manual fixes: see `docs/MANUAL_FIXES.md`.
 
 ## 9. Results of the committed run
@@ -277,7 +277,32 @@ minutes (tasks in commit `8f0f1ce`, tag `tasks-click-8.5.1-r3`). Every figure be
 
 ### Repeatability checks
 
-Fresh-clone checks of this task set: not yet run at this commit (results go to `evidence/replay-check/`).
+Three fresh-clone checks of this task set, one after another on the Windows 11 machine that produced the tasks (Docker
+Desktop, WSL2), each a new clone of the committed HEAD, in strict replay with no API key
+(`evidence/replay-check/`, `verify-*.json` and logs written by the scripts):
+
+| Script and mode | Clone of | Result | Minutes |
+|---|---|---|---|
+| `scripts/verify-fresh-clone.ps1` (native venv, Python 3.14) | `a7f729c` | PASS | 62 |
+| `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all`, pipeline in its container) | `a7f729c` | PASS | 41.7 |
+| `scripts/verify-fresh-clone.sh --docker` (`scripts/docker-run.sh all`) under Git Bash on the same Windows host | `33f3fda` | PASS | 39.6 |
+
+In all three: five tasks built, nop 0.0 and oracle 1.0 for each, 0 live calls, 0 replay fallbacks, the five task folders
+byte-identical to the committed ones, and the same 179 model requests in the same order as the recorded run (179
+exact cache hits). The two container runs also reproduced the committed test lists, offline results and mutation
+results; the native run reported them as changed, and those files differ from the committed ones only in line endings
+(Windows CRLF; no content change with `git diff --ignore-cr-at-eol`). `a7f729c` and `33f3fda` hold the same tasks,
+recorded answers and generator as the tagged commit `8f0f1ce`; `33f3fda` only adds the replay evidence and the fix below.
+
+* The native run's own log (`verify-native-windows.log`) stops after three lines: a file watcher used to follow the run
+  held the log open, so the script could not append to it. The script's full console output is kept as
+  `verify-native-windows.console.txt` (it includes the resulting PowerShell write errors).
+* The first Git Bash run failed before the pipeline started (`verify-docker-mingw64-failed-build-context.*`):
+  `scripts/docker-run.sh` handed `docker build` a `/c/...` path, which the Windows Docker client cannot open with Git
+  Bash's path conversion turned off. The script now builds from a relative context; the second run is the PASS above.
+  The check values in that failed result file are read from the committed evidence (the pipeline never ran); only
+  its FAIL and exit code describe the run.
+* No native Linux or macOS host was used; the bash script ran under Git Bash, not on Linux.
 
 An earlier fresh-clone replay attempt on the previous task set (round 2) did not finish: the host ran out of virtual
 memory (Windows error 1455) and the run then stopped on a missing recorded answer. Its log is kept as
