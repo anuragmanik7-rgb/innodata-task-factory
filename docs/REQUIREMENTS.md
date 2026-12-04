@@ -34,7 +34,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`); solver-agent runs in `evidence/agent-runs/` |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done: 14 operators, cap 150 with stratified sampling, every survivor classified by a model call (not a proof); per task figures in `docs/TECHNICAL.md` section 9 |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
-| B6 | Walkthrough video of pipeline end-to-end | partly: `demo-video/final/tfactory-walkthrough.mp4` with captions (`.srt`) shows an earlier version of the pipeline and the first task set; the recording script is updated for the current pipeline and the r4 tasks, and the video is to be re-recorded from the final state of this branch (`docs/DEMO_SCRIPT.md`) |
+| B6 | Walkthrough video of pipeline end-to-end | done, without a voice track: `demo-video/final/tfactory-walkthrough.mp4` (about 8.5 min) with captions (`.srt`) is a recording of the 13 scripted steps (`docs/DEMO_SCRIPT.md`), run on 2026-12-04 in a fresh clone of commit `702aab5` (current pipeline, r4 tasks) in strict replay mode without an API key; long commands are time-lapsed. A spoken voice-over is up to the team |
 
 ## C. Judging criteria -> what we show
 

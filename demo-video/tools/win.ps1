@@ -40,7 +40,7 @@ function Find-WindowHandle([string]$TitlePart, [int]$WaitSeconds = 20) {
 function Start-WindowRecording([long]$Hwnd, [string]$Name, [int]$Fps = 4) {
     New-Item -ItemType Directory -Force -Path $script:RawDir | Out-Null
     $ffmpeg = (Get-Command ffmpeg -ErrorAction Stop).Source
-    $src = "gfxcapture=hwnd=${Hwnd}:max_framerate=${Fps}:capture_cursor=1,hwdownload,format=bgra,pad=ceil(iw/2)*2:ceil(ih/2)*2"
+    $src = "gfxcapture=hwnd=${Hwnd}:max_framerate=${Fps}:capture_cursor=0,hwdownload,format=bgra,pad=ceil(iw/2)*2:ceil(ih/2)*2"
     $out = Join-Path $script:RawDir ($Name + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.mp4')
     $ffArgs = @('-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', $src,
                 '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '30', '-pix_fmt', 'yuv420p', '-g', ([string]($Fps * 2)),

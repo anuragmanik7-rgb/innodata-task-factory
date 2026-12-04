@@ -147,6 +147,6 @@ a scan that the prompts and code hold no click-specific constants.
 | `docs/REQUIREMENTS.md` | the organizer guide mapped to the code |
 | `docs/MANUAL_FIXES.md` | manual interventions (none on task files) |
 | `golden/click-duration/` | a hand-built probe task used only to learn the Harbor format before the generator existed; not a submitted task |
-| `demo-video/` | the walkthrough video (recorded from the previous version of the pipeline and task set; see `docs/DEMO_SCRIPT.md`), its captions and the recording scripts |
+| `demo-video/` | the walkthrough video (about 8.5 min, captions, no voice track; recorded from the current pipeline and the r4 task set, see `docs/DEMO_SCRIPT.md`) and the recording scripts |
 | `CLAUDE.md` | working rules for the coding assistant used to build this repository |
 | `docs/internal/` | planning notes; not a description of the submission |

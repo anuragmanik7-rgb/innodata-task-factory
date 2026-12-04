@@ -21,6 +21,7 @@ try { chcp 65001 > $null } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
 $env:PYTHONUTF8 = '1'
 $env:PYTHONIOENCODING = 'utf-8'
+$env:PYTHONUNBUFFERED = '1'
 $env:TFACTORY_LLM_MODE = 'replay'          # strict replay: recorded responses only, no API key in this window
 Remove-Item Env:TFACTORY_REPLAY_FALLBACK -ErrorAction SilentlyContinue
 Remove-Item Env:ANTHROPIC_API_KEY -ErrorAction SilentlyContinue
@@ -45,7 +46,8 @@ Clear-Host
 function Pause-Reading([double]$s) { Start-Sleep -Milliseconds ([int]($s * 1000 * $Pace)) }
 
 function Mark([int]$n, [string]$speed, [string]$title) {
-    '{0:N1},{1},{2},{3}' -f ((Get-Date) - $t0).TotalSeconds, $n, $speed, $title | Add-Content -Path $Markers -Encoding ascii
+    # F1, not N1: N1 adds a thousands separator ("1,021.2") once a recording passes 1000 s, which breaks the CSV
+    '{0:F1},{1},{2},{3}' -f ((Get-Date) - $t0).TotalSeconds, $n, $speed, $title | Add-Content -Path $Markers -Encoding ascii
 }
 
 function Say([int]$n, [string]$title, [string[]]$caption) {
@@ -67,8 +69,10 @@ function Run([string]$cmd, [double]$after = 3, [int]$speed = 1) {
     Write-Host ''
     Pause-Reading 0.5
     if ($speed -ne 1) { Mark $script:Step $speed 'long command (time-lapse)' }
-    # native stderr lines (the pipeline's progress output) become plain text; everything else goes through Out-String
-    Invoke-Expression $cmd 2>&1 | ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { "$_" } else { $_ } } | Out-String -Stream | Out-Host
+    # The pipeline's progress lines go to stderr. PowerShell 5.1 holds native stderr back until the process ends, which left the
+    # long commands as a blank screen in the time-lapse; cmd /c merges stderr into stdout, so each line shows as it is printed.
+    $line = if ($cmd -match '^(tfactory|harbor) ') { "cmd /c `"$cmd 2>&1`"" } else { $cmd }
+    Invoke-Expression $line | Out-String -Stream | Out-Host
     if ($speed -ne 1) { Mark $script:Step 1 'normal speed' }
     Pause-Reading $after
 }
@@ -90,7 +94,7 @@ Run 'tfactory mine --repo ..\click-src' 4
 # runs\current\candidates.json), the one whose reference solution converged in the fewest rounds.
 $mined = @((Get-Content runs\current\candidates.json -Raw -Encoding utf8 | ConvertFrom-Json).accepted | ForEach-Object { $_.id })
 $demo = (@($summary.built) | Where-Object { $mined -contains $_.id } | Sort-Object solver_rounds, seconds | Select-Object -First 1).id
-Run '(Get-Content evidence\stages\mining.json | ConvertFrom-Json) | Select-Object proposed, accepted, dropped_not_novel | Format-List' 4
+Run '$m = Get-Content evidence\stages\mining.json -Raw -Encoding utf8 | ConvertFrom-Json; [pscustomobject]@{ areas = @($m.areas).Count; proposed = $m.proposed; accepted = @($m.accepted).Count; dropped_not_novel = @($m.dropped_not_novel).Count; malformed = @($m.malformed).Count } | Format-List; $m.accepted | Select-Object -First 10 id, axis, change_kind, difficulty | Format-Table -AutoSize' 8
 
 Say 4 'select: the gate that keeps the five different' @('Structural rules (change kind, extended class, source files, difficulty), a behaviour-level novelty check',
                       'against docs and changelog, and a pairwise model check of the abstract mechanic. Rejections are recorded.')
@@ -118,7 +122,7 @@ Say 9 'the five tasks' @('All five with nop 0.0 and oracle 1.0; the numbers are 
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).built | Select-Object id, change_kind, difficulty, @{n="f2p";e={$_.lists.fail_to_pass}}, nop, oracle, @{n="mutants killed";e={"{0}/{1}" -f $_.mutation.killed, $_.mutation.total}} | Format-Table -AutoSize' 9
 
 Say 10 'a real agent on the tasks' @('Claude Code with Claude Sonnet 5.5 was run on the tasks through the same harbor run command.',
-                      'Rewards, cost and the agent''s patches are kept as evidence (runs on earlier task sets, folders r3-..., are left out here).')
+                      'Rewards, cost and the agent''s patches are kept as evidence (runs on earlier task sets are not shown).')
 Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | Where-Object { $_.Directory.Name -notmatch "^r[0-9]-" } | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
 
 Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.',
@@ -126,8 +130,8 @@ Say 11 'failure cases' @('Candidates that fail a check are replaced automaticall
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 6
 
 Say 12 'repeatability without a key' @('A fresh clone, no API key, strict replay: every model request must match a recorded one exactly.',
-                      'The recorded result of each check of the current task set (mode, host, minutes) is read from evidence/replay-check; earlier sets and failed attempts are listed in its README.')
-Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | Where-Object Name -notmatch "failed|-r[0-9]" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, host, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
+                      'Result of each check of the current task set, read from evidence/replay-check (earlier sets: see its README).')
+Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | Where-Object Name -notmatch "failed|-r[0-9]" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, @{n="clone commit";e={$_.repository_head.Substring(0,7)}}, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
 
 Say 13 'limits, stated plainly' @('One model family generates and reviews; survivor classification is model judgement; the novelty check only',
                       'sees the history we fetched. No task file was edited by hand.')

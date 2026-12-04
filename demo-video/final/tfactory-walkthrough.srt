@@ -1,47 +1,51 @@
 1
-00:00:00,100 --> 00:00:18,800
+00:00:00,100 --> 00:00:15,900
 A pipeline, not hand-written tasks: it reads pallets/click 8.5.1 and builds five Harbor feature tasks, checked by the organizers' own commands.
 
 2
-00:00:18,800 --> 00:00:49,183
+00:00:15,900 --> 00:00:38,983
 prepare: the commit is pinned to its 40-character hash and the existing suite runs three times in Docker; flaky tests are dropped. (Time-lapse.)
 
 3
-00:00:49,183 --> 00:01:39,483
-mine: one model call proposes features; any whose new names already exist upstream are dropped.
+00:00:38,983 --> 00:02:09,183
+mine: one model call lists feature areas and proposes candidates; any whose new names already exist upstream are dropped.
 
 4
-00:01:39,483 --> 00:02:08,783
-select: candidates are ranked, then a diversity gate keeps five different feature areas with low file and vocabulary overlap.
+00:02:09,183 --> 00:02:53,283
+select: structural rules, then two model checks (behaviour-level novelty, pairwise mechanic); every decision and reason is recorded.
 
 5
-00:02:08,783 --> 00:02:42,283
-synthesize: contract first, tests from the contract alone, then a reference patch that is a real git diff, repaired in the container.
+00:02:53,283 --> 00:04:04,646
+build one task end to end (time-lapse): contract, behavioural tests, reference patch repaired in Docker, mutation-guided strengthening, review.
 
 6
-00:02:42,283 --> 00:03:51,650
-build one task end to end (time-lapse): mutation-guided test strengthening, description from the contract, fairness review.
+00:04:04,646 --> 00:04:25,246
+The description is a feature request: motivation, examples and behaviour rules. A lint rejects placement, signature-position and test talk.
 
 7
-00:03:51,650 --> 00:04:29,250
-validate with the judges' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)
+00:04:25,246 --> 00:05:24,979
+validate with the organizers' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)
 
 8
-00:04:29,250 --> 00:05:11,550
-The feature tests also pass with the network off. Mutation testing breaks the solution line by line; survivors are listed, not hidden.
+00:05:24,979 --> 00:05:56,479
+Mutation testing with 14 operators, capped and sampled per operator; every survivor is listed and classified.
 
 9
-00:05:11,550 --> 00:05:59,150
-Five tasks, nop 0.0 and oracle 1.0 for all; spend is read from the ledger.
+00:05:56,479 --> 00:06:28,479
+Five tasks of different change kinds and sizes, nop 0.0 and oracle 1.0 for all.
 
 10
-00:05:59,150 --> 00:06:28,350
-Failed candidates are replaced automatically, never hand-fixed; the reason is kept.
+00:06:28,479 --> 00:07:13,379
+A real agent (Claude Code, Claude Sonnet 5.5) was run on the tasks with the same harbor command: reward 1.0 on all five, one attempt each.
 
 11
-00:06:28,350 --> 00:06:46,250
-No API key needed to reproduce: all five tasks rebuilt from a fresh clone, identical, 0 dollars.
+00:07:13,379 --> 00:07:32,779
+A candidate that fails a check is replaced automatically, never hand-fixed, with its reason kept; an environment failure stops the run instead.
 
 12
-00:06:46,250 --> 00:07:23,550
+00:07:32,779 --> 00:08:12,279
+Reproducing without an API key: strict replay from a fresh clone passed natively, in the container and via Git Bash, all on one Windows host.
+
+13
+00:08:12,279 --> 00:08:31,379
 Limits, stated plainly. No task file was edited by hand.
