@@ -485,7 +485,9 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
         tests, strengthening = strengthen(cand, contract["contract"], view, facts, state, tests, test_path, patch, evidence)
 
     with progress.stage("instruction + fairness review", f"up to {MAX_REVIEW_ROUNDS} revisions"):
-        instruction, reviews, dropped, lint_log = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+        # `tests` comes back too: the loop loosens or removes assertions that the description will not state, and the
+        # package must contain exactly the tests that the fairness review finally accepted.
+        instruction, reviews, dropped, lint_log, tests = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
 
     (evidence / "review.json").write_text(json.dumps(reviews, indent=1), encoding="utf-8")
     (evidence / "synthesis.json").write_text(
@@ -539,7 +541,7 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
                 verdict = {**verdict, "gaps": list(verdict.get("gaps", [])) + extra, "verdict": "revise"}
         reviews.append(verdict)
         if verdict["verdict"] == "ok":
-            return instruction, reviews, dropped_assertions, lint_log
+            return instruction, reviews, dropped_assertions, lint_log, tests
         if n == MAX_REVIEW_ROUNDS:
             raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
                            + (leak or json.dumps(verdict["gaps"])[:300]))
