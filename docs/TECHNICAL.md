@@ -100,7 +100,10 @@ time (`tfactory/repo.py`, `project_facts`). A unit test scans the code and promp
    review a deterministic check (`lint.unpinned_exception_types`) adds a gap for every test that expects an exception
    type the description never names: an expected `AssertionError` (usually a bare `assert` in the reference solution,
    which is not public behaviour) is dropped from the tests, any other type must be named in the description. The
-   fairness review is still model judgement: the solver runs in section 9 show what it missed.
+   package is built from exactly the tests of the last accepting review: `review.json` records `tests_sha256` (the
+   sha256 of the test text sent to the reviewer), and the pipeline stops if it differs from the tests it is about to
+   package (in the r2 and r3 sets the tests before the review were packaged; `docs/MANUAL_FIXES.md`). The fairness
+   review is still model judgement.
 7. **Package metadata.** The one-line `description` in `task.toml` is the title of the final `instruction.md`, not
    the mined candidate's summary. The `difficulty` label is the one the mining model assigned to the candidate; it is
    not measured.
@@ -194,8 +197,7 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
   mutation scores) are what we rely on, not the model's judgement alone.
 * Survivor classification is model judgement and is not proven.
 * Difficulty labels (easy / medium / hard) are assigned by the mining model and not measured. The one-attempt solver
-  runs (section 9) did not separate them: the agent fully solved the two easy and two medium tasks, and scored 0.971 on
-  the hard one in the previous set.
+  runs (section 9) did not separate them: the agent fully solved all five, including the one labelled hard.
 * The behaviour-level novelty check and the fairness review are model judgements. The novelty check may answer
   "partly" (the library offers a related but not the same behaviour); "partly" is admitted, only "yes" rejects.
 * Everything was run on one Windows 11 machine with Docker Desktop (WSL2). The task, verifier and agent containers are
@@ -207,33 +209,40 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
 ## 9. Results of the committed run
 
 Starting commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (click 8.5.1). The five tasks come from one
-`tfactory prepare` + `tfactory run --count 5` with the round-3 generator (git commit `95b6b28`), in `auto` mode: recorded
-model answers were reused where a request was unchanged and new calls were made where it changed. 5 of 5 built in 76
-minutes (tasks in commit `8f0f1ce`, tag `tasks-click-8.5.1-r3`). Every figure below is read from `evidence/`
-(`run-summary.json`, `<task>/*.json`, `stages/selection.json`) and is also in `report/index.html`.
+`tfactory run --count 5` (on the existing `prepare` state) with the round-4 generator (git commits `4a0e16c` and
+`715f1c2`), in `auto` mode: recorded model answers were reused where a request was unchanged and a new call was made
+where it changed. 5 of 5 built in 58 minutes (tasks in commit `5eda65e`, tag `tasks-click-8.5.1-r4`). Every figure below
+is read from `evidence/` (`run-summary.json`, `<task>/*.json`, `stages/selection.json`) and is also in
+`report/index.html`.
 
 | Task | Area / change kind / difficulty | Source files changed (lines) | f2p / p2p | nop / oracle | Mutants killed (eligible) | Survivors (triage) | Solver rounds | Description chars | Assertions dropped |
 |---|---|---|---|---|---|---|---|---|---|
-| mutually-exclusive-group | option behaviour / new decorator / hard | `core.py`, `decorators.py`, `__init__.py` (121) | 35 / 2435 | 0.0 / 1.0 | 90 of 90 (90) | none | 3 | 5,811 | 1 |
+| mutually-exclusive-group | option behaviour / new decorator / hard | `core.py`, `decorators.py`, `__init__.py` (121) | 35 / 2435 | 0.0 / 1.0 | 89 of 90 (90) | 1 real gap | 3 | 5,811 | 1 |
 | help-sections | help rendering / rendering / medium | `core.py` (34) | 21 / 2437 | 0.0 / 1.0 | 33 of 33 (33) | none | 2 | 3,971 | 0 |
-| path-extensions | parameter types / parsing rule / easy | `types.py` (81) | 50 / 2435 | 0.0 / 1.0 | 70 of 73 (73) | 2 equivalent, 1 real gap | 1 | 4,079 | 7 |
+| path-extensions | parameter types / parsing rule / easy | `types.py` (81) | 43 / 2435 | 0.0 / 1.0 | 70 of 73 (73) | 2 equivalent, 1 real gap | 1 | 4,079 | 7 |
 | runner-assert-helpers | testing support / testing support / easy | `testing.py` (106) | 36 / 2435 | 0.0 / 1.0 | 67 of 69 (69) | 2 real gaps | 1 | 4,256 | 0 |
 | prompt-choice-menu | interactive prompts / new function / medium | `termui.py`, `__init__.py` (71) | 33 / 2435 | 0.0 / 1.0 | 64 of 64 (64) | none | 5 | 4,497 | 3 |
 
 (Source lines are added plus removed lines in the package, without docs and changelog. "f2p / p2p" are the
-`fail_to_pass` and `pass_to_pass` test counts. Difficulty labels are the mining model's, not measured.)
+`fail_to_pass` and `pass_to_pass` test counts. Difficulty labels are the mining model's, not measured. "Assertions
+dropped" are the assertions the fairness review asked to loosen or remove; since round 4 the package contains the tests
+after that change.)
 
-* **What changed against the previous set (tag `tasks-click-8.5.1-r2`).** `group-aliases` is gone: the new check
-  dropped its two tests that expected an `AssertionError` the description never named (the ones the solver agent had
-  failed), and the fairness review then found further unpinned assertions (exact help-column padding) in three rounds,
-  so the pipeline rejected it and built `help-sections` instead (`Option(help_section=...)` groups options under
-  headings in `--help`). The other four tasks were rebuilt from recorded answers: their descriptions, tests and
-  reference solutions are unchanged. All five now carry the hardened `tests/test.sh` (section 4) and a `task.toml`
-  description taken from `instruction.md`.
+* **What changed against the previous set (tag `tasks-click-8.5.1-r3`).** A generator defect is fixed
+  (`docs/MANUAL_FIXES.md`, round 4): in r2 and r3 the assertions the fairness review dropped were recorded but still
+  shipped. The same five tasks were rebuilt; descriptions and reference solutions are unchanged, and the tests of three
+  tasks now are the ones the review accepted:
+  * `mutually-exclusive-group`: `assert cmd2.exclusive_sets == []` (a second `@command` on the same function gets no
+    declarations, which the description does not say) is removed. f2p stays 35. The mutant that deletes
+    `del f.__click_exclusive__` now survives (triaged as a real gap): 89 of 90 instead of 90 of 90.
+  * `path-extensions`: exact error-message texts and the `5` / `None` invalid-suffix cases are loosened or removed;
+    f2p 50 to 43 (eight test ids removed or merged, one added). Mutants unchanged, 70 of 73.
+  * `prompt-choice-menu`: `assert r.stderr == ""` is removed. Mutants unchanged, 64 of 64.
+  * `help-sections` and `runner-assert-helpers`: task folders byte-identical to r3.
 * **Validation.** `harbor lint` clean, nop 0.0 and oracle 1.0 for all five during the run; every feature test also
-  passes with Docker networking disabled (`evidence/<task>/offline.json`). After the
-  tasks were committed, the organizers' two commands were run again on the committed folders, one at a time, into a
-  fresh output folder (`scripts/validate-committed.sh`; `evidence/final-check/summary.json` and `validate.log`): nop 0.0
+  passes with Docker networking disabled (`evidence/<task>/offline.json`). After the tasks were committed, the
+  organizers' two commands were run again on the committed folders, one at a time, into a fresh output folder
+  (`scripts/validate-committed.sh` at commit `5eda65e`; `evidence/final-check/summary.json` and `validate.log`): nop 0.0
   and oracle 1.0 for all five.
 * **Variation.** Five feature areas, five change kinds; three tasks extend three different existing classes
   (`Command`, `Path`, `Result`) and two add new public API (a decorator and a prompt function); one hard, two medium,
@@ -244,10 +253,14 @@ minutes (tasks in commit `8f0f1ce`, tag `tasks-click-8.5.1-r3`). Every figure be
   candidates admitted to synthesis (5 built, 7 failed). The behaviour-level novelty check answered "partly" for
   `prompt-choice-menu` (`click.prompt` with a `Choice` type already accepts a name; there is no numbered menu) and
   "no" for the other four. The mining name filter dropped 1 candidate (`did-you-mean-params`) and 1 reply was malformed.
-* **Mutation testing.** 324 of 329 mutants killed; no task reached the 150 cap; all 14 operators had eligible sites.
-  Strengthening raised the kill count in three tasks (`synthesis.json`, `strengthening`: 87 to 90, 69 to 70, 63 to
-  64); `runner-assert-helpers` stayed at 67, and `help-sections` had no survivors to strengthen against. The five
+* **Mutation testing.** 323 of 329 mutants killed; no task reached the 150 cap; all 14 operators had eligible sites.
+  Strengthening (which runs before the fairness review) raised the kill count in three tasks (`synthesis.json`,
+  `strengthening`: 87 to 90, 69 to 70, 63 to 64); `runner-assert-helpers` stayed at 67, and `help-sections` had no
+  survivors to strengthen against. It was not re-run after the review's loosening (`docs/MANUAL_FIXES.md`). The six
   survivors, classified by the triage model call (not proven):
+  * `mutually-exclusive-group`: deleting `del f.__click_exclusive__` leaves the declaration on the function, so a
+    second command made from it gets the same sets: real gap, but the description does not state that case, which is
+    why the review removed the assertion that caught it.
   * `path-extensions`: a `bool` mutant inside a `TypedDict` declaration (`total=False`) and `return False` to
     `return None` in a helper only used as a truth value: equivalent. Dropping `param, ctx` from `self.fail(...)` loses
     the option name in the CLI error message: real gap (no test checks the full CLI error line).
@@ -258,52 +271,46 @@ minutes (tasks in commit `8f0f1ce`, tag `tasks-click-8.5.1-r3`). Every figure be
   three revisions), `completion-cache-help` (the description still prescribed a regular expression), `runner-input-script`
   and `choice-prefix-match` (the reference solution did not converge in five rounds). The queue ran out once and the
   pipeline mined 16 more candidates.
-* **Solver evidence** (section 1; `evidence/agent-runs/`). Claude Code with Claude Sonnet 5.5, one attempt per task, on
-  the committed tasks: reward 1.0 for `help-sections`, `path-extensions`, `runner-assert-helpers` and
-  `prompt-choice-menu` (0.55 USD in total). `mutually-exclusive-group` has no result for this set: three attempts
-  stopped in Harbor's agent setup (installing Claude Code in the container took longer than its 360-second limit; no
-  model call). Its description and tests are unchanged from the previous set, where the same agent scored 0.971: one
-  test expects a second `@command` on the same function to get no declarations, which the description leaves open.
-  That under-specified value is not caught by the deterministic checks and is still in the task. In the previous set
-  the agent also failed two `group-aliases` tests that expected an unnamed `AssertionError`; the new check removes that
-  kind of assertion.
-* **Model usage.** This run: 57 live calls and 122 recorded answers reused, 0 replay fallbacks, 3.18 USD, 0.91 M input
-  and 0.14 M output tokens. Whole development (all rounds, trials, stopped attempts, see `docs/MANUAL_FIXES.md`):
-  528 calls, 10.04 M input and 1.35 M output tokens, 33.60 USD of the 50 USD cap (`evidence/llm_ledger.jsonl`),
-  plus 1.58 USD for all solver runs (1.03 on the previous set, 0.55 on this one) (not in the ledger; Claude Code's own cost figure).
-* **Earlier task sets.** The previous sets (tags `tasks-click-8.5.1`, commit `bda51b3`, and `tasks-click-8.5.1-r2`,
-  commit `1a26093`) stay in git history with their evidence. The first one had two tasks with the same mechanic
-  (help-output grouping), which the current gate rejects.
+* **Solver evidence** (section 1; `evidence/agent-runs/`). Claude Code with Claude Sonnet 5.5, one attempt per task, 3 USD
+  cap: reward 1.0 for all five, no feature or regression test failed. `mutually-exclusive-group`, `path-extensions` and
+  `prompt-choice-menu` were run on the r4 tests (0.25, 0.15 and 0.12 USD); `help-sections` and `runner-assert-helpers`
+  were run on r3, whose task folders are byte-identical (0.14 each). `mutually-exclusive-group` needed Harbor's
+  `--agent-setup-timeout-multiplier 3` (installing Claude Code in the container had exceeded the 360-second setup limit
+  three times on the r3 set, with no model call). On the r2 set the agent scored 0.971 on that task, failing exactly the
+  assertion that the review had asked to drop and that r4 no longer ships.
+* **Model usage.** This run: 1 live call (survivor triage for `mutually-exclusive-group`) and 179 recorded answers
+  reused, 0 replay fallbacks, 0.02 USD. Whole development (all rounds, trials, stopped attempts, see
+  `docs/MANUAL_FIXES.md`): 529 calls, 10.05 M input and 1.35 M output tokens, 33.62 USD of the 50 USD cap
+  (`evidence/llm_ledger.jsonl`), plus 2.10 USD for all solver runs (1.03 on r2, 0.55 on r3, 0.52 on r4; not in the
+  ledger; Claude Code's own cost figure).
+* **Earlier task sets.** The previous sets (tags `tasks-click-8.5.1`, commit `bda51b3`; `tasks-click-8.5.1-r2`,
+  commit `1a26093`; `tasks-click-8.5.1-r3`, commit `8f0f1ce`) stay in git history with their evidence. The first one
+  had two tasks with the same mechanic (help-output grouping), which the current gate rejects. r2 and r3 shipped tests
+  with assertions the fairness review had dropped.
 
 ### Repeatability checks
 
-Three fresh-clone checks of this task set, one after another on the Windows 11 machine that produced the tasks (Docker
-Desktop, WSL2), each a new clone of the committed HEAD, in strict replay with no API key
-(`evidence/replay-check/`, `verify-*.json` and logs written by the scripts):
+Three fresh-clone checks of the current task set (r4), one after another on the Windows 11 machine that produced the
+tasks (Docker Desktop, WSL2), each a new clone of commit `94c4ac8` (the r4 tasks, recorded answers and generator of the
+tagged commit `5eda65e`, plus the r4 solver and validation evidence), in strict replay with no API key
+(`evidence/replay-check/`, files without a set label; `verify-*.json` and logs are written by the scripts):
 
 | Script and mode | Clone of | Result | Minutes |
 |---|---|---|---|
-| `scripts/verify-fresh-clone.ps1` (native venv, Python 3.14) | `a7f729c` | PASS | 62 |
-| `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all`, pipeline in its container) | `a7f729c` | PASS | 41.7 |
-| `scripts/verify-fresh-clone.sh --docker` (`scripts/docker-run.sh all`) under Git Bash on the same Windows host | `33f3fda` | PASS | 39.6 |
+| `scripts/verify-fresh-clone.ps1` (native venv, Python 3.14) | `94c4ac8` | PASS | 62.8 |
+| `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all`, pipeline in its container) | `94c4ac8` | PASS | 41.9 |
+| `scripts/verify-fresh-clone.sh --docker` (`scripts/docker-run.sh all`) under Git Bash on the same Windows host | `94c4ac8` | PASS | 42.0 |
 
 In all three: five tasks built, nop 0.0 and oracle 1.0 for each, 0 live calls, 0 replay fallbacks, the five task folders
-byte-identical to the committed ones, and the same 179 model requests in the same order as the recorded run (179
+byte-identical to the committed ones, and the same 180 model requests in the same order as the recorded run (180
 exact cache hits). The two container runs also reproduced the committed test lists, offline results and mutation
 results; the native run reported them as changed, and those files differ from the committed ones only in line endings
-(Windows CRLF; no content change with `git diff --ignore-cr-at-eol`). `a7f729c` and `33f3fda` hold the same tasks,
-recorded answers and generator as the tagged commit `8f0f1ce`; `33f3fda` only adds the replay evidence and the fix below.
+(Windows CRLF; no content change with `git diff --ignore-cr-at-eol`). No native Linux or macOS host was used; the bash
+script ran under Git Bash, not on Linux.
 
-* The native run's own log (`verify-native-windows.log`) stops after three lines: a file watcher used to follow the run
-  held the log open, so the script could not append to it. The script's full console output is kept as
-  `verify-native-windows.console.txt` (it includes the resulting PowerShell write errors).
-* The first Git Bash run failed before the pipeline started (`verify-docker-mingw64-failed-build-context.*`):
-  `scripts/docker-run.sh` handed `docker build` a `/c/...` path, which the Windows Docker client cannot open with Git
-  Bash's path conversion turned off. The script now builds from a relative context; the second run is the PASS above.
-  The check values in that failed result file are read from the committed evidence (the pipeline never ran); only
-  its FAIL and exit code describe the run.
-* No native Linux or macOS host was used; the bash script ran under Git Bash, not on Linux.
-
-An earlier fresh-clone replay attempt on the previous task set (round 2) did not finish: the host ran out of virtual
-memory (Windows error 1455) and the run then stopped on a missing recorded answer. Its log is kept as
-`evidence/replay-check/verify-native-windows-r2-failed.log`.
+Earlier sets (files labelled `-r3` and `-r2` in `evidence/replay-check/`, described in its README): the r3 set passed
+the same three checks (62, 41.7 and 39.6 minutes), after one Git Bash attempt that failed before the pipeline started
+because `scripts/docker-run.sh` gave `docker build` a path the Windows Docker client cannot open (fixed in `33f3fda`);
+the r3 native log is incomplete because a file watcher held it open, and its full console output is kept. A native
+attempt on the r2 set did not finish: the host ran out of virtual memory (Windows error 1455) and the run then stopped
+on a missing recorded answer.

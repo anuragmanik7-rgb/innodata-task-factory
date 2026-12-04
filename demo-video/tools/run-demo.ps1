@@ -118,16 +118,16 @@ Say 9 'the five tasks' @('All five with nop 0.0 and oracle 1.0; the numbers are 
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).built | Select-Object id, change_kind, difficulty, @{n="f2p";e={$_.lists.fail_to_pass}}, nop, oracle, @{n="mutants killed";e={"{0}/{1}" -f $_.mutation.killed, $_.mutation.total}} | Format-Table -AutoSize' 9
 
 Say 10 'a real agent on the tasks' @('Claude Code with Claude Sonnet 5.5 was run on the tasks through the same harbor run command.',
-                      'Rewards, cost and the agent''s patches are kept as evidence.')
-Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
+                      'Rewards, cost and the agent''s patches are kept as evidence (runs on earlier task sets, folders r3-..., are left out here).')
+Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | Where-Object { $_.Directory.Name -notmatch "^r[0-9]-" } | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
 
 Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.',
                       'A failure of the environment (Docker, Harbor, host memory) stops the run instead.')
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 6
 
 Say 12 'repeatability without a key' @('A fresh clone, no API key, strict replay: every model request must match a recorded one exactly.',
-                      'The recorded result of each passing check (mode, host, minutes) is read from evidence/replay-check; the failed attempts are listed in its README.')
-Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | Where-Object Name -notmatch "failed" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, host, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
+                      'The recorded result of each check of the current task set (mode, host, minutes) is read from evidence/replay-check; earlier sets and failed attempts are listed in its README.')
+Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | Where-Object Name -notmatch "failed|-r[0-9]" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, host, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
 
 Say 13 'limits, stated plainly' @('One model family generates and reviews; survivor classification is model judgement; the novelty check only',
                       'sees the history we fetched. No task file was edited by hand.')

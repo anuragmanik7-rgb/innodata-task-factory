@@ -1,0 +1,38 @@
+﻿{
+    "result":  "PASS",
+    "mode":  "native venv",
+    "repository_head":  "94c4ac871a89a904b3507998c60695d4ee79b84d",
+    "pipeline_exit_code":  0,
+    "minutes":  62.8,
+    "checks":  {
+                   "five tasks built":  true,
+                   "nop 0.0 and oracle 1.0 for every task":  true,
+                   "no live model call":  true,
+                   "zero replay fallbacks":  true,
+                   "tasks/ byte-identical to the committed folders":  true,
+                   "same model request sequence as the recorded run":  true
+               },
+    "changed_task_files":  [
+
+                           ],
+    "changed_evidence_results":  [
+                                     " M evidence/help-sections/mutation.json",
+                                     " M evidence/help-sections/offline.json",
+                                     " M evidence/help-sections/test_lists.json",
+                                     " M evidence/mutually-exclusive-group/mutation.json",
+                                     " M evidence/mutually-exclusive-group/offline.json",
+                                     " M evidence/mutually-exclusive-group/test_lists.json",
+                                     " M evidence/path-extensions/mutation.json",
+                                     " M evidence/path-extensions/offline.json",
+                                     " M evidence/path-extensions/test_lists.json",
+                                     " M evidence/prompt-choice-menu/mutation.json",
+                                     " M evidence/prompt-choice-menu/offline.json",
+                                     " M evidence/prompt-choice-menu/test_lists.json",
+                                     " M evidence/runner-assert-helpers/mutation.json",
+                                     " M evidence/runner-assert-helpers/offline.json",
+                                     " M evidence/runner-assert-helpers/test_lists.json"
+                                 ],
+    "exact_cache_hits":  180,
+    "replay_fallbacks":  0,
+    "host":  "Microsoft Windows NT 10.0.26300.0, PowerShell 5.1.26100.9818, linux/amd64 Docker 29.10.1"
+}

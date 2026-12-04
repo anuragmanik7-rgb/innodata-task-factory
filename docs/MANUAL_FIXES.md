@@ -24,13 +24,35 @@ written by hand and say so in their first line: `evidence/agent-runs/README.md` 
   and of one earlier one-task trial run; they count toward the spend reported in `docs/TECHNICAL.md`.
 * The committed run, the solver runs, the re-run of the validation matrix (`scripts/validate-committed.sh`) and the
   fresh-clone checks were started by hand with the commands given in `README.md` and `docs/TECHNICAL.md`.
-* The solver run on `mutually-exclusive-group` was started three times; each time Harbor's agent setup timed out before
-  the agent ran (no model call). All three are kept in `evidence/agent-runs/mutually-exclusive-group/`.
+* On the r3 set the solver run on `mutually-exclusive-group` was started three times; each time Harbor's agent setup
+  timed out before the agent ran (no model call). All three are kept in
+  `evidence/agent-runs/mutually-exclusive-group/r3-setup-timeout-*`.
 * An earlier fresh-clone replay attempt was stopped by the host running out of virtual memory
   (`evidence/replay-check/README.md`).
 * The first Git Bash fresh-clone check failed before the pipeline started because `scripts/docker-run.sh` gave
   `docker build` a path the Windows Docker client cannot open. The script (not the generator) was fixed in commit
   `33f3fda` to build from a relative context, and the check was run again; both results are kept.
+* For the r4 set, the solver was run again by hand on the three tasks whose tests changed; `mutually-exclusive-group`
+  was run with `--agent-setup-timeout-multiplier 3` (a `harbor run` option, added to `tfactory agent-run` in commit `f608adc`).
+  The r3 solver and replay evidence was renamed with an `r3` label and kept.
+
+## Change to the generator in round 4, and why
+
+**The package now contains the tests the fairness review accepted** (`tfactory/stages/synthesize.py`, commit
+`4a0e16c`, found by the operator while checking the evidence). When the fairness review asked for an assertion to be
+dropped because the description will not state it, `_instruction_loop` loosened the test file and showed the looser file
+to the reviewer, but returned only the description; `synthesize()` then packaged the test file as it was before the
+review. So in the r2 and r3 sets the dropped assertions were recorded in `synthesis.json`
+(`assertions_dropped_as_unpinned`) but still shipped, and the final "ok" verdict was about tests that were not packaged.
+Examples: `assert cmd2.exclusive_sets == []` in `mutually-exclusive-group` (the one test the solver agent failed on the
+r2 set) and the two `AssertionError` expectations in the r2 `group-aliases` (the two tests it failed there). The first set (tag `tasks-click-8.5.1`) was not affected: there the loop was inline and packaged the
+looser tests. The loop now returns the tests. A guard was added in commit `715f1c2`: `review()` records `tests_sha256`, the sha256 of the
+exact test text it sent (the request is unchanged, so recorded answers stay valid), and `synthesize()` stops the run if
+the last review was not "ok" or its hash differs from the tests about to be packaged. The five tasks were regenerated
+once (tag `tasks-click-8.5.1-r4`); the tests of `mutually-exclusive-group`, `path-extensions` and `prompt-choice-menu`
+changed (`docs/TECHNICAL.md`, section 9). Strengthening was not re-run after loosening: it runs before the fairness
+review by design, so the review has the last word on what the tests may pin; re-strengthening afterwards could add
+back assertions the description does not state.
 
 ## Changes to the generator after review (round 3), and why
 
@@ -52,7 +74,8 @@ generated file was edited by hand. All in commit `95b6b28`:
 * **Exception types the description never names** (`tfactory/lint.py`, `tfactory/stages/synthesize.py`). Two
   `group-aliases` tests expected an `AssertionError` from a bare `assert` that the description never mentioned; the
   solver agent failed both. A deterministic check after the fairness review now drops such expectations (or, for other
-  exception types, requires the description to name them).
+  exception types, requires the description to name them). Dropped assertions only reach the package since the round-4
+  fix above.
 
 Earlier changes to the pipeline's own source code are in the git history of this repository.
 

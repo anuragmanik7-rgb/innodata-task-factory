@@ -30,7 +30,7 @@ CAPTIONS = {
     7: "validate with the organizers' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)",
     8: "Mutation testing with 14 operators, capped and sampled per operator; every survivor is listed and classified.",
     9: "Five tasks of different change kinds and sizes, nop 0.0 and oracle 1.0 for all.",
-    10: "A real agent (Claude Code, Claude Sonnet 5.5) was run on the tasks with the same harbor command; rewards and cost are kept.",
+    10: "A real agent (Claude Code, Claude Sonnet 5.5) was run on the tasks with the same harbor command: reward 1.0 on all five, one attempt each.",
     11: "A candidate that fails a check is replaced automatically, never hand-fixed, with its reason kept; an environment failure stops the run instead.",
     12: "Reproducing without an API key: strict replay from a fresh clone passed natively, in the container and via Git Bash, all on one Windows host.",
     13: "Limits, stated plainly. No task file was edited by hand.",

@@ -48,7 +48,7 @@ scripts\verify-fresh-clone.ps1                      # native venv;  -Docker: the
 scripts/verify-fresh-clone.sh                       # native venv;  --docker: the pipeline in its container
 ```
 
-It takes 40 to 60 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
+It takes 40 to 65 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
 close other heavy programs. Our runs for this task set, on the Windows machine that produced it: PASS natively
 (`verify-fresh-clone.ps1`), PASS in the container (`-Docker`), and PASS with `verify-fresh-clone.sh --docker` under Git
 Bash on the same Windows host; no native Linux or macOS host was tried (`docs/TECHNICAL.md`, section 9;
@@ -140,7 +140,7 @@ a scan that the prompts and code hold no click-specific constants.
 | Path | What it is |
 |---|---|
 | `tfactory/` | the pipeline (stages in `tfactory/stages/`, prompts in `tfactory/prompts/`) |
-| `tasks/click-cf19179/` | the five generated Harbor tasks (git tag `tasks-click-8.5.1-r3`) |
+| `tasks/click-cf19179/` | the five generated Harbor tasks (git tag `tasks-click-8.5.1-r4`) |
 | `evidence/` | everything the committed run wrote: logs, rewards, mutation results, gate decisions, model ledger, agent runs |
 | `llm_cache/` | recorded model responses for replay |
 | `docs/TECHNICAL.md` | design, models and tools, variation strategy, results, limits |
