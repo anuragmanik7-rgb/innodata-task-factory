@@ -1,0 +1,78 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..bb6ae9e 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1295,16 +1295,26 @@ class Command:
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all the options into the formatter if they exist."""
+-        opts = []
++        opts: list[tuple[str, str]] = []
++        sections: dict[str, list[tuple[str, str]]] = {}
+         for param in self.get_params(ctx):
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
++            if rv is None or isinstance(param, Argument):
++                continue
++            title = getattr(param, "help_section", None)
++            if title is None or title == "Options":
+                 opts.append(rv)
++            else:
++                sections.setdefault(title, []).append(rv)
+ 
+         if opts:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 
++        for title, records in sections.items():
++            with formatter.section(title):
++                formatter.write_dl(records)
++
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+ 
+@@ -2932,6 +2942,8 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param help_section: heading under which the option is listed in
++        ``--help``. Options sharing a heading are grouped in one block.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
+     .. versionchanged:: 8.4.0
+@@ -2999,8 +3011,18 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        if help_section is not None:
++            if not isinstance(help_section, str):
++                raise TypeError("'help_section' must be a string or None.")
++
++            help_section = help_section.strip()
++
++            if not help_section:
++                raise ValueError("'help_section' must be a non-empty string.")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3027,6 +3049,7 @@ class Option(Parameter):
+         self.prompt_required = prompt_required
+         self.hide_input = hide_input
+         self.hidden = hidden
++        self.help_section: str | None = help_section
+ 
+         # Phase 2: flag-kind inference.
+         self.is_flag, self._flag_needs_value = self._infer_flag_kind(
+@@ -3217,6 +3240,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
+         return info_dict
+ 
+     def get_default(

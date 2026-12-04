@@ -1,0 +1,271 @@
+[validate] repository HEAD 8f0f1ce8897dbbe03ced0f6a90cfb8316589ce9f; output folder out/final-check-20261204-135930; 0.25.0
+[validate] harbor run -p tasks/click-cf19179/help-sections -a nop -k 1 -o out/final-check-20261204-135930/help-sections/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:54 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 54s
+Results written to 
+out\final-check-20261204-135930\help-sections\nop\2026-12-04__13-59-37\result.j
+son
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\help-sections\nop`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\help-sections\nop\2026-12-04__13-59-37`
+
+[validate] help-sections nop: exit 0, reward 0.0, 134s
+[validate] harbor run -p tasks/click-cf19179/help-sections -a oracle -k 1 -o out/final-check-20261204-135930/help-sections/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:02:04 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 4s
+Results written to 
+out\final-check-20261204-135930\help-sections\oracle\2026-12-04__14-01-51\resul
+t.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\help-sections\oracle`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\help-sections\oracle\2026-12-04__14-01-51`
+
+[validate] help-sections oracle: exit 0, reward 1.0, 144s
+[validate] harbor run -p tasks/click-cf19179/mutually-exclusive-group -a nop -k 1 -o out/final-check-20261204-135930/mutually-exclusive-group/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:50 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 50s
+Results written to 
+out\final-check-20261204-135930\mutually-exclusive-group\nop\2026-12-04__14-04-
+16\result.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\mutually-exclusive-group\nop`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\mutually-exclusive-group\nop\2026-12-04__14-04-
+16`
+
+[validate] mutually-exclusive-group nop: exit 0, reward 0.0, 128s
+[validate] harbor run -p tasks/click-cf19179/mutually-exclusive-group -a oracle -k 1 -o out/final-check-20261204-135930/mutually-exclusive-group/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:01:59 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 59s
+Results written to 
+out\final-check-20261204-135930\mutually-exclusive-group\oracle\2026-12-04__14-
+06-25\result.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\mutually-exclusive-group\oracle`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\mutually-exclusive-group\oracle\2026-12-04__14-
+06-25`
+
+14:08:36 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] mutually-exclusive-group oracle: exit 0, reward 1.0, 141s
+[validate] harbor run -p tasks/click-cf19179/path-extensions -a nop -k 1 -o out/final-check-20261204-135930/path-extensions/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:50 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 50s
+Results written to 
+out\final-check-20261204-135930\path-extensions\nop\2026-12-04__14-08-47\result
+.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\path-extensions\nop`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\path-extensions\nop\2026-12-04__14-08-47`
+
+14:10:49 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] path-extensions nop: exit 0, reward 0.0, 132s
+[validate] harbor run -p tasks/click-cf19179/path-extensions -a oracle -k 1 -o out/final-check-20261204-135930/path-extensions/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:01:59 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 59s
+Results written to 
+out\final-check-20261204-135930\path-extensions\oracle\2026-12-04__14-10-59\res
+ult.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\path-extensions\oracle`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\path-extensions\oracle\2026-12-04__14-10-59`
+
+14:13:10 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] path-extensions oracle: exit 0, reward 1.0, 141s
+[validate] harbor run -p tasks/click-cf19179/prompt-choice-menu -a nop -k 1 -o out/final-check-20261204-135930/prompt-choice-menu/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:49 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 49s
+Results written to 
+out\final-check-20261204-135930\prompt-choice-menu\nop\2026-12-04__14-13-20\res
+ult.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\prompt-choice-menu\nop`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\prompt-choice-menu\nop\2026-12-04__14-13-20`
+
+14:15:21 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] prompt-choice-menu nop: exit 0, reward 0.0, 132s
+[validate] harbor run -p tasks/click-cf19179/prompt-choice-menu -a oracle -k 1 -o out/final-check-20261204-135930/prompt-choice-menu/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:01:58 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 58s
+Results written to 
+out\final-check-20261204-135930\prompt-choice-menu\oracle\2026-12-04__14-15-32\
+result.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\prompt-choice-menu\oracle`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\prompt-choice-menu\oracle\2026-12-04__14-15-32`
+
+14:17:42 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] prompt-choice-menu oracle: exit 0, reward 1.0, 141s
+[validate] harbor run -p tasks/click-cf19179/runner-assert-helpers -a nop -k 1 -o out/final-check-20261204-135930/runner-assert-helpers/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:52 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 52s
+Results written to 
+out\final-check-20261204-135930\runner-assert-helpers\nop\2026-12-04__14-17-53\
+result.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\runner-assert-helpers\nop`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\runner-assert-helpers\nop\2026-12-04__14-17-53`
+
+14:19:57 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] runner-assert-helpers nop: exit 0, reward 0.0, 135s
+[validate] harbor run -p tasks/click-cf19179/runner-assert-helpers -a oracle -k 1 -o out/final-check-20261204-135930/runner-assert-helpers/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:02:01 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 1s
+Results written to 
+out\final-check-20261204-135930\runner-assert-helpers\oracle\2026-12-04__14-20-
+08\result.json
+Inspect results by running `harbor view 
+out\final-check-20261204-135930\runner-assert-helpers\oracle`
+Share results by running `harbor upload 
+out\final-check-20261204-135930\runner-assert-helpers\oracle\2026-12-04__14-20-
+08`
+
+14:22:23 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+[validate] runner-assert-helpers oracle: exit 0, reward 1.0, 146s

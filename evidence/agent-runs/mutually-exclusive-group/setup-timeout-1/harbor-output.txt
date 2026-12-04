@@ -1,27 +1,27 @@
-  1/1 Mean: 0.971 ---------------------------------------- 0:06:26 0:00:00
+  1/1 Mean: 0.000 ---------------------------------------- 0:06:59 0:00:00
 adhoc • claude-code • claude-sonnet-5-5
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
 ├────────┼────────────┼───────┤
-│      1 │          0 │ 0.971 │
+│      0 │          1 │ 0.000 │
 └────────┴────────────┴───────┘
 
-┌────────────────────┬───────┐
-│ Reward             │ Count │
-├────────────────────┼───────┤
-│ 0.9714285714285714 │     1 │
-└────────────────────┴───────┘
+┌────────────────────────┬───────┐
+│ Exception              │ Count │
+├────────────────────────┼───────┤
+│ AgentSetupTimeoutError │     1 │
+└────────────────────────┴───────┘
 
 Job Info
-Total runtime: 6m 26s
+Total runtime: 6m 59s
 Results written to 
 C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\mutually-exclusive-g
-roup\claude-code-claude-sonnet-5-5\2026-12-04__04-33-45\result.json
+roup\claude-code-claude-sonnet-5-5\2026-12-04__14-55-09\result.json
 Inspect results by running `harbor view 
 C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\mutually-exclusive-g
 roup\claude-code-claude-sonnet-5-5`
 Share results by running `harbor upload 
 C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\mutually-exclusive-g
-roup\claude-code-claude-sonnet-5-5\2026-12-04__04-33-45`
+roup\claude-code-claude-sonnet-5-5\2026-12-04__14-55-09`
 
 

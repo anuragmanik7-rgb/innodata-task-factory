@@ -83,7 +83,8 @@ Every model response is stored in `llm_cache/`, keyed by a hash of the full requ
 * `replay`: strict. Only stored responses are used and the API is never called. A request that does not match a stored
   one exactly stops the run with an error naming the step.
 * `auto` (default): the stored response when the request matches exactly, otherwise a live call.
-* `live`: always call the model (used for the committed run, so every ledger line belongs to it).
+* `live`: always call the model. (The committed tasks come from an `auto` run that reused 122 recorded answers and made
+  57 new calls; `evidence/run-summary.json`, `llm_this_run`.)
 
 `--replay-fallback` (or `TFACTORY_REPLAY_FALLBACK=1`) is an explicit opt-in for replay mode: an unmatched request then
 reuses the response recorded for the same step, prints a `[replay] FALLBACK` line and is counted in
@@ -138,7 +139,7 @@ a scan that the prompts and code hold no click-specific constants.
 | Path | What it is |
 |---|---|
 | `tfactory/` | the pipeline (stages in `tfactory/stages/`, prompts in `tfactory/prompts/`) |
-| `tasks/click-cf19179/` | the five generated Harbor tasks (git tag `tasks-click-8.5.1-r2`) |
+| `tasks/click-cf19179/` | the five generated Harbor tasks (git tag `tasks-click-8.5.1-r3`) |
 | `evidence/` | everything the committed run wrote: logs, rewards, mutation results, gate decisions, model ledger, agent runs |
 | `llm_cache/` | recorded model responses for replay |
 | `docs/TECHNICAL.md` | design, models and tools, variation strategy, results, limits |

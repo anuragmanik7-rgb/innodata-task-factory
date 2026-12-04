@@ -121,12 +121,13 @@ Say 10 'a real agent on the tasks' @('Claude Code with Claude Sonnet 5.5 was run
                       'Rewards, cost and the agent''s patches are kept as evidence.')
 Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
 
-Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.')
+Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.',
+                      'A failure of the environment (Docker, Harbor, host memory) stops the run instead.')
 Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).log | Where-Object status -ne "built" | Select-Object id, status | Format-Table -AutoSize' 6
 
 Say 12 'repeatability without a key' @('A fresh clone, no API key, strict replay: every model request must match a recorded one exactly.',
-                      'All five task folders came out byte-identical, with zero fallbacks.')
-Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
+                      'The recorded result of each check (PASS or FAIL, mode, host) is read from evidence/replay-check.')
+Run 'Get-ChildItem evidence\replay-check -Filter "verify-*.json" | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object result, mode, host, minutes, @{n="checks passed";e={"{0} of {1}" -f @($_.checks.PSObject.Properties | Where-Object Value).Count, @($_.checks.PSObject.Properties).Count}} | Format-Table -AutoSize' 8
 
 Say 13 'limits, stated plainly' @('One model family generates and reviews; survivor classification is model judgement; the novelty check only',
                       'sees the history we fetched. No task file was edited by hand.')

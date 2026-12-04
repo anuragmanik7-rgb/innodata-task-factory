@@ -124,11 +124,17 @@ def build(tasks_root: Path, out_dir: Path) -> Path:
             usage = t.get("usage") or {}
             reward = t.get("reward")
             cost = usage.get("cost_usd", usage.get("total_cost_usd"))
-            failed = t.get("fail_to_pass_failed") or []
+            failed = t.get("fail_to_pass_failed")
+            if not isinstance(reward, (int, float)):  # the trial produced no reward: say so instead of counting nothing
+                shown_reward = f"no result (trial error, see {summary_file.parent.relative_to(ev).as_posix()}/harbor-output.txt)"
+                shown_failed = "-"
+            else:
+                shown_reward = round(reward, 3)
+                shown_failed = f"{len(failed) if isinstance(failed, list) else '?'} of {t.get('fail_to_pass_total')}"
             agent_rows.append(
                 f"<tr><td>{_esc(s.get('task'))}</td><td>{_esc(s.get('agent'))} / {_esc(s.get('model'))}</td>"
-                f"<td>{_esc(round(reward, 3) if isinstance(reward, (int, float)) else reward)}</td>"
-                f"<td>{len(failed)} of {_esc(t.get('fail_to_pass_total'))}</td>"
+                f"<td>{_esc(shown_reward)}</td>"
+                f"<td>{_esc(shown_failed)}</td>"
                 f"<td>{_esc(round(cost, 2) if isinstance(cost, (int, float)) else 'n/a')}</td>"
                 f"<td>{_esc(', '.join(f'{k}={v}' for k, v in usage.items() if k != 'cost_usd'))}</td></tr>")
     if agent_rows:

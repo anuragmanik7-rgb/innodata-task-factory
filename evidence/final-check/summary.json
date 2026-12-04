@@ -1,0 +1,28 @@
+{
+ "result": "PASS",
+ "repository_head": "8f0f1ce8897dbbe03ced0f6a90cfb8316589ce9f",
+ "command": "harbor run -p tasks/click-cf19179/<task> -a <nop|oracle> -k 1 -o <fresh folder> --no-delete -y",
+ "output_folder": "out/final-check-20261204-135930",
+ "rewards": {
+  "help-sections": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "mutually-exclusive-group": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "path-extensions": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "prompt-choice-menu": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "runner-assert-helpers": {
+   "nop": 0.0,
+   "oracle": 1.0
+  }
+ }
+}

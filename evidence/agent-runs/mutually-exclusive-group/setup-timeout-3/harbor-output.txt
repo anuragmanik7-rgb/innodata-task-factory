@@ -1,0 +1,30 @@
+  1/1 Mean: 0.000 ---------------------------------------- 0:07:16 0:00:00
+adhoc • claude-code • claude-sonnet-5-5
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      0 │          1 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────────────────────┬───────┐
+│ Exception              │ Count │
+├────────────────────────┼───────┤
+│ AgentSetupTimeoutError │     1 │
+└────────────────────────┴───────┘
+
+Job Info
+Total runtime: 7m 16s
+Results written to 
+C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\mutually-exclusive-g
+roup\claude-code-claude-sonnet-5-5\2026-12-04__15-11-10\result.json
+Inspect results by running `harbor view 
+C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\mutually-exclusive-g
+roup\claude-code-claude-sonnet-5-5`
+Share results by running `harbor upload 
+C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\mutually-exclusive-g
+roup\claude-code-claude-sonnet-5-5\2026-12-04__15-11-10`
+
+
+15:11:25 - LiteLLM:WARNING: get_model_cost_map.py:448 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed. Falling back to local backup.
+15:11:40 - LiteLLM:WARNING: fetch.rs:87 - LiteLLM: model cost map fetch attempt 2/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: upstream request timed out: deadline has elapsed); retrying in 4.4s
+15:11:49 - LiteLLM:WARNING: get_model_cost_map.py:398 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json after 3 attempts; keeping local backup
