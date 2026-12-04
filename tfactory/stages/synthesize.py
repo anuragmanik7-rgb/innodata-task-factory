@@ -40,6 +40,16 @@ class Rejected(RuntimeError):
     """The candidate could not be turned into a valid task; the orchestrator moves to the next one."""
 
 
+class PackagingMismatch(RuntimeError):
+    """The tests about to be packaged are not the tests the last fairness review saw: a pipeline defect, so the run stops
+    instead of replacing the candidate."""
+
+
+def tests_digest(tests: dict[str, str]) -> str:
+    """sha256 of exactly the test text that review() sends to the reviewer."""
+    return hashlib.sha256("\n\n".join(tests.values()).encode("utf-8")).hexdigest()
+
+
 # ---------------------------------------------------------------- parsing
 # The terminator is matched loosely: models sometimes write "===END===" or split it over two lines.
 _BLOCK = re.compile(
@@ -433,10 +443,13 @@ def write_instruction(cand: dict, contract: str, facts: dict, feedback: str = ""
 
 def review(instruction: str, tests: dict[str, str], cand_id: str, n: int) -> dict:
     user = mine.prompt("review", INSTRUCTION=instruction, TESTS="\n\n".join(tests.values()))
+    digest = tests_digest(tests)  # recorded with the verdict, not sent: the request (and so the cache key) is unchanged
     try:
         data = llm.extract_json(_call(f"review-{cand_id}-{n}", user, max_tokens=10000))
     except (ValueError, json.JSONDecodeError):
-        return {"verdict": "revise", "gaps": [{"test": "?", "asserts": "?", "missing_or_conflicting": "reviewer reply was not valid JSON"}]}
+        return {"verdict": "revise", "gaps": [{"test": "?", "asserts": "?", "missing_or_conflicting": "reviewer reply was not valid JSON"}],
+                "tests_sha256": digest}
+    data["tests_sha256"] = digest
     data.setdefault("gaps", [])
     for gap in data["gaps"]:
         # A "describe" whose suggested sentence would itself dictate the implementation (placement, signature position,
@@ -488,6 +501,7 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
         # `tests` comes back too: the loop loosens or removes assertions that the description will not state, and the
         # package must contain exactly the tests that the fairness review finally accepted.
         instruction, reviews, dropped, lint_log, tests = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+    check_reviewed(reviews, tests)
 
     (evidence / "review.json").write_text(json.dumps(reviews, indent=1), encoding="utf-8")
     (evidence / "synthesis.json").write_text(
@@ -508,6 +522,16 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
         "change_kind": cand.get("change_kind"),
         "check_terms": cand["check_terms"],
     }
+
+
+def check_reviewed(reviews: list[dict], tests: dict[str, str]) -> None:
+    """Raise unless the last (accepting) review was about exactly these tests."""
+    last = reviews[-1] if reviews else {}
+    if last.get("verdict") != "ok" or last.get("tests_sha256") != tests_digest(tests):
+        raise PackagingMismatch(
+            "the tests to be packaged are not the tests the last fairness review accepted "
+            f"(review verdict {last.get('verdict')!r}, reviewed sha256 {last.get('tests_sha256')}, "
+            f"packaged sha256 {tests_digest(tests)})")
 
 
 def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch):

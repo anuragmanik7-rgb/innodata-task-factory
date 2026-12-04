@@ -154,9 +154,9 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
                          f"{cand.get('difficulty')})")
             try:
                 result = build_one(cand, state, repo, run_dir, tasks_root)
-            except (llm.ReplayMiss, llm.BudgetExceeded):
+            except (llm.ReplayMiss, llm.BudgetExceeded, synthesize.PackagingMismatch):
                 save_stage_evidence()
-                raise  # not a property of the candidate: stop the run instead of moving on
+                raise  # not a property of the candidate (or a pipeline defect): stop the run instead of moving on
             except Exception as exc:  # a failed candidate is replaced automatically, never hand-fixed
                 if sandbox.is_infrastructure_failure(exc):
                     # Docker, Harbor or the host failed, not the candidate: stop, so the result never depends on the machine.
