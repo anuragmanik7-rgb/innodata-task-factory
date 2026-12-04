@@ -98,7 +98,8 @@ def cmd_agent_run(args) -> int:
     _docker_preflight()
     from .stages import agentrun
 
-    summary = agentrun.run(Path(args.task), args.agent, args.model, args.max_budget_usd, attempts=args.attempts)
+    summary = agentrun.run(Path(args.task), args.agent, args.model, args.max_budget_usd, attempts=args.attempts,
+                           label=args.label, agent_setup_timeout_multiplier=args.agent_setup_timeout_multiplier)
     print(json.dumps({k: summary[k] for k in ("task", "agent", "model", "seconds")}
                      | {"rewards": [t["reward"] for t in summary["trials"]], "usage": [t["usage"] for t in summary["trials"]]}))
     return 0
@@ -186,6 +187,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--model", default="anthropic/claude-sonnet-5-5")
     p.add_argument("--attempts", type=int, default=1)
     p.add_argument("--max-budget-usd", type=float, default=3.0, help="spend cap per attempt, enforced by the agent")
+    p.add_argument("--label", default=None, help="evidence folder name (default <agent>-<model>)")
+    p.add_argument("--agent-setup-timeout-multiplier", type=float, default=None,
+                   help="passed to harbor run: more time for installing the agent in the container (harness only)")
     p.set_defaults(fn=cmd_agent_run)
 
     p = sub.add_parser("llm-check", help="confirm the API key and model work (costs a fraction of a cent)")

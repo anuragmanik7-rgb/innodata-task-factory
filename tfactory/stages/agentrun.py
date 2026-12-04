@@ -47,7 +47,8 @@ def _numbers(obj, keys: tuple[str, ...]) -> dict:
     return found
 
 
-def run(task_dir: Path, agent: str, model: str, max_budget_usd: float, attempts: int = 1, label: str | None = None) -> dict:
+def run(task_dir: Path, agent: str, model: str, max_budget_usd: float, attempts: int = 1, label: str | None = None,
+        agent_setup_timeout_multiplier: float | None = None) -> dict:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise RuntimeError("ANTHROPIC_API_KEY is not set (environment variable or gitignored .env)")
     task_dir = Path(task_dir)
@@ -57,6 +58,9 @@ def run(task_dir: Path, agent: str, model: str, max_budget_usd: float, attempts:
     out_dir.mkdir(parents=True)
     cmd = [harbor_bin(), "run", "-p", str(task_dir), "-a", agent, "-m", model, "-k", str(attempts), "-o", str(out_dir),
            "-y", "--ak", f"max_budget_usd={max_budget_usd}"]
+    if agent_setup_timeout_multiplier:
+        # Harness setting only (time allowed for installing the agent in the container); the task is unchanged.
+        cmd += ["--agent-setup-timeout-multiplier", str(agent_setup_timeout_multiplier)]
     started = time.time()
     with progress.stage("agent run", f"{agent} ({model}) on {task_dir.name}, budget cap ${max_budget_usd} per attempt"):
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -100,7 +104,7 @@ def run(task_dir: Path, agent: str, model: str, max_budget_usd: float, attempts:
                        "patch_lines": (dest / "agent.patch").read_text(encoding="utf-8", errors="replace").count("\n")
                        if (dest / "agent.patch").exists() else None})
     summary = {"task": task_dir.name, "agent": agent, "model": model, "attempts": attempts, "max_budget_usd_per_attempt": max_budget_usd,
-               "harbor_exit_code": proc.returncode, "seconds": elapsed, "trials": trials,
+               "agent_setup_timeout_multiplier": agent_setup_timeout_multiplier, "harbor_exit_code": proc.returncode, "seconds": elapsed, "trials": trials,
                "command": " ".join(c if not c.endswith(("harbor", "harbor.exe")) else "harbor" for c in cmd).replace(
                    str(config.ROOT) + os.sep, "")}
     (evidence / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
