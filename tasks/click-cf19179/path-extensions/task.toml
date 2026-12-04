@@ -7,7 +7,7 @@ artifacts = ["/tmp/agent.patch"]
 [task]
 name = "taskfactory/path-extensions"
 version = "1.0.0"
-description = "Path options can require specific extensions such as .json or .yaml."
+description = "Add a suffixes filter to click.Path"
 authors = [{ name = "tfactory (automated task generation)" }]
 keywords = ["python", "pytest", "click", "parameter-types", "parsing-rule"]
 

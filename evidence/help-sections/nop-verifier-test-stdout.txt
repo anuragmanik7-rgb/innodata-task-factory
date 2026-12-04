@@ -1,0 +1,29 @@
+FAILED tests/test_help_sections.py::test_sections_not_inherited_by_subcommand
+FAILED tests/test_help_sections.py::test_alignment_independent_per_section - ...
+FAILED tests/test_help_sections.py::test_row_details_preserved_in_section - T...
+FAILED tests/test_help_sections.py::test_parsing_unaffected - TypeError: Para...
+21 failed, 2437 passed, 24 skipped, 31000 deselected, 1 xfailed in 11.41s
+feature tests passed: 0/21
+regression tests failing: 0/2437
+  FEATURE-FAIL tests/test_help_sections.py::test_alignment_independent_per_section -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_attribute_default_none -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_attribute_trimmed -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_case_sensitive_sections -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_decorator_keyword_sets_attribute -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_empty_raises_value_error[   ] -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_empty_raises_value_error[] -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_example_exact_output -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_first_seen_order_and_grouping -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_group_commands_after_sections -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_hidden_section_prints_nothing -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_hidden_section_takes_no_position -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_info_dict_key_present -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_no_options_heading_when_empty -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_options_title_merges -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_parsing_unaffected -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_row_details_preserved_in_section -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_sections_not_inherited_by_subcommand -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_wrong_type_raises_type_error[5] -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_wrong_type_raises_type_error[True] -> failed
+  FEATURE-FAIL tests/test_help_sections.py::test_wrong_type_raises_type_error[value2] -> failed
+reward: 0.0

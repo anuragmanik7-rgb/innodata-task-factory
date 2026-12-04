@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 156, in attempt
+    result = build_one(cand, state, repo, run_dir, tasks_root)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 40, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 488, in synthesize
+    instruction, reviews, dropped, lint_log = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+                                              ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 544, in _instruction_loop
+    raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
+                   + (leak or json.dumps(verdict["gaps"])[:300]))
+tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_resilient_parsing_ignores_file", "asserts": "With resilient_parsing=True via make_context, ctx.params['password'] == 'd' (default is used, no error).", "missing_or_conflicting": "The description says the file is never opened and the feature is ignored, but does not say the default is

@@ -2,741 +2,896 @@
  {
   "purpose": "mine-0",
   "request": "3c3d08c3771058b950f575865d3d3fa1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "select-rank",
   "request": "c17222a7fa2cfee0f3c4fef88c34a6db",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-byte-size-type",
   "request": "c88f8c7fa26266aafae2c53b343d4c43",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-byte-size-type-0",
   "request": "96432634ce8e8e474da91403f8709aa3",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-byte-size-type-da39a3ee",
   "request": "b078e1bfeed9f367335db1b35286e960",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-byte-size-type-r1",
   "request": "2634177ad56aed39efc46d36839b2360",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-byte-size-type-r2",
   "request": "ce66124cc77356ea2f87fb62a87bca71",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-byte-size-type-2",
   "request": "2e3faec6f2f680d7b7146244a3886bb8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-byte-size-type-564f2eda",
   "request": "1fb4feda3f6a47081a8ed068cc4e4179",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-byte-size-type-dd34a6b3",
   "request": "7131961b0ef9bed59153a8ae164d784e",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-byte-size-type-da39a3ee",
   "request": "cc5d213f774cc17abbb3e3c03210118f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-byte-size-type-0",
   "request": "68127e8f16485c0d60c953444a346a4d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-byte-size-type-b9966170",
   "request": "0cb7fd33c15668f68fd885e1da3ea1d5",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-byte-size-type-1",
   "request": "c9aad27bf564954956116388afd7e6ee",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-byte-size-type-5357d7d6",
   "request": "7eddf394b2352b0dacaa57a008c357e3",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-byte-size-type-58e99402",
   "request": "23de08987f5bd9c89ba9432c43446e35",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-byte-size-type-2",
   "request": "b428b0441ef349f9866280d8e82edb42",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-byte-size-type-53e867fe",
   "request": "1792ee03555b403c2c16feedecef6c52",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-byte-size-type-3",
   "request": "c55ba2449e3d8cec19d00f5552e73936",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-mutually-exclusive-group",
   "request": "a18195c579709cb9a359a0ee7a03b107",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-mutually-exclusive-group-0",
   "request": "c3d2b5e73a9c0a8cf44901d147460ff1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-mutually-exclusive-group-da39a3ee",
   "request": "40dd141574523ea2b43b008f3008164e",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-mutually-exclusive-group-r1",
   "request": "e04a7e45a58a9f219a1664394fe4b564",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-mutually-exclusive-group-r2",
   "request": "e3a25c0dcf59ecd87b7a532917b8c548",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-mutually-exclusive-group-8b1b9add",
   "request": "d314d705fec3646ba53eebabecb329f1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-mutually-exclusive-group-r3",
   "request": "4b9137866e6453226a313653f12847c0",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-mutually-exclusive-group-3",
   "request": "bcbbc3bf301c9435226ea99f84c3964d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-mutually-exclusive-group-6d269548",
   "request": "0a794f277192eda7eaf4686368764397",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-mutually-exclusive-group-da39a3ee",
   "request": "57e060cefc487b37c83e7854351be57a",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-mutually-exclusive-group-0",
   "request": "c391e169e85e202809a4b50061dab2eb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-mutually-exclusive-group-b8a8291b",
   "request": "bade8ef2cfbc98142926f47da87c1c4b",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-mutually-exclusive-group-1",
   "request": "06d71bb4e6fbf41fa3e3d078775a2e34",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-group-aliases",
   "request": "e889c9599e907783016e8a0c931dbbd3",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mechanic-group-aliases-vs-mutually-exclusive-group",
   "request": "6dcb4f9196b5893f189646a6ac584778",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "spec-group-aliases-0",
   "request": "4dd8384f7f7c57b336aef1d058f40b09",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-group-aliases-da39a3ee",
   "request": "b0ece67e6c788571dee5b1563eab10ce",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-group-aliases-r1",
   "request": "844f21d8297da51fa74185ca4ff26341",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-group-aliases-1",
   "request": "1e452d592c84d6ef9010b52c6190ee73",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-group-aliases-r2",
   "request": "e18cf612b140f3a4f0775a4d96580cdb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-group-aliases-2",
   "request": "92e8992dc2e16be705f1b13f762c624d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-group-aliases-68321724",
   "request": "893eb6de3ac6d1960f1f30229dd971b8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-group-aliases-da39a3ee",
   "request": "5a54378c097c56304b99c941d63a9f84",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-group-aliases-4791f709",
   "request": "57da6b39f5565844fe81c44697114797",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-group-aliases-1",
   "request": "3aed1e47227ed284abf04fd9bad02a56",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "tests-group-aliases-ab048fa1",
-  "request": "1efb0e593f4522d2cbc827020764a72c",
+  "purpose": "tests-group-aliases-eed287f2",
+  "request": "8d0b9596e31079902230e802ef446e8c",
   "source": "live"
  },
  {
   "purpose": "instruction-group-aliases-a77a2b07",
   "request": "ccbfcaee0cd49a7a80e197c3789b5040",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-group-aliases-2",
-  "request": "04a803809023015cff84ca7b416cc60f",
+  "request": "5d69e445ee2c847bc7b435a9e2740647",
   "source": "live"
  },
  {
-  "purpose": "tests-group-aliases-195fec0f",
-  "request": "b603a58387637291824e7bc0ae3cb8db",
+  "purpose": "tests-group-aliases-7ab8aa6b",
+  "request": "4b4d33471ef98a8ab04dd35d1d87f21d",
   "source": "live"
  },
  {
   "purpose": "review-group-aliases-3",
-  "request": "5ded815fb043bec6549da177850edae2",
-  "source": "live"
- },
- {
-  "purpose": "mutant-triage-group-aliases",
-  "request": "43be6eedf6ebb74e335d56bfa8b7f424",
+  "request": "16abcb8245840d3bb0a24809ae3b3e75",
   "source": "live"
  },
  {
   "purpose": "novelty-duration-type",
   "request": "0964112381535de4f12ba02a22f4c053",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-duration-type-vs-mutually-exclusive-group+group-aliases",
-  "request": "0111fa2c549f5df2cc5ecf739f799118",
+  "purpose": "mechanic-duration-type-vs-mutually-exclusive-group",
+  "request": "9d067c5dda6c0cfc011626a7a2e3b17b",
   "source": "live"
  },
  {
   "purpose": "spec-duration-type-0",
   "request": "13d0aa2a77da2310375486e4599b498f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-duration-type-da39a3ee",
   "request": "848e6af8f2bbea071c7c051de504ad91",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-duration-type-r1",
   "request": "bb15b179eee782c5a0d0b806f904b883",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-duration-type-r2",
   "request": "3b5a4be4e25fe31b1ebafe89398b2212",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-duration-type-0fb2d15f",
   "request": "5e842ff04ab5da21309c8efbbf98e3d8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-duration-type-r3",
   "request": "06262616e850e7b420d82484fafe7dea",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-duration-type-8ba64da2",
   "request": "2c0d694f7a12b315f8663e29c121843d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-duration-type-r4",
   "request": "81fe4fbc399e1e3ece09c6c8c33e0c89",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-duration-type-4",
   "request": "892076f16aeafd4c3bfb9257f4b8c678",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-duration-type-f02c1757",
   "request": "a6a4bb65bd58e0058d6d0537deb2d134",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-duration-type-da39a3ee",
   "request": "36ffe2003bf7ecbbb5f46db215e589bc",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-duration-type-45432913",
   "request": "3c54a01b5f81218cdcaee0c1866ae1eb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-duration-type-1",
   "request": "70626ba1af5c6c50e42beeabb40d34f3",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-duration-type-bdbd78aa",
   "request": "79c18709b6af60be84c2d8e856ebc88e",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-duration-type-2",
   "request": "f280c5770d774bb0b32a6c844ba2269d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-duration-type-0bbea43a",
   "request": "da6fbe84a99ed986a6e714f30537d930",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-duration-type-23223d3f",
   "request": "c1a3c4ca30847b04e6697ebaa6a543f0",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-duration-type-3",
   "request": "97d1d00359cb7a9daeef66c591357260",
+  "source": "cache"
+ },
+ {
+  "purpose": "novelty-runner-input-script",
+  "request": "cb568f5fd2e3d169dcd03e543b88b7c4",
   "source": "live"
  },
  {
-  "purpose": "novelty-progress-bar-rate",
-  "request": "7cb31019fbce39eede3dd5c4f3dc5242",
+  "purpose": "mechanic-runner-input-script-vs-mutually-exclusive-group",
+  "request": "4ef56a3252b04992e1d0c017fabc7d2f",
   "source": "live"
  },
  {
-  "purpose": "mechanic-progress-bar-rate-vs-mutually-exclusive-group+group-aliases",
-  "request": "5318c5f973f1b58a3dc0c4365f08e4b2",
+  "purpose": "spec-runner-input-script-0",
+  "request": "489c7fa68f51944d6a3299bcefa2801d",
   "source": "live"
  },
  {
-  "purpose": "spec-progress-bar-rate-0",
-  "request": "431a5df621dc5460793d6a05b0d56edd",
+  "purpose": "tests-runner-input-script-da39a3ee",
+  "request": "36daf43352936dda4b99c2bcf59b5540",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-da39a3ee",
-  "request": "96240cc20ea27acce9866ca52c28fd8a",
+  "purpose": "solve-runner-input-script-r1",
+  "request": "b33c245b386308f29e65a44611c41cbb",
   "source": "live"
  },
  {
-  "purpose": "solve-progress-bar-rate-r1",
-  "request": "e00edd7d316410235963089cd4a55b8f",
+  "purpose": "solve-runner-input-script-r2",
+  "request": "95616021950334c3fb1da722d9fac544",
   "source": "live"
  },
  {
-  "purpose": "solve-progress-bar-rate-r2",
-  "request": "ba3de4b21eb9420c791b572038082a79",
+  "purpose": "tests-runner-input-script-941a5585",
+  "request": "13ecfd2d69ac5f75abc197b4d57c1806",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-9e9b2e47",
-  "request": "f3ec7a92b4e620fa7169820724ea0dcb",
+  "purpose": "solve-runner-input-script-r3",
+  "request": "88230bd13c4416969d244b891f20253f",
   "source": "live"
  },
  {
-  "purpose": "solve-progress-bar-rate-r3",
-  "request": "37263c9af6b3817aab18a015bee08351",
+  "purpose": "patch-review-runner-input-script-3",
+  "request": "8127bcf0458734868f7f963a261ede3f",
   "source": "live"
  },
  {
-  "purpose": "patch-review-progress-bar-rate-3",
-  "request": "6f98ae46071bccc998026438a9070c90",
+  "purpose": "solve-runner-input-script-r4",
+  "request": "6a08413eefa9f248176389bd262f2e83",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-1e989bfb",
-  "request": "5affd9d191f57eda0393fc0769ee3d0c",
+  "purpose": "patch-review-runner-input-script-4",
+  "request": "595c9915ece5dfe4b235b1e1b4599f80",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-9145c006",
-  "request": "94f6feaa0afe740e07237344b6396d4d",
+  "purpose": "solve-runner-input-script-r5",
+  "request": "1e3e6a8e3fa9c6f7e2e92a02a6577d8b",
   "source": "live"
  },
  {
-  "purpose": "instruction-progress-bar-rate-da39a3ee",
-  "request": "6c644e224913398cda8acd2040326188",
+  "purpose": "novelty-option-envvar-file",
+  "request": "94372c424dfaa4561de957b1949b9582",
   "source": "live"
  },
  {
-  "purpose": "review-progress-bar-rate-0",
-  "request": "9496cedcfe98b798f9928e4646172aa5",
+  "purpose": "mechanic-option-envvar-file-vs-mutually-exclusive-group",
+  "request": "7ccbf6528b05779203fc8e959d5d270d",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-cf2341cd",
-  "request": "aae8bad50bd615731f0a2d393eb27e51",
+  "purpose": "spec-option-envvar-file-0",
+  "request": "38e9cc1c2f64ccf5b44d5d4d96338ed0",
   "source": "live"
  },
  {
-  "purpose": "review-progress-bar-rate-1",
-  "request": "b191dc6413b4c3f0a62bd6cf9d318262",
+  "purpose": "tests-option-envvar-file-da39a3ee",
+  "request": "f3cebb9a1dbb48caf62eeb4106e75a6b",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-4335f04d",
-  "request": "1aa10cbded8ec51ea7ce07b624868bb6",
+  "purpose": "solve-option-envvar-file-r1",
+  "request": "7231488967fa247dfc7fb9c3a2b826d7",
   "source": "live"
  },
  {
-  "purpose": "review-progress-bar-rate-2",
-  "request": "22759a6084a8b495ab0e8d294fbaeccd",
+  "purpose": "solve-option-envvar-file-r2",
+  "request": "a550e871922479d845c4496416fecac2",
   "source": "live"
  },
  {
-  "purpose": "tests-progress-bar-rate-def0f445",
-  "request": "f2199f1fb130aaea1b8855abfe3186e3",
+  "purpose": "tests-option-envvar-file-1f5e8130",
+  "request": "52e5fce83a75dc543d8d0dce052594c0",
   "source": "live"
  },
  {
-  "purpose": "review-progress-bar-rate-3",
-  "request": "b724c5777355f1e935f47c9f079508e2",
+  "purpose": "solve-option-envvar-file-r3",
+  "request": "865acbac3d6c83e30a673e8d733868d0",
   "source": "live"
+ },
+ {
+  "purpose": "patch-review-option-envvar-file-3",
+  "request": "035c11c3ede8fe9662d861ef44dbb6c1",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-option-envvar-file-ee0a3b6b",
+  "request": "0eabfc1c0cc31937a3adcf341342a619",
+  "source": "live"
+ },
+ {
+  "purpose": "instruction-option-envvar-file-da39a3ee",
+  "request": "3a4ae42a4b7f36d055756888ee297b4a",
+  "source": "live"
+ },
+ {
+  "purpose": "review-option-envvar-file-0",
+  "request": "c673200e2090fa9dfc8ad9badca589a4",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-option-envvar-file-937e49a4",
+  "request": "89433ac4cd4cf4a7a9e52aabf76954bc",
+  "source": "live"
+ },
+ {
+  "purpose": "instruction-option-envvar-file-9d5183c7",
+  "request": "65f70ca2c3384dbf3b1ae2924bd6fc74",
+  "source": "live"
+ },
+ {
+  "purpose": "review-option-envvar-file-1",
+  "request": "0e8a0b34c995a5020a2e62217c201718",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-option-envvar-file-c80ec294",
+  "request": "1bed9a9e48d9d27c47c70bbc20198839",
+  "source": "live"
+ },
+ {
+  "purpose": "review-option-envvar-file-2",
+  "request": "29f6a96bbad6cbefc2ab1226902a726c",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-option-envvar-file-c96583d2",
+  "request": "6d1bf1382b42572ee152280d8cbae333",
+  "source": "live"
+ },
+ {
+  "purpose": "review-option-envvar-file-3",
+  "request": "53b508bf9a43edd19dea83b90844a264",
+  "source": "live"
+ },
+ {
+  "purpose": "novelty-help-sections",
+  "request": "1f541268cb28ea2594868f651bb64b35",
+  "source": "live"
+ },
+ {
+  "purpose": "mechanic-help-sections-vs-mutually-exclusive-group",
+  "request": "be8a5a000a451afabe0322f4538cf45c",
+  "source": "live"
+ },
+ {
+  "purpose": "spec-help-sections-0",
+  "request": "b5855faa0818ac999c7b58f12e189ee6",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-help-sections-da39a3ee",
+  "request": "09c9125dcd611f3cd58dcf5bd3ca7e54",
+  "source": "live"
+ },
+ {
+  "purpose": "solve-help-sections-r1",
+  "request": "21df924609fcd2daaec6ae1f3cfa353b",
+  "source": "live"
+ },
+ {
+  "purpose": "patch-review-help-sections-1",
+  "request": "f5f7268c4561b64f981cbe1d5117ec72",
+  "source": "live"
+ },
+ {
+  "purpose": "solve-help-sections-r2",
+  "request": "3b0ed02fdc0f4d34c18fe4e38b643502",
+  "source": "live"
+ },
+ {
+  "purpose": "patch-review-help-sections-2",
+  "request": "59d2f55eb0232e3944843d44fba92ae1",
+  "source": "live"
+ },
+ {
+  "purpose": "instruction-help-sections-da39a3ee",
+  "request": "0946c41002670d11cc95223b1ae022cf",
+  "source": "live"
+ },
+ {
+  "purpose": "instruction-help-sections-74048cd2",
+  "request": "08ef3f1f3c00a1e70e30e7a2fb3aa757",
+  "source": "live"
+ },
+ {
+  "purpose": "review-help-sections-1",
+  "request": "96d39dcef98e7d4a7d35af05132c1dd1",
+  "source": "live"
+ },
+ {
+  "purpose": "novelty-choice-prefix-match",
+  "request": "f469885df058d7f8a051edcfa55103ce",
+  "source": "live"
+ },
+ {
+  "purpose": "mechanic-choice-prefix-match-vs-mutually-exclusive-group+help-sections",
+  "request": "ef1542d29d449a4f36dfb26d0ecc1f51",
+  "source": "live"
+ },
+ {
+  "purpose": "spec-choice-prefix-match-0",
+  "request": "f35ef0b7e20e0f9797a704aa3cf87455",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-choice-prefix-match-da39a3ee",
+  "request": "4f21fe405eba19d5749cecb5811a602c",
+  "source": "live"
+ },
+ {
+  "purpose": "solve-choice-prefix-match-r1",
+  "request": "b413ee22ed29b9f51a721fa9417cfcdb",
+  "source": "live"
+ },
+ {
+  "purpose": "solve-choice-prefix-match-r2",
+  "request": "796de2cd03c95756e248ff11287197ee",
+  "source": "live"
+ },
+ {
+  "purpose": "solve-choice-prefix-match-r3",
+  "request": "796de2cd03c95756e248ff11287197ee",
+  "source": "cache"
+ },
+ {
+  "purpose": "solve-choice-prefix-match-r4",
+  "request": "796de2cd03c95756e248ff11287197ee",
+  "source": "cache"
+ },
+ {
+  "purpose": "solve-choice-prefix-match-r5",
+  "request": "796de2cd03c95756e248ff11287197ee",
+  "source": "cache"
  },
  {
   "purpose": "novelty-completion-cache-help",
   "request": "3d91a6d3065d555cf0940069cb7d10aa",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-completion-cache-help-vs-mutually-exclusive-group+group-aliases",
-  "request": "08b5e4eb647c06ab0ec0f16ca349bc55",
+  "purpose": "mechanic-completion-cache-help-vs-mutually-exclusive-group+help-sections",
+  "request": "a6ef85373f8a3c1b65e89545744ecddb",
   "source": "live"
  },
  {
   "purpose": "spec-completion-cache-help-0",
   "request": "06d580192d79ba2c8a9fa773d9e14e61",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-completion-cache-help-da39a3ee",
   "request": "d2956abb8bc7c47e0b9893238979a6ec",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-completion-cache-help-r1",
   "request": "90d4f3b7680931a0dbd252b095799555",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-completion-cache-help-r2",
   "request": "40b1861ab9235803803fcf46ad36736d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-completion-cache-help-8e786d92",
   "request": "f19308375d4f9d51817f3231dad30c9b",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-completion-cache-help-r3",
   "request": "2b4f5bc634a15d513d27dfec47859968",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-completion-cache-help-3",
   "request": "6e54359722340d9f66184e739cb59799",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-completion-cache-help-da39a3ee",
   "request": "eae9217c751dbca6173363fddf004920",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-completion-cache-help-e8fbe4b6",
   "request": "3d6718e617d4798a3c65e56668872631",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-completion-cache-help-d38c4438",
   "request": "19dc06be6735dbcd2e731d3a476562fb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-completion-cache-help-f82598fa",
   "request": "0f3ba24a66032e651808ed5fc027d85f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mine-1",
   "request": "016017872e362122c22aa4d282adb121",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "select-rank",
   "request": "d843c7f48b887fc33718f63673ada333",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-path-extensions",
   "request": "ebfc41715963b72f177cf6a107f34c44",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-path-extensions-vs-mutually-exclusive-group+group-aliases",
-  "request": "e292dcd7e8b9093c55d5463a72efd129",
+  "purpose": "mechanic-path-extensions-vs-mutually-exclusive-group+help-sections",
+  "request": "de433531fb289bf5666c68f09e8ab813",
   "source": "live"
  },
  {
   "purpose": "spec-path-extensions-0",
   "request": "9d72c2810c42c69b6e2f41f43592d73d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-path-extensions-da39a3ee",
   "request": "452350147a384789908881214b21e5a6",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-path-extensions-r1",
   "request": "98d2e77e790b1585d41905d5214fcb1d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-path-extensions-1",
   "request": "92411210b94ec0eb1d19ac6d4413a5c9",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-path-extensions-f277058b",
   "request": "184b1735b99749f8656902f7d38dd1d9",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-path-extensions-da39a3ee",
   "request": "d5d6976aef47b271bf74858595224e35",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-path-extensions-fc84b61d",
   "request": "9a9e6d3df659ca886a54fef9a04ea856",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-path-extensions-1",
   "request": "268b3c4081686468d2b1876987b7b938",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-path-extensions-6f555dc4",
   "request": "7a1ab5021c7711d19b402907d61180ba",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-path-extensions-2",
   "request": "bd55a0ebf6f454fb3f55849094969ccd",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-path-extensions-5f0c663e",
   "request": "9ff90f3668d43b8f02dce474865ed741",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-path-extensions-3",
   "request": "836f3088db2a660bede23693ba7ba7e8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mutant-triage-path-extensions",
   "request": "9d373bc5d9c7faeca9bf5c86c1534b06",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-runner-assert-helpers",
   "request": "ae59948da93b57a11629e9a112f37108",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-runner-assert-helpers-vs-mutually-exclusive-group+group-aliases+path-extensions",
-  "request": "0fc3a335d411ebdcf5d32397a079c300",
+  "purpose": "mechanic-runner-assert-helpers-vs-mutually-exclusive-group+help-sections+path-extensions",
+  "request": "1c93fa5a7b9eb288843f596e5c1ac520",
   "source": "live"
  },
  {
   "purpose": "spec-runner-assert-helpers-0",
   "request": "eefabc4d3efd251eb8eff471741827d5",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-runner-assert-helpers-da39a3ee",
   "request": "dc95a4c04368dda12cbd243c1feb8a22",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-runner-assert-helpers-r1",
   "request": "4edb2e27ba71923f1ce3f47a487cc622",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-runner-assert-helpers-1",
   "request": "7212080028a62c4acf4111fd0e711454",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-runner-assert-helpers-da42aafb",
   "request": "926636ea3f5d851d93aa1763de6ae96a",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-runner-assert-helpers-da39a3ee",
   "request": "aa2ca62747aa408b53c2e2bb3248aed8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-runner-assert-helpers-0",
   "request": "f35e10e41f0ef91d99f2c9f665951404",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mutant-triage-runner-assert-helpers",
   "request": "b038c3aab81be9d6ab4ddeabd80a16cb",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-prompt-choice-menu",
   "request": "2dcd8909168f64ef782f0b9f2da2e822",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-prompt-choice-menu-vs-mutually-exclusive-group+group-aliases+path-extensions+runner-assert-helpers",
-  "request": "71e5d133ea402255e457c7c44f62cb60",
+  "purpose": "mechanic-prompt-choice-menu-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
+  "request": "fb70ed843eb71219c07108387573b984",
   "source": "live"
  },
  {
   "purpose": "spec-prompt-choice-menu-0",
   "request": "d39d7902e26dd488931c955242986da6",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-prompt-choice-menu-da39a3ee",
   "request": "ddbd62024a9d7d1792f71b28d138753c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-prompt-choice-menu-af5df625",
   "request": "bd451039c9a192a289b8c8c3869dd456",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-prompt-choice-menu-r1",
   "request": "b4e033ce58bd173d7c178d92ea6a1e14",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-prompt-choice-menu-r2",
   "request": "7337a97c2116c93d9578651a71000566",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-prompt-choice-menu-ed1bf01a",
   "request": "f519736096d2ce1f91bcbd75588eec5f",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-prompt-choice-menu-r3",
   "request": "2a59d5e9277ca47af7ce96dffac0c6f8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-prompt-choice-menu-3",
   "request": "7247d9652a04f79b5388cff251e7baaf",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-prompt-choice-menu-r4",
   "request": "437cc11d0b2ff2dba1c9ec15dd94f4c8",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-prompt-choice-menu-4",
   "request": "3de4a473c065370cb5b8440a7e6efa79",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-prompt-choice-menu-r5",
   "request": "abd5e5c814d09189c2f7681f937b9614",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-prompt-choice-menu-5",
   "request": "ba82dd440310ed0ac5da7a3b6e6eca63",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-prompt-choice-menu-f73c9c1a",
   "request": "cbee6f9754ea4604ad2a85912071b386",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-prompt-choice-menu-da39a3ee",
   "request": "0f9019c06a443af0c4fea1e9c37e7b81",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-prompt-choice-menu-0",
   "request": "12d50e721082c6bccc32eee7be7e9f5d",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-prompt-choice-menu-e4691260",
   "request": "f2b2d15ee26600bd0e6149c7e9cf3516",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-prompt-choice-menu-1",
   "request": "84bcc15fb4d459237c747fd9457c0f45",
-  "source": "live"
+  "source": "cache"
  }
 ]

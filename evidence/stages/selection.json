@@ -129,14 +129,13 @@
    "conflict": false
   },
   "decision": "build",
-  "outcome": "built"
+  "outcome": "failed"
  },
  {
   "id": "duration-type",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
+   "mutually-exclusive-group"
   ],
   "structural_conflicts": [],
   "novelty": {
@@ -174,17 +173,10 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that among a set of inputs, at most one (or exactly one) may be supplied, with violations reported as usage errors.",
+     "chosen_abstract": "declare that a set of inputs cannot be supplied together, optionally requiring that one of them be given",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One parses and converts a string into a timedelta value, the other enforces cross-parameter exclusivity constraints."
-    },
-    {
-     "chosen": "group-aliases",
-     "chosen_abstract": "Register alternative names that resolve to the same item and are displayed together in listings and help.",
-     "same_core_mechanic": false,
-     "same_user_visible_behaviour": false,
-     "reason": "Aliasing subcommand names is unrelated to parsing duration strings into timedelta values."
+     "reason": "One adds a value-parsing type for durations, the other adds cross-parameter exclusivity validation on commands, so the capabilities and visible effects are unrelated."
     }
    ],
    "conflict": false
@@ -196,13 +188,10 @@
   "id": "option-requires",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
+   "mutually-exclusive-group"
   ],
   "structural_conflicts": [
-   "same feature area as mutually-exclusive-group (option-behavior)",
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
+   "same feature area as mutually-exclusive-group (option-behavior)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -210,96 +199,34 @@
   "id": "runner-input-script",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "already 2 chosen tasks of difficulty hard"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "option-envvar-file",
-  "pass": "strict",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "help-sections",
-  "pass": "strict",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "prompt-retries",
-  "pass": "strict",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "group-command-prefix",
-  "pass": "strict",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "same feature area as group-aliases (command-groups)",
-   "extends the same class or function as group-aliases (Group)",
-   "file overlap 1.0 with group-aliases > 0.67",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "progress-bar-rate",
-  "pass": "strict",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
+   "mutually-exclusive-group"
   ],
   "structural_conflicts": [],
   "novelty": {
    "exists": "no",
    "evidence": "",
-   "reason": "The progress bar has show_eta, show_percent, show_pos and item_show_func, but no items-per-second rate segment, show_rate/rate_unit parameter or format_rate method; users would have to build their own with item_show_func.",
+   "reason": "CliRunner.invoke only supports sequential `input` text (docs/testing.md prompts example); there is no matching of answers by prompt text, no `answers` parameter and no `Result.prompts` transcript.",
    "passages": [
-    "src/click/termui.py #70 (7 shared words)",
-    "src/click/_termui_impl.py #41 (4 shared words)",
-    "src/click/_termui_impl.py #51 (4 shared words)",
-    "src/click/core.py #519 (4 shared words)",
-    "src/click/termui.py #60 (4 shared words)",
-    "src/click/termui.py #62 (4 shared words)",
-    "CHANGES.md #5 (3 shared words)",
-    "CHANGES.md #530 (3 shared words)",
-    "docs/options.md #159 (3 shared words)",
-    "docs/options.md #205 (3 shared words)",
-    "src/click/_termui_impl.py #6 (3 shared words)",
-    "src/click/_termui_impl.py #12 (3 shared words)",
-    "src/click/_termui_impl.py #102 (3 shared words)",
-    "src/click/core.py #38 (3 shared words)",
-    "src/click/core.py #182 (3 shared words)",
-    "src/click/core.py #397 (3 shared words)",
-    "src/click/termui.py #58 (3 shared words)"
+    "src/click/core.py #519 (8 shared words)",
+    "src/click/core.py #397 (7 shared words)",
+    "docs/commands.md #67 (5 shared words)",
+    "docs/testing.md #55 (5 shared words)",
+    "src/click/termui.py #24 (5 shared words)",
+    "src/click/termui.py #41 (5 shared words)",
+    "src/click/testing.py #63 (5 shared words)",
+    "CHANGES.md #21 (4 shared words)",
+    "CHANGES.md #617 (4 shared words)",
+    "docs/testing.md #7 (4 shared words)",
+    "docs/testing.md #13 (4 shared words)",
+    "docs/testing.md #22 (4 shared words)",
+    "docs/testing.md #31 (4 shared words)",
+    "docs/testing.md #40 (4 shared words)",
+    "docs/testing.md #44 (4 shared words)",
+    "docs/testing.md #67 (4 shared words)",
+    "src/click/core.py #168 (4 shared words)",
+    "src/click/core.py #269 (4 shared words)",
+    "src/click/core.py #291 (4 shared words)",
+    "src/click/termui.py #9 (4 shared words)"
    ],
    "exists_already": false
   },
@@ -307,17 +234,10 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that a set of inputs cannot be supplied together, optionally requiring that exactly one be given.",
+     "chosen_abstract": "Declare that, among a group of inputs, only one (or exactly one) may be provided at a time.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One adds a rate display to progress rendering, the other adds validation constraints between parameters."
-    },
-    {
-     "chosen": "group-aliases",
-     "chosen_abstract": "Register alternative names that resolve to the same subcommand and are shown together in listings.",
-     "same_core_mechanic": false,
-     "same_user_visible_behaviour": false,
-     "reason": "One is a progress rendering segment, the other is subcommand name aliasing and lookup, so capabilities and visible effects are unrelated."
+     "reason": "One adds scripted prompt answering and transcript recording to the test runner, the other adds validation of mutually exclusive parameters on commands, so the capabilities and visible effects are unrelated."
     }
    ],
    "conflict": false
@@ -326,27 +246,207 @@
   "outcome": "failed"
  },
  {
+  "id": "option-envvar-file",
+  "pass": "strict",
+  "chosen_so_far": [
+   "mutually-exclusive-group"
+  ],
+  "structural_conflicts": [],
+  "novelty": {
+   "exists": "no",
+   "evidence": "",
+   "reason": "Click resolves option values only from the command line, envvar, default_map and default (docs/options.md #162), and nothing reads a file whose path is given by a companion environment variable; a user would have to write a custom callback or default.",
+   "passages": [
+    "src/click/core.py #519 (8 shared words)",
+    "src/click/core.py #38 (7 shared words)",
+    "src/click/core.py #397 (7 shared words)",
+    "docs/commands.md #88 (6 shared words)",
+    "docs/options.md #162 (6 shared words)",
+    "docs/options.md #183 (6 shared words)",
+    "src/click/termui.py #123 (5 shared words)",
+    "src/click/types.py #36 (5 shared words)",
+    "CHANGES.md #367 (4 shared words)",
+    "CHANGES.md #793 (4 shared words)",
+    "docs/options.md #167 (4 shared words)",
+    "docs/options.md #180 (4 shared words)",
+    "src/click/_termui_impl.py #89 (4 shared words)",
+    "src/click/core.py #410 (4 shared words)",
+    "src/click/core.py #481 (4 shared words)",
+    "src/click/core.py #482 (4 shared words)",
+    "src/click/core.py #501 (4 shared words)",
+    "src/click/core.py #565 (4 shared words)",
+    "src/click/core.py #629 (4 shared words)",
+    "src/click/types.py #17 (4 shared words)",
+    "src/click/types.py #35 (4 shared words)",
+    "CHANGES.md #13 (3 shared words)"
+   ],
+   "exists_already": false
+  },
+  "mechanic": {
+   "comparisons": [
+    {
+     "chosen": "mutually-exclusive-group",
+     "chosen_abstract": "Declare a set of inputs of which at most one, or exactly one, may be supplied, and reject invocations that violate this.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "One adds an indirect file-based value source for an input, while the other adds a validation constraint across inputs, so the capabilities and visible effects differ."
+    }
+   ],
+   "conflict": false
+  },
+  "decision": "build",
+  "outcome": "failed"
+ },
+ {
+  "id": "help-sections",
+  "pass": "strict",
+  "chosen_so_far": [
+   "mutually-exclusive-group"
+  ],
+  "structural_conflicts": [],
+  "novelty": {
+   "exists": "no",
+   "evidence": "",
+   "reason": "Click's Command.format_options renders all options under a single 'Options' section, and Option has no help_section or grouping parameter; the only workaround is overriding format_options by hand, which is not a built-in feature.",
+   "passages": [
+    "src/click/termui.py #70 (5 shared words)",
+    "src/click/core.py #397 (4 shared words)",
+    "docs/options.md #153 (3 shared words)",
+    "src/click/core.py #168 (3 shared words)",
+    "src/click/core.py #519 (3 shared words)"
+   ],
+   "exists_already": false
+  },
+  "mechanic": {
+   "comparisons": [
+    {
+     "chosen": "mutually-exclusive-group",
+     "chosen_abstract": "Declare that, among a set of inputs, at most one or exactly one may be provided, and reject invocations that violate this.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "The candidate changes how help text is grouped and displayed, while the chosen task enforces validation constraints on which inputs may be supplied together."
+    }
+   ],
+   "conflict": false
+  },
+  "decision": "build",
+  "outcome": "built"
+ },
+ {
+  "id": "prompt-retries",
+  "pass": "strict",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections"
+  ],
+  "structural_conflicts": [
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "group-command-prefix",
+  "pass": "strict",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections"
+  ],
+  "structural_conflicts": [
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "progress-bar-rate",
+  "pass": "strict",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections"
+  ],
+  "structural_conflicts": [
+   "same change kind as help-sections (rendering)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
   "id": "choice-prefix-match",
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
-  "structural_conflicts": [
-   "same change kind as group-aliases (new-keyword)"
-  ],
-  "decision": "skipped (structural gate)"
+  "structural_conflicts": [],
+  "novelty": {
+   "exists": "no",
+   "evidence": "",
+   "reason": "Choice only supports exact matching, optionally case-insensitive or via token normalization; the unique-prefix recipe in docs/extending-click.md applies only to Group command names, not Choice values, so there is no allow_prefix equivalent.",
+   "passages": [
+    "src/click/core.py #38 (6 shared words)",
+    "CHANGES.md #532 (5 shared words)",
+    "src/click/core.py #621 (5 shared words)",
+    "CHANGES.md #28 (4 shared words)",
+    "docs/options.md #156 (4 shared words)",
+    "docs/options.md #159 (4 shared words)",
+    "docs/parameter-types.md #8 (4 shared words)",
+    "src/click/core.py #397 (4 shared words)",
+    "src/click/core.py #519 (4 shared words)",
+    "src/click/parser.py #50 (4 shared words)",
+    "src/click/termui.py #16 (4 shared words)",
+    "src/click/types.py #85 (4 shared words)",
+    "CHANGES.md #44 (3 shared words)",
+    "CHANGES.md #56 (3 shared words)",
+    "CHANGES.md #365 (3 shared words)",
+    "CHANGES.md #488 (3 shared words)",
+    "CHANGES.md #611 (3 shared words)",
+    "CHANGES.md #658 (3 shared words)",
+    "CHANGES.md #699 (3 shared words)",
+    "docs/documentation.md #32 (3 shared words)",
+    "docs/extending-click.md #23 (3 shared words)",
+    "docs/faqs.md #62 (3 shared words)",
+    "docs/faqs.md #69 (3 shared words)",
+    "docs/parameter-types.md #13 (3 shared words)",
+    "docs/parameter-types.md #19 (3 shared words)",
+    "docs/parameter-types.md #20 (3 shared words)",
+    "docs/shell-completion.md #4 (3 shared words)",
+    "docs/shell-completion.md #8 (3 shared words)",
+    "docs/shell-completion.md #73 (3 shared words)",
+    "docs/shell-completion.md #87 (3 shared words)",
+    "docs/shell-completion.md #91 (3 shared words)"
+   ],
+   "exists_already": false
+  },
+  "mechanic": {
+   "comparisons": [
+    {
+     "chosen": "mutually-exclusive-group",
+     "chosen_abstract": "Declare constraints among a set of inputs so that at most one, or exactly one, of them may be supplied.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "One resolves abbreviated values to a full choice during conversion, the other enforces cross-parameter exclusivity constraints after parsing."
+    },
+    {
+     "chosen": "help-sections",
+     "chosen_abstract": "Organize inputs under custom headings in generated help output.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "Prefix resolution changes value parsing, while help sections only change help text rendering."
+    }
+   ],
+   "conflict": false
+  },
+  "decision": "build",
+  "outcome": "failed"
  },
  {
   "id": "usage-error-hints",
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)",
-   "already 2 chosen tasks of difficulty hard"
+   "extends the same class or function as help-sections (Command)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -355,11 +455,13 @@
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
+   "same feature area as help-sections (help-rendering)",
+   "extends the same class or function as help-sections (Command)",
+   "file overlap 1.0 with help-sections > 0.67",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -368,7 +470,7 @@
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [],
   "novelty": {
@@ -403,17 +505,17 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare constraints among a set of inputs so that at most one, or exactly one, of them may be supplied.",
+     "chosen_abstract": "Declare constraints among several inputs so that only one of a set may be supplied, validated after parsing.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One builds shell completion suggestions from a mapping, the other validates which inputs may be supplied together, so the capabilities are unrelated."
+     "reason": "One builds shell completion suggestions from a mapping, the other enforces parse-time exclusivity validation among parameters."
     },
     {
-     "chosen": "group-aliases",
-     "chosen_abstract": "Register additional names that resolve to the same subcommand and are presented together in listings and lookups.",
+     "chosen": "help-sections",
+     "chosen_abstract": "Organize inputs into named groups with separate headings in generated usage documentation.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Aliases give commands alternate names (with a minor completion side effect), whereas the candidate is a helper that builds a completion callback from a value-to-description mapping."
+     "reason": "One produces completion items with help text, the other changes how help output is grouped and rendered, so the capabilities and visible effects differ."
     }
    ],
    "conflict": false
@@ -426,12 +528,11 @@
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)",
-   "already 2 chosen tasks of difficulty hard"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -440,11 +541,11 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -453,12 +554,11 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -467,23 +567,10 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "choice-prefix-match",
-  "pass": "strict, after mining more",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "same change kind as group-aliases (new-keyword)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -492,13 +579,10 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
-   "same feature area as group-aliases (command-groups)",
-   "extends the same class or function as group-aliases (Group)",
-   "file overlap 1.0 with group-aliases > 0.67",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -507,23 +591,11 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "help-sections",
-  "pass": "strict, after mining more",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "group-aliases"
-  ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)"
+   "extends the same class or function as help-sections (Command)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -532,7 +604,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases"
+   "help-sections"
   ],
   "structural_conflicts": [],
   "novelty": {
@@ -562,17 +634,17 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "declare that among a set of inputs only one (or at most one) may be supplied, and reject invocations that violate this",
+     "chosen_abstract": "Declare that a set of inputs cannot be supplied together, or that exactly one of them must be supplied.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One validates the value of a path against allowed endings, the other validates which combination of inputs was supplied."
+     "reason": "One validates a single path value against allowed suffixes, the other enforces cross-parameter exclusivity constraints."
     },
     {
-     "chosen": "group-aliases",
-     "chosen_abstract": "let a sub-command be reachable under several alternative names that are displayed together in listings",
+     "chosen": "help-sections",
+     "chosen_abstract": "Organize inputs under custom headings in the generated help text.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Alias registration and name resolution is unrelated to filtering path values by suffix."
+     "reason": "One is a value validation rule with error messages, the other is a help rendering layout feature."
     }
    ],
    "conflict": false
@@ -585,7 +657,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases",
+   "help-sections",
    "path-extensions"
   ],
   "structural_conflicts": [],
@@ -632,24 +704,24 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that among a set of inputs at most one (or exactly one) may be supplied, otherwise validation fails.",
+     "chosen_abstract": "Declare that among a set of inputs at most one (or exactly one) may be supplied, with validation failing otherwise.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One is test-result assertion helpers while the other is input validation of mutually exclusive parameters."
+     "reason": "One is input-validation of parameter combinations in commands, the other is test-result assertion helpers."
     },
     {
-     "chosen": "group-aliases",
-     "chosen_abstract": "Register alternative names that resolve to the same item and are displayed together in listings.",
+     "chosen": "help-sections",
+     "chosen_abstract": "Group items in generated help output under custom headings.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Aliasing subcommand names is unrelated to asserting on captured test results."
+     "reason": "Help rendering grouping is unrelated to assertion helpers on test results."
     },
     {
      "chosen": "path-extensions",
-     "chosen_abstract": "Restrict accepted file paths to those whose name ends with permitted suffixes, with optional case normalisation.",
+     "chosen_abstract": "Restrict accepted file inputs by their name ending, with optional case normalisation.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Path suffix validation of user input differs entirely from test-time result assertions."
+     "reason": "Path suffix validation during parsing differs entirely from testing-support assertions."
     }
    ],
    "conflict": false
@@ -662,7 +734,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases",
+   "help-sections",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -676,15 +748,27 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases",
+   "help-sections",
    "path-extensions",
    "runner-assert-helpers"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "same change kind as group-aliases (new-keyword)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, group-aliases)",
-   "already 2 chosen tasks of difficulty hard"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "progress-bar-rate",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "same change kind as help-sections (rendering)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -693,7 +777,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "group-aliases",
+   "help-sections",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -733,31 +817,31 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "declare that among a set of inputs at most one (or exactly one) may be supplied, with a usage error otherwise",
+     "chosen_abstract": "declare that at most one or exactly one of a set of inputs may be supplied, with validation error otherwise",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One is a validation constraint across parameters; the other is an interactive selection prompt."
+     "reason": "One is parse-time validation of parameter combinations, the other is an interactive selection prompt."
     },
     {
-     "chosen": "group-aliases",
-     "chosen_abstract": "register extra names that resolve to the same subcommand and are shown together in help listings",
+     "chosen": "help-sections",
+     "chosen_abstract": "group inputs under custom headings in generated help output",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Aliasing command names is unrelated to an interactive numbered selection prompt."
+     "reason": "Help rendering grouping is unrelated to an interactive numbered selection prompt."
     },
     {
      "chosen": "path-extensions",
-     "chosen_abstract": "restrict accepted file paths to those with specified filename endings, with configurable case handling",
+     "chosen_abstract": "restrict accepted file paths by their filename suffix with optional case normalisation",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Filename suffix validation differs from interactive menu selection."
+     "reason": "Suffix validation of path values differs from presenting a menu and reading a choice interactively."
     },
     {
      "chosen": "runner-assert-helpers",
-     "chosen_abstract": "provide assertion methods on captured test results that raise descriptive failures including output",
+     "chosen_abstract": "provide chainable assertion methods on captured test results with diagnostic failure messages",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Test-result assertions are unrelated to an end-user selection prompt."
+     "reason": "Test-result assertion helpers have nothing in common with an interactive menu prompt."
     }
    ],
    "conflict": false

@@ -1,0 +1,324 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 1299,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "sections: dict[str, list[tuple[str, str]]] = {}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3057,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.help_section = help_section",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1304,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "title = param.help_section if isinstance(param, Option) else None",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3026,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "help_section = help_section.strip()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3022,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if help_section is not None:",
+   "mutated": "not help_section is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3250,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "info_dict[\"help_section\"] = self.help_section",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3249,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.help_section is not None:",
+   "mutated": "not self.help_section is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1303,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "continue",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1302,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if rv is None or isinstance(param, Argument):",
+   "mutated": "not (rv is None or isinstance(param, Argument))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1308,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "sections.setdefault(title, []).append(rv)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1305,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if title is None or title == \"Options\":",
+   "mutated": "not (title is None or title == 'Options')"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1316,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "formatter.write_dl(rows)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3022,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if help_section is not None:",
+   "mutated": "help_section is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3024,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(\"'help_section' must be a string or None.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3023,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(help_section, str):",
+   "mutated": "not not isinstance(help_section, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3029,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ValueError(\"'help_section' must be a non-empty string.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3028,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not help_section:",
+   "mutated": "not not help_section"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3249,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if self.help_section is not None:",
+   "mutated": "self.help_section is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1302,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if rv is None or isinstance(param, Argument):",
+   "mutated": "rv is None and isinstance(param, Argument)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1305,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if title is None or title == \"Options\":",
+   "mutated": "title is None and title == 'Options'"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3023,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(help_section, str):",
+   "mutated": "not not isinstance(help_section, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3028,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not help_section:",
+   "mutated": "not not help_section"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1302,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if rv is None or isinstance(param, Argument):",
+   "mutated": "rv is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1302,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if rv is None or isinstance(param, Argument):",
+   "mutated": "isinstance(param)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1304,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "title = param.help_section if isinstance(param, Option) else None",
+   "mutated": "isinstance(param)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1305,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if title is None or title == \"Options\":",
+   "mutated": "title is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1305,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if title is None or title == \"Options\":",
+   "mutated": "title != 'Options'"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3023,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(help_section, str):",
+   "mutated": "isinstance(help_section)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3250,
+   "operator": "string",
+   "status": "killed",
+   "source": "info_dict[\"help_section\"] = self.help_section",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1305,
+   "operator": "string",
+   "status": "killed",
+   "source": "if title is None or title == \"Options\":",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3024,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise TypeError(\"'help_section' must be a string or None.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 3029,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ValueError(\"'help_section' must be a non-empty string.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1308,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "sections.setdefault(title, []).append(rv)",
+   "mutated": "sections.setdefault(title)"
+  }
+ ],
+ "total": 33,
+ "killed": 33,
+ "score": 1.0,
+ "eligible": 33,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "and/or": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 5,
+   "sampled": 5,
+   "killed": 5,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 10,
+   "sampled": 10,
+   "killed": 10,
+   "survived": 0
+  },
+  "drop arg": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  }
+ },
+ "survivor_triage": {
+  "method": "none needed (no survivors)",
+  "survivors": [],
+  "counts": {}
+ }
+}

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 156, in attempt
+    result = build_one(cand, state, repo, run_dir, tasks_root)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\orchestrate.py", line 40, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 482, in synthesize
+    patch, tests, rounds = solve(cand, contract, view, facts, state["image"], tests, test_path, baseline_passing, evidence)
+                           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 407, in solve
+    raise Rejected("reference solution did not converge: " + json.dumps(rounds[-1])[:400])
+tfactory.stages.synthesize.Rejected: reference solution did not converge: {"round": 5, "disputes": [], "error": "EDIT of src/click/testing.py, hunk 7: OLD text not found (starts with: 'traceback type).'). Copy it exactly from the file and make it unique."}

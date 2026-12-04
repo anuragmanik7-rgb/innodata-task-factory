@@ -7,7 +7,7 @@ artifacts = ["/tmp/agent.patch"]
 [task]
 name = "taskfactory/runner-assert-helpers"
 version = "1.0.0"
-description = "Test authors call result.assert_ok() etc. and get diagnostics including output when an assertion fails."
+description = "Add assertion helpers to click.testing.Result"
 authors = [{ name = "tfactory (automated task generation)" }]
 keywords = ["python", "pytest", "click", "testing-applications", "testing-support"]
 

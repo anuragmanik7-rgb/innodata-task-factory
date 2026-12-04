@@ -1,0 +1,9 @@
+
+==================================== ERRORS ====================================
+______________ ERROR collecting tests/test_runner_input_script.py ______________
+tests/test_runner_input_script.py:232: in <module>
+    EOF_MARKER_REMOVED
+E   NameError: name 'EOF_MARKER_REMOVED' is not defined
+=========================== short test summary info ============================
+ERROR tests/test_runner_input_script.py - NameError: name 'EOF_MARKER_REMOVED...
+1 error in 0.09s

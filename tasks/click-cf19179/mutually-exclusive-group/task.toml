@@ -7,7 +7,7 @@ artifacts = ["/tmp/agent.patch"]
 [task]
 name = "taskfactory/mutually-exclusive-group"
 version = "1.0.0"
-description = "A command decorator declares that named parameters exclude each other, optionally requiring one."
+description = "Add click.exclusive_options for mutually exclusive parameter sets"
 authors = [{ name = "tfactory (automated task generation)" }]
 keywords = ["python", "pytest", "click", "option-behavior", "new-decorator"]
 

@@ -2,7 +2,7 @@ FAILED tests/test_mutually_exclusive_group.py::test_help_wins - AttributeErro...
 FAILED tests/test_mutually_exclusive_group.py::test_missing_parameter_takes_precedence
 FAILED tests/test_mutually_exclusive_group.py::test_precedes_extra_argument
 FAILED tests/test_mutually_exclusive_group.py::test_resilient_parsing_skips
-35 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.81s
+35 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.53s
 feature tests passed: 0/35
 regression tests failing: 0/2435
   FEATURE-FAIL tests/test_mutually_exclusive_group.py::test_argument_and_option -> failed

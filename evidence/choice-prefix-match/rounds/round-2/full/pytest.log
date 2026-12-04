@@ -1,0 +1,172 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+................................x....................................... [ 11%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+....................................................................F... [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+...............................................................sssssssss [ 63%]
+ssssssssssss..................ss........................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+..................................s..................................... [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 98%]
+......................................                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_parameter[Choice ParamType] _______________________
+
+obj = Choice(['a', 'b'])
+expect = {'case_sensitive': True, 'choices': ('a', 'b'), 'name': 'choice', 'param_type': 'Choice'}
+
+    @pytest.mark.parametrize(
+        ("obj", "expect"),
+        [
+            pytest.param(
+                click.types.FuncParamType(range),
+                {"param_type": "Func", "name": "range", "func": range},
+                id="Func ParamType",
+            ),
+            pytest.param(
+                click.UNPROCESSED,
+                {"param_type": "Unprocessed", "name": "text"},
+                id="UNPROCESSED ParamType",
+            ),
+            pytest.param(*STRING_PARAM_TYPE, id="STRING ParamType"),
+            pytest.param(
+                click.Choice(("a", "b")),
+                {
+                    "param_type": "Choice",
+                    "name": "choice",
+                    "choices": ("a", "b"),
+                    "case_sensitive": True,
+                },
+                id="Choice ParamType",
+            ),
+            pytest.param(
+                click.DateTime(["%Y-%m-%d"]),
+                {"param_type": "DateTime", "name": "datetime", "formats": ["%Y-%m-%d"]},
+                id="DateTime ParamType",
+            ),
+            pytest.param(*INT_PARAM_TYPE, id="INT ParamType"),
+            pytest.param(
+                click.IntRange(0, 10, clamp=True),
+                {
+                    "param_type": "IntRange",
+                    "name": "integer range",
+                    "min": 0,
+                    "max": 10,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": True,
+                },
+                id="IntRange ParamType",
+            ),
+            pytest.param(
+                click.FLOAT, {"param_type": "Float", "name": "float"}, id="FLOAT ParamType"
+            ),
+            pytest.param(
+                click.FloatRange(-0.5, 0.5),
+                {
+                    "param_type": "FloatRange",
+                    "name": "float range",
+                    "min": -0.5,
+                    "max": 0.5,
+                    "min_open": False,
+                    "max_open": False,
+                    "clamp": False,
+                },
+                id="FloatRange ParamType",
+            ),
+            pytest.param(*BOOL_PARAM_TYPE, id="Bool ParamType"),
+            pytest.param(
+                click.UUID, {"param_type": "UUID", "name": "uuid"}, id="UUID ParamType"
+            ),
+            pytest.param(
+                click.File(),
+                {"param_type": "File", "name": "filename", "mode": "r", "encoding": None},
+                id="File ParamType",
+            ),
+            pytest.param(
+                click.Path(),
+                {
+                    "param_type": "Path",
+                    "name": "path",
+                    "exists": False,
+                    "file_okay": True,
+                    "dir_okay": True,
+                    "writable": False,
+                    "readable": True,
+                    "allow_dash": False,
+                },
+                id="Path ParamType",
+            ),
+            pytest.param(
+                click.Tuple((click.STRING, click.INT)),
+                {
+                    "param_type": "Tuple",
+                    "name": "<text integer>",
+                    "types": [STRING_PARAM_TYPE[1], INT_PARAM_TYPE[1]],
+                },
+                id="Tuple ParamType",
+            ),
+            pytest.param(*NUMBER_OPTION, id="Option"),
+            pytest.param(
+                click.Option(["--cache/--no-cache", "-c/-u"]),
+                {
+                    "name": "cache",
+                    "param_type_name": "option",
+                    "opts": ["--cache", "-c"],
+                    "secondary_opts": ["--no-cache", "-u"],
+                    "type": BOOL_PARAM_TYPE[1],
+                    "required": False,
+                    "nargs": 1,
+                    "multiple": False,
+                    "default": False,
+                    "envvar": None,
+                    "help": None,
+                    "prompt": None,
+                    "is_flag": True,
+                    "flag_value": True,
+                    "count": False,
+                    "hidden": False,
+                },
+                id="Flag Option",
+            ),
+            pytest.param(*NAME_ARGUMENT, id="Argument"),
+        ],
+    )
+    def test_parameter(obj, expect):
+        out = obj.to_info_dict()
+>       assert out == expect
+E       AssertionError: assert {'allow_prefi...'choice', ...} == {'case_sensit...pe': 'Choice'}
+E         
+E         Omitting 4 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'allow_prefix': False}
+E         Use -v to get more diff
+
+tests/test_info_dict.py:214: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_info_dict.py::test_parameter[Choice ParamType] - AssertionE...
+1 failed, 2460 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.76s

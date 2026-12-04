@@ -7,7 +7,7 @@ artifacts = ["/tmp/agent.patch"]
 [task]
 name = "taskfactory/prompt-choice-menu"
 version = "1.0.0"
-description = "A selection prompt that prints a numbered list and accepts either a number or an item name."
+description = "Add click.prompt_menu for numbered menu prompts"
 authors = [{ name = "tfactory (automated task generation)" }]
 keywords = ["python", "pytest", "click", "interactive-prompts", "new-function"]
 

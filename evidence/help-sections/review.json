@@ -1,0 +1,11 @@
+[
+ {
+  "verdict": "revise",
+  "gaps": [],
+  "leak": "the description reads like an implementation spec or a test list in these places:\n- pins parameter order or position: \"- Sectioned blocks follow, one per distinct title, in the order in which each title first appears among the command's visible options in parameter order. Within\"\nRewrite those parts as user-visible behaviour (what a user calls and observes), or remove them."
+ },
+ {
+  "verdict": "ok",
+  "gaps": []
+ }
+]

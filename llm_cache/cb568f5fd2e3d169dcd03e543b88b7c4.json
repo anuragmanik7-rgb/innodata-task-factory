@@ -1,0 +1,1 @@
+{"purpose": "novelty-runner-input-script", "model": "claude-sonnet-5-5", "text": "{\"exists\": \"no\", \"evidence\": \"\", \"reason\": \"CliRunner.invoke only supports sequential `input` text (docs/testing.md prompts example); there is no matching of answers by prompt text, no `answers` parameter and no `Result.prompts` transcript.\"}", "input_tokens": 6910, "output_tokens": 91}

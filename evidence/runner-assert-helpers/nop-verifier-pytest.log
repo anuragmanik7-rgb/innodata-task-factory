@@ -520,4 +520,4 @@ FAILED tests/test_runner_assert_helpers.py::test_failed_with_invalid_type_is_typ
 FAILED tests/test_runner_assert_helpers.py::test_success_failure_shows_exception_repr
 FAILED tests/test_runner_assert_helpers.py::test_chain_stops_at_first_failure
 FAILED tests/test_runner_assert_helpers.py::test_assertions_do_not_modify_result
-36 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 8.69s
+36 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.37s

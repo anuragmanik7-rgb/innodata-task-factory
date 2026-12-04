@@ -6,7 +6,7 @@ Traceback (most recent call last):
   File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 488, in synthesize
     instruction, reviews, dropped, lint_log = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
                                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 538, in _instruction_loop
+  File "C:\Users\AnuragManik7\innodata-task-factory\tfactory\stages\synthesize.py", line 544, in _instruction_loop
     raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
                    + (leak or json.dumps(verdict["gaps"])[:300]))
 tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_no_inference_from_timedelta_default", "asserts": "The type inferred from a timedelta default is not a Duration, and its class name is not 'Duration'.", "missing_or_conflicting": "The description says Duration is not inferred from a timedelta default, but not which type is inferred in

@@ -36,4 +36,4 @@ E       click.exceptions.BadParameter: None is not a valid size.
 src/click/types.py:222: BadParameter
 =========================== short test summary info ============================
 FAILED tests/test_byte_size_type.py::test_argument_and_required_and_none - cl...
-1 failed, 59 passed in 0.19s
+1 failed, 59 passed in 0.23s

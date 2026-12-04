@@ -1,4 +1,4 @@
-  1/1 Mean: 1.000 ---------------------------------------- 0:00:45 0:00:00
+  1/1 Mean: 1.000 ---------------------------------------- 0:02:00 0:00:00
 adhoc • oracle
 ┌────────┬────────────┬───────┐
 │ Trials │ Exceptions │  Mean │
@@ -13,15 +13,15 @@ adhoc • oracle
 └────────┴───────┘
 
 Job Info
-Total runtime: 46s
+Total runtime: 2m 0s
 Results written to 
 C:\Users\AnuragManik7\innodata-task-factory\out\mutually-exclusive-group\oracle
-\2026-12-04__03-26-26\result.json
+\2026-12-04__12-52-39\result.json
 Inspect results by running `harbor view 
 C:\Users\AnuragManik7\innodata-task-factory\out\mutually-exclusive-group\oracle
 `
 Share results by running `harbor upload 
 C:\Users\AnuragManik7\innodata-task-factory\out\mutually-exclusive-group\oracle
-\2026-12-04__03-26-26`
+\2026-12-04__12-52-39`
 
 

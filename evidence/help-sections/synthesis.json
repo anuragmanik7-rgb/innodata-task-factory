@@ -1,0 +1,82 @@
+{
+ "candidate": "help-sections",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 145,
+   "feature_tests": {
+    "total": 24,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "revise",
+    "issues": [
+     {
+      "file": "src/click/core.py",
+      "what": "The version metadata is inconsistent with the repository's version and the contract. CHANGES.md adds a new 'Version 8.6.0' section and the docstring says `versionchanged:: 8.6.0`, but the project is at 8.5.1 and the contract specifies a 8.5.1-style versionadded. The docstring also uses `versionchanged` rather than `versionadded`.",
+      "why": "A maintainer would reject a version bump or a version label that does not match the release the feature is actually landing in, and `versionadded` is the correct directive for a new parameter."
+     },
+     {
+      "file": "docs/documentation.md",
+      "what": "The docs reference {class}`click.option`, but `click.option` is a decorator function, not a class. The new documentation section is also an unrelated docs edit beyond what the contract requires (the contract only asks for documentation of the keyword argument).",
+      "why": "The cross-reference role is wrong and will not resolve in the Sphinx build, which breaks a strict docs build. A maintainer would ask for it to be fixed."
+     }
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "disputes": [],
+   "patch_lines": 137,
+   "feature_tests": {
+    "total": 24,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 33,
+   "eligible": 33,
+   "killed": 33,
+   "survivors": 0
+  }
+ ],
+ "assertions_dropped_as_unpinned": [],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [
+    "pins parameter order or position: \"- Sectioned blocks follow, one per distinct title, in the order in which each title first appears among the command's visible options in parameter order. Within\""
+   ],
+   "chars": 3981
+  },
+  {
+   "round": 1,
+   "issues": [],
+   "chars": 3971
+  }
+ ],
+ "instruction_chars": 3971,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/documentation.md",
+   "src/click/core.py"
+  ],
+  "changed_lines": 57,
+  "source_files": [
+   "src/click/core.py"
+  ],
+  "source_changed_lines": 34
+ }
+}
