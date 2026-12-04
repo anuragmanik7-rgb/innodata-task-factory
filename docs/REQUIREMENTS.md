@@ -29,16 +29,16 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 
 | # | Deliverable | Status |
 |---|---|---|
-| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one-command strict replay check from a fresh clone (`scripts/verify-fresh-clone.*`); results and the hosts tried in `docs/TECHNICAL.md` section 9 |
+| B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one-command strict replay check from a fresh clone (`scripts/verify-fresh-clone.*`). partly: that check has not yet passed for this task set (the one attempt ran out of host memory; `docs/TECHNICAL.md` section 9) |
 | B2 | Sample task packages tagged to starting commit(s) | done: `tasks/click-cf19179/` (five tasks, `base_commit` in each `task.toml`); git tag `tasks-click-8.5.1-r2` (the earlier set keeps the tag `tasks-click-8.5.1`) |
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`); solver-agent runs in `evidence/agent-runs/` |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done: 14 operators, cap 150 with stratified sampling, every survivor classified by a model call (not a proof); per task figures in `docs/TECHNICAL.md` section 9 |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
-| B6 | Walkthrough video of pipeline end-to-end | done: `demo-video/final/tfactory-walkthrough.mp4` with captions (`.srt`) and a timed narration script (`docs/NARRATION.txt`); recorded from a scripted session in a fresh clone (strict replay) by `demo-video/tools/record-demo.ps1`, long commands time-lapsed |
+| B6 | Walkthrough video of pipeline end-to-end | partly: `demo-video/final/tfactory-walkthrough.mp4` with captions (`.srt`) shows the previous version of the pipeline and the earlier task set; the recording script is updated for the current pipeline but not re-recorded (`docs/DEMO_SCRIPT.md`) |
 
 ## C. Judging criteria -> what we show
 
-1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. The pipeline runs on the host or inside its own container (`Dockerfile`, `scripts/docker-run.*`). Strict replay (no fallback) from a fresh clone is checked by `scripts/verify-fresh-clone.*`; which hosts and modes were actually tried is in `docs/TECHNICAL.md` section 9. All runs were on one Windows 11 machine with Docker Desktop; Linux was exercised only inside containers there.
+1. **Implementation & Repeatability**: judges run the pipeline in a standardized Docker environment; automation over manual fixes. The pipeline runs on the host or inside its own container (`Dockerfile`, `scripts/docker-run.*`). Strict replay (no fallback) from a fresh clone is checked by `scripts/verify-fresh-clone.*`; for this task set it has not passed yet (one native attempt, stopped by host memory exhaustion; container mode not run), see `docs/TECHNICAL.md` section 9. All runs were on one Windows 11 machine with Docker Desktop; the task containers are Linux, the pipeline ran natively on Windows.
 2. **Validity & Evidence**: nop = 0.0 and oracle = 1.0 for all 5 tasks, with logs; test-suite integrity (B4).
 3. **Quality & Novelty**: realistic features, clear `instruction.md`, 5 meaningfully different behaviours.
 

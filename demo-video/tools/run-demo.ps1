@@ -30,9 +30,7 @@ $commit = 'cf19179e8e2fd54c601378cec9e0d21bb12b6fb1'
 $null = New-Item -ItemType Directory -Force -Path (Split-Path $Markers)
 Set-Content -Path $Markers -Value 'seconds,step,speed,title' -Encoding ascii
 
-# The task shown end to end: the committed task whose reference solution converged in the fewest rounds (shortest build).
 $summary = Get-Content evidence\run-summary.json -Raw -Encoding utf8 | ConvertFrom-Json
-$demo = (@($summary.built) | Sort-Object solver_rounds, seconds | Select-Object -First 1).id
 $total = 13
 
 try { Start-Transcript -Path (Join-Path (Split-Path $Markers) 'demo-transcript.txt') -Force | Out-Null } catch {}
@@ -88,6 +86,10 @@ Run "tfactory prepare --repo ..\click-src --commit $commit" 4 6
 Say 3 'mine: propose features in different areas' @('One model call lists the feature areas of the code base and proposes candidates in them. New names that',
                       'already exist in the base tree, upstream main or later commits are dropped.')
 Run 'tfactory mine --repo ..\click-src' 4
+# The task shown end to end: of the committed tasks that this replayed `mine` call proposed (`tfactory build` reads
+# runs\current\candidates.json), the one whose reference solution converged in the fewest rounds.
+$mined = @((Get-Content runs\current\candidates.json -Raw -Encoding utf8 | ConvertFrom-Json).accepted | ForEach-Object { $_.id })
+$demo = (@($summary.built) | Where-Object { $mined -contains $_.id } | Sort-Object solver_rounds, seconds | Select-Object -First 1).id
 Run '(Get-Content evidence\stages\mining.json | ConvertFrom-Json) | Select-Object proposed, accepted, dropped_not_novel | Format-List' 4
 
 Say 4 'select: the gate that keeps the five different' @('Structural rules (change kind, extended class, source files, difficulty), a behaviour-level novelty check',

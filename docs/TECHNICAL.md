@@ -129,7 +129,8 @@ during synthesis to strengthen the tests (section 3, step 4), and once at the en
 The candidates are admitted in rank order by a gate that is the same for every project (no task-specific rules):
 
 1. **Structural rules** (`tfactory/stages/select.py`). Against every already chosen task: a different feature area, a
-   different change kind, a different extended class or function, source-file overlap at most 0.67 and interface
+   different change kind, a different extended class or function (a candidate that adds new top-level API extends
+   nothing and is not compared on this rule), source-file overlap at most 0.67 and interface
    vocabulary similarity at most 0.35. A source module may be changed by at most two chosen tasks, and at most two tasks
    may share a difficulty level (relaxed to three only if the queue runs out, after mining more candidates; the run summary
    says when this happened).
@@ -173,10 +174,88 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
   deterministic checks around them (execution in containers, regression suite, nop/oracle, lints, structural gate rules,
   mutation scores) are what we rely on, not the model's judgement alone.
 * Survivor classification is model judgement and is not proven.
-* Everything was run on one Windows 11 machine with Docker Desktop (WSL2). The Linux userland was exercised only inside
-  containers on that machine (section 9); a native Linux or macOS host has not been tried.
+* Everything was run on one Windows 11 machine with Docker Desktop (WSL2). The task, verifier and agent containers are
+  Linux; the pipeline itself ran natively on Windows for this task set (the pipeline's own container was exercised only
+  for the earlier set, section 9). A native Linux or macOS host has not been tried.
+* Strict replay from a fresh clone has not yet passed for this task set (section 9).
 * Manual fixes: see `docs/MANUAL_FIXES.md`.
 
-## 9. Results of the final run
+## 9. Results of the committed run
 
-(filled in from the committed run's artifacts)
+Starting commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (click 8.5.1). One `tfactory run --count 5` with
+`TFACTORY_LLM_MODE=live` built the five tasks in 67 minutes (git commit `1a26093`, tag `tasks-click-8.5.1-r2`). Every
+figure below is read from `evidence/` (`run-summary.json`, `<task>/*.json`, `stages/selection.json`) and is also in
+`report/index.html`.
+
+| Task | Area / change kind / difficulty | Source files changed (lines) | f2p / p2p | nop / oracle | Mutants killed (eligible) | Survivors (triage) | Solver rounds | Description chars | Assertions dropped |
+|---|---|---|---|---|---|---|---|---|---|
+| mutually-exclusive-group | option behaviour / new decorator / hard | `core.py`, `decorators.py`, `__init__.py` (121) | 35 / 2435 | 0.0 / 1.0 | 90 of 90 (90) | none | 3 | 5,811 | 1 |
+| group-aliases | command groups / new keyword / hard | `core.py` (164) | 37 / 2436 | 0.0 / 1.0 | 96 of 97 (97) | 1 real gap | 2 | 5,270 | 10 |
+| path-extensions | parameter types / parsing rule / easy | `types.py` (81) | 50 / 2435 | 0.0 / 1.0 | 70 of 73 (73) | 2 equivalent, 1 real gap | 1 | 4,079 | 7 |
+| runner-assert-helpers | testing support / testing support / easy | `testing.py` (106) | 36 / 2435 | 0.0 / 1.0 | 67 of 69 (69) | 2 real gaps | 1 | 4,256 | 0 |
+| prompt-choice-menu | interactive prompts / new function / medium | `termui.py`, `__init__.py` (71) | 33 / 2435 | 0.0 / 1.0 | 64 of 64 (64) | none | 5 | 4,497 | 3 |
+
+(Source lines are added plus removed lines in the package, without docs and changelog. "f2p / p2p" are the
+`fail_to_pass` and `pass_to_pass` test counts.)
+
+* **Validation.** `harbor lint` clean, nop 0.0 and oracle 1.0 for all five with the judges' commands; every feature test
+  also passes with Docker networking disabled (`evidence/<task>/offline.json`).
+* **Variation.** Five feature areas, five change kinds; three tasks extend three different existing classes (`Group`,
+  `Path`, `Result`) and two add new public API (a decorator and a prompt function); two hard, one
+  medium, two easy; changes from 71 to 164 source lines, one task spanning three modules. Largest source-file overlap
+  0.4 (`mutually-exclusive-group` and `group-aliases` both change `core.py`), largest interface-vocabulary similarity 0.11.
+  The pairwise mechanic check judged all ten pairs different (`diversity.pairs` in `run-summary.json`). In this run
+  the gate's decisions were: 19 structural rejections (same area, same change kind, a source module already used twice,
+  difficulty limit), 0 rejections by the behaviour-level novelty check or the mechanic check, and 9 candidates admitted
+  to synthesis. The mining-stage name filter dropped 1 candidate (`did-you-mean-params`) and 1 reply was malformed. The
+  gate's model checks therefore did not have to reject anything here; the evidence that they reject a near duplicate is
+  the regression test in section 6.
+* **Mutation testing.** 387 of 393 mutants killed (no task reached the 150 cap; all 14 operators had eligible sites in
+  at least one task). Strengthening raised the kill count in four of five tasks (`synthesis.json`, `strengthening`:
+  87 to 90, 88 to 96, 69 to 70, 63 to 64 killed). The six survivors, classified by the triage model call (not proven):
+  * `group-aliases`: deleting a `continue` makes completion call `get_command` for non-matching names; only a `Group`
+    subclass that overrides `get_command` could notice. Real gap, minor.
+  * `path-extensions`: a `bool` mutant inside a `TypedDict` declaration (`total=False`) and `return False` to
+    `return None` in a helper only used as a truth value: equivalent. Dropping `param, ctx` from `self.fail(...)` loses
+    the option name in the CLI error message: real gap (no test checks the full CLI error line).
+  * `runner-assert-helpers`: two survivors in argument checking of the new assertion helpers (a non-type passed as the
+    expected exception): real gaps in an error path the contract barely states.
+* **Discarded candidates** (replaced automatically; trace in `evidence/<candidate>/failure.txt`): `byte-size-type`,
+  `duration-type`, `progress-bar-rate` (the fairness review still found test assertions the description does not pin
+  after three revisions) and `completion-cache-help` (the description still prescribed matching via a regular expression
+  after three revisions). The queue then ran out and the pipeline mined 16 more candidates.
+* **Solver evidence** (section 1; `evidence/agent-runs/`). Claude Code with Claude Sonnet 5.5, one attempt per task:
+  rewards 1.0 (path-extensions), 0.946 (group-aliases, 2 of 37 feature tests failed), 0.971 (mutually-exclusive-group,
+  1 of 35), 1.0 (runner-assert-helpers), 1.0 (prompt-choice-menu); 1.03 USD in total. Both partial scores trace to
+  assertions the description does not pin down (an `AssertionError` message for the bare decorator form; whether a
+  second `@command` on the same function gets no declarations or a de-duplicated copy). These are misses of the fairness
+  review; the tasks were not changed (`evidence/agent-runs/README.md`).
+* **Model usage.** The committed run: 148 live calls, 0 cache hits, 0 replay fallbacks, 7.19 USD, 1.95 M input and
+  0.33 M output tokens. Whole development (all rounds, trials, two stopped attempts of the final run, see
+  `docs/MANUAL_FIXES.md`): 471 calls, 9.13 M input and 1.22 M output tokens, 30.42 USD of the 50 USD cap
+  (`evidence/llm_ledger.jsonl`), plus 1.03 USD for the solver runs (not in the ledger; Claude Code's own cost figure).
+* **Earlier task sets.** The previous submission's five tasks (tag `tasks-click-8.5.1`, commit `bda51b3`) were replaced;
+  they and their evidence stay in git history. Two of them shared a mechanic (help-output grouping), which the new gate
+  rejects.
+
+### Repeatability checks
+
+**No strict fresh-clone replay of this task set has completed yet.** One attempt was made
+(`scripts/verify-fresh-clone.ps1`, native venv, Windows 11 with Docker Desktop, fresh clone of commit `ae3ee17`; log in
+`evidence/replay-check/verify-native-windows.log`). The baseline (`prepare`) and the replayed mining, ranking and gate
+calls matched the recording. Five minutes into the first build the host ran out of virtual memory (`WinError 1455`, "the
+paging file is too small"); the pipeline treated that operating-system error as a failure of the candidates being built
+and moved on to the next ones, so the replayed run diverged from the recorded one, and strict replay stopped it at the
+first request that had no recording (`ReplayMiss`, step `novelty-option-requires`). Strict replay did what it is meant
+to do (stop instead of falling back), but the check gives no PASS: the byte-identity of the task folders from a fresh
+clone has not been shown for this set. The container mode (`--docker` / `-Docker`, which goes through
+`scripts/docker-run.*`) and a run of the bash script inside a Linux container were not run for this set.
+
+Two findings from that attempt, not fixed in this round: an environmental error such as `WinError 1455` should stop the
+run instead of discarding the candidate, and the check needs a host with enough free memory for Docker Desktop and the
+test containers.
+
+The earlier task set (tag `tasks-click-8.5.1`) was replayed from a fresh clone, natively and with the pipeline in its
+container (`scripts/docker-run.ps1 all`, exit code 0), but in the replay mode of that time: requests whose quoted test
+output differed were answered with the response recorded for the same step (the log shows such fallbacks). That is not
+evidence for the strict check described in section 7.

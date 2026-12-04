@@ -1,0 +1,102 @@
+﻿[verify] repository: C:\Users\AnuragManik7\innodata-task-factory (HEAD ae3ee175e0ae35ecc79e898850f1153274be7b51)
+[verify] fresh clone: C:\Users\AnuragManik7\replay-check\r2-native\tf; click clone linked at C:\Users\AnuragManik7\replay-check\r2-native\click-src -> C:\Users\AnuragManik7\click-src
+[verify] creating a venv and installing the pipeline (python)
+
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: C:\Users\AnuragManik7\replay-check\r2-native\tf\.venv\Scripts\python.exe -m pip install --upgrade pip
+[verify] tfactory prepare
+[tfactory   0:02] prepare: click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1), clean working tree
+[tfactory   0:02] build verifier image: tfactory-click-cf19179:verifier ...
+[tfactory   0:08] build verifier image done in 5s
+[tfactory   0:08] baseline: existing test suite, 3 runs ...
+[tfactory   1:32] baseline done in 84s
+{
+  "repo_name": "click",
+  "repo_url": "https://github.com/pallets/click.git",
+  "repo_web": "https://github.com/pallets/click",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "tag": "8.5.1",
+  "license": "BSD-3-Clause",
+  "committed": "2026-11-05T22:25:43-08:00",
+  "image": "tfactory-click-cf19179:verifier"
+}
+baseline: {"runs": 3, "stable_passing": 2434, "skipped": 25}
+[verify] tfactory run --count 5 (strict replay)
+[tfactory   0:00] mine: propose 16 candidate features, drop names that exist upstream ...
+[tfactory   0:36] mine done in 36s
+[tfactory   0:36]   16 candidates accepted, 1 dropped as not novel, 1 malformed
+[tfactory   0:36] select: rank candidates on quality ...
+[tfactory   0:36] select done in 0s
+[tfactory   0:36] gate: behaviour-level novelty: byte-size-type ...
+[tfactory   0:40] gate: behaviour-level novelty done in 4s
+[tfactory   0:40] gate: mechanic check: byte-size-type vs 0 chosen ...
+[tfactory   0:40] gate: mechanic check done in 0s
+[tfactory   0:40] [1/5] building byte-size-type (parameter-types, new-type, medium)
+[tfactory   0:40] contract ...
+[tfactory   0:40] contract done in 0s
+[tfactory   0:40] tests: written from the contract only, behavioural lint ...
+[tfactory   0:40] tests done in 0s
+[tfactory   0:40] reference solution: repair loop, up to 5 rounds ...
+[tfactory   0:40]   solve round 1
+[tfactory   0:51]   solve round 2
+[tfactory   1:32] reference solution done in 51s
+[tfactory   1:32] mutation-guided test strengthening ...
+[tfactory   4:05]   111 mutants (111 eligible), 108 killed, 3 survived
+[tfactory   5:02]   stronger tests accepted (attempt 2)
+[tfactory   5:02] mutation-guided test strengthening done in 210s
+[tfactory   5:02] instruction + fairness review: up to 3 revisions ...
+[tfactory   5:10] instruction + fairness review stopped after 8s (OSError)
+[tfactory   5:10]     failed: [WinError 1455] The paging file is too small for this operation to complete
+[tfactory   5:10] gate: behaviour-level novelty: mutually-exclusive-group ...
+[tfactory   5:10] gate: behaviour-level novelty done in 0s
+[tfactory   5:10] gate: mechanic check: mutually-exclusive-group vs 0 chosen ...
+[tfactory   5:10] gate: mechanic check done in 0s
+[tfactory   5:10] [1/5] building mutually-exclusive-group (option-behavior, new-decorator, hard)
+[tfactory   5:10]     failed: [WinError 1455] The paging file is too small for this operation to complete
+[tfactory   5:10] gate: behaviour-level novelty: group-aliases ...
+[tfactory   5:10] gate: behaviour-level novelty done in 0s
+[tfactory   5:10] gate: mechanic check: group-aliases vs 0 chosen ...
+[tfactory   5:10] gate: mechanic check done in 0s
+[tfactory   5:10] [1/5] building group-aliases (command-groups, new-keyword, hard)
+[tfactory   5:11] contract ...
+[tfactory   5:11] contract stopped after 0s (OSError)
+[tfactory   5:11]     failed: [WinError 1455] The paging file is too small for this operation to complete
+[tfactory   5:11] gate: behaviour-level novelty: duration-type ...
+[tfactory   5:11] gate: behaviour-level novelty done in 0s
+[tfactory   5:11] gate: mechanic check: duration-type vs 0 chosen ...
+[tfactory   5:11] gate: mechanic check done in 0s
+[tfactory   5:11] [1/5] building duration-type (parameter-types, new-type, medium)
+[tfactory   5:11] contract ...
+[tfactory   5:11] contract stopped after 0s (OSError)
+[tfactory   5:11]     failed: [WinError 1455] The paging file is too small for this operation to complete
+[tfactory   5:11] gate: behaviour-level novelty: option-requires ...
+[tfactory   5:12] gate: behaviour-level novelty stopped after 0s (ReplayMiss)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\.venv\Scripts\tfactory.exe\__main__.py", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\tfactory\cli.py", line 184, in main
+    return args.fn(args)
+           ~~~~~~~^^^^^^
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\tfactory\cli.py", line 81, in cmd_run
+    summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count)
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\tfactory\stages\orchestrate.py", line 178, in run
+    attempt("strict", select.MAX_PER_DIFFICULTY)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\tfactory\stages\orchestrate.py", line 133, in attempt
+    novelty[cand["id"]] = select.novelty_check(cand, view, facts)
+                          ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\tfactory\stages\select.py", line 106, in novelty_check
+    data = llm.extract_json(llm.complete(f"novelty-{cand['id']}", mine.system_prompt(), user, max_tokens=3000, effort="low").text)
+                            ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\replay-check\r2-native\tf\tfactory\llm.py", line 165, in complete
+    raise ReplayMiss(
+    ...<3 lines>...
+    )
+tfactory.llm.ReplayMiss: strict replay: no response recorded for exactly this request of step 'novelty-option-requires' (request 49762cfeb9439d710f6a536b5cdd45bb). Either the inputs differ from the recorded run, or the run was recorded with other prompts. Run with a key (TFACTORY_LLM_MODE=auto) or, to accept the step-label fallback, set TFACTORY_REPLAY_FALLBACK=1.
+Unable to create process using '"C:\Users\AnuragManik7\replay-check\r2-native\tf\.venv\Scripts\python.exe"  "C:\Users\AnuragManik7\replay-check\r2-native\tf\.venv\Scripts\tfactory.exe" report ': The paging file is too small for this operation to complete.
+
+
+[verify] pipeline exit code: 1

@@ -94,7 +94,8 @@ def build(tasks_root: Path, out_dir: Path) -> Path:
         for p in div.get("pairs", [])
     )
     parts.append(f"<h2>Variation</h2><p>{_esc(div.get('distinct_axes'))} feature areas, {_esc(div.get('distinct_change_kinds'))} change kinds, "
-                 f"{_esc(div.get('distinct_extension_points'))} extended classes or functions among {len(built)} tasks; difficulties "
+                 f"{_esc(div.get('distinct_extension_points'))} distinct extension points among {len(built)} tasks (each task that "
+                 f"adds a new top-level API instead of extending an existing class counts as its own); difficulties "
                  f"{_esc(div.get('difficulties'))}; source modules {_esc(div.get('source_file_use'))}. Largest pairwise source-file overlap "
                  f"{_esc(div.get('max_file_overlap'))}; largest interface-vocabulary similarity {_esc(div.get('max_interface_word_similarity'))}; "
                  f"pairs the mechanic check judged to share a core mechanic: {_esc(div.get('pairs_judged_same_mechanic'))}.</p>"

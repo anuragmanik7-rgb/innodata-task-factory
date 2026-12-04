@@ -48,7 +48,10 @@ scripts\verify-fresh-clone.ps1                      # native venv;  -Docker: the
 scripts/verify-fresh-clone.sh                       # native venv;  --docker: the pipeline in its container
 ```
 
-It takes 45 to 60 minutes (mostly Docker test runs) and prints PASS or FAIL. Our own results are in `evidence/replay-check/`.
+It should take 45 to 60 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
+close other heavy programs. Our own attempt for this task set did not finish: the host ran out of virtual memory during
+the first build and strict replay then stopped the diverged run, so there is no PASS result yet (`docs/TECHNICAL.md`,
+section 9; log in `evidence/replay-check/`).
 
 ## Run
 
@@ -105,7 +108,7 @@ scripts/docker-run.sh all                           # bash (Linux, macOS, WSL, G
 ```
 
 `CLICK_SRC` names the click clone (default `../click-src`). On Linux the container runs as root, so files it writes into
-the checkout are owned by root. What was actually tried, and on which host, is listed in `docs/TECHNICAL.md` (section 7).
+the checkout are owned by root. What was actually tried, and on which host, is listed in `docs/TECHNICAL.md` (section 9, "Repeatability checks").
 The image pins the Python base image by digest and the direct dependencies by version (`pyproject.toml`);
 `requirements-tested.txt` lists every package version of the environment the committed run used (FastAPI appears there
 only as a transitive dependency of Harbor; nothing in this repository uses it). The apt packages in the image and the
@@ -142,6 +145,6 @@ a scan that the prompts and code hold no click-specific constants.
 | `docs/REQUIREMENTS.md` | the organizer guide mapped to the code |
 | `docs/MANUAL_FIXES.md` | manual interventions (none on task files) |
 | `golden/click-duration/` | a hand-built probe task used only to learn the Harbor format before the generator existed; not a submitted task |
-| `demo-video/` | the walkthrough video, its captions and the scripts that recorded it |
+| `demo-video/` | the walkthrough video (recorded from the previous version of the pipeline and task set; see `docs/DEMO_SCRIPT.md`), its captions and the recording scripts |
 | `CLAUDE.md` | working rules for the coding assistant used to build this repository |
 | `docs/internal/` | planning notes; not a description of the submission |
