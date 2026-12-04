@@ -531,6 +531,12 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
             leak = (f"the description is {len(instruction)} characters; it must stay under {INSTRUCTION_MAX_CHARS} (aim for "
                     f"{INSTRUCTION_TARGET_CHARS}). Remove lists of scenarios and detail a maintainer would not write.")
         verdict = review(instruction, tests, cand["id"], n) if not leak else {"verdict": "revise", "gaps": [], "leak": leak}
+        if not leak:
+            # Deterministic check after the model review: an exception type the description never names cannot be
+            # expected by a test (it is added to the reviewer's gaps and resolved the same way).
+            extra = [g for source in tests.values() for g in lint.unpinned_exception_types(source, instruction)]
+            if extra:
+                verdict = {**verdict, "gaps": list(verdict.get("gaps", [])) + extra, "verdict": "revise"}
         reviews.append(verdict)
         if verdict["verdict"] == "ok":
             return instruction, reviews, dropped_assertions, lint_log

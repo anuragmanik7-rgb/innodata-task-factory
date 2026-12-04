@@ -9,7 +9,7 @@ import time
 import traceback
 from pathlib import Path
 
-from .. import config, llm, progress
+from .. import config, llm, progress, sandbox
 from ..repo import RepoView, project_facts
 from . import mine, mutate, package, select, synthesize, validate
 
@@ -158,6 +158,17 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
                 save_stage_evidence()
                 raise  # not a property of the candidate: stop the run instead of moving on
             except Exception as exc:  # a failed candidate is replaced automatically, never hand-fixed
+                if sandbox.is_infrastructure_failure(exc):
+                    # Docker, Harbor or the host failed, not the candidate: stop, so the result never depends on the machine.
+                    decision["outcome"] = "stopped (infrastructure failure)"
+                    save_stage_evidence()
+                    (run_dir / f"failure-{cand['id']}.txt").write_text(traceback.format_exc(), encoding="utf-8")
+                    progress.log(f"    infrastructure failure, run stopped: {type(exc).__name__}: {str(exc)[:200]}")
+                    if isinstance(exc, sandbox.InfrastructureError):
+                        raise
+                    raise sandbox.InfrastructureError(
+                        f"building {cand['id']} failed because of the environment, not the candidate "
+                        f"({type(exc).__name__}: {str(exc)[:300]}); the run is stopped. Fix the environment and run again.") from exc
                 log.append({"id": cand["id"], "status": "failed", "reason": f"{type(exc).__name__}: {str(exc)[:600]}"})
                 decision["outcome"] = "failed"
                 trace = traceback.format_exc()

@@ -46,6 +46,18 @@ def check_spec(spec: dict) -> None:
         raise ValueError(f"instruction.md leaks test/solution details: {sorted(set(leaks))}")
 
 
+def task_description(spec: dict) -> str:
+    """The one-line description in task.toml: the title of the final instruction.md.
+
+    Taken from the description the agent reads (written from the final contract), never from the mined candidate's
+    summary, which can name an API the contract later changed."""
+    for line in spec["instruction_md"].splitlines():
+        m = re.match(r"#\s+(.+?)\s*#*\s*$", line)
+        if m:
+            return m.group(1).replace("`", "").strip()
+    return spec["title"]
+
+
 def derive_test_lists(image: str, spec: dict, evidence: Path) -> dict:
     """Run baseline and reference solution N times in the verifier image; keep stable results only."""
     n = config.STABILITY_RUNS
@@ -114,7 +126,7 @@ def package(spec: dict, state: dict, task_dir: Path, evidence_dir: Path) -> dict
             {
                 "TASK_ID": spec["id"],
                 "AUTHOR": config.TASK_AUTHOR,
-                "DESCRIPTION": render.toml_str(spec["summary"]),
+                "DESCRIPTION": render.toml_str(task_description(spec)),
                 "KEYWORDS": keywords,
                 "REPO_WEB": state["repo_web"],
                 "BASE_COMMIT": state["commit"],

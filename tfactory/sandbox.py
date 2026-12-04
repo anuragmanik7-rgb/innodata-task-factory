@@ -12,24 +12,59 @@ from pathlib import Path
 _WIN_DOCKER = r"C:\Program Files\Docker\Docker\resources\bin\docker.exe"
 
 
+class InfrastructureError(RuntimeError):
+    """The environment failed (Docker daemon, Harbor, the host's memory or disk), not the candidate.
+
+    A run stops on it instead of discarding the candidate and moving on: a discarded candidate would make the run depend
+    on the machine's state, and a replayed run would diverge from the recorded one."""
+
+
+# OSError subclasses that a candidate's own content can cause (a path named by a model reply); every other OSError, for
+# example WinError 1455 "the paging file is too small", ENOMEM or ENOSPC, is a failure of the host.
+_CANDIDATE_OS_ERRORS = (FileNotFoundError, IsADirectoryError, NotADirectoryError)
+
+
 def docker_bin() -> str:
     found = shutil.which("docker")
     if found:
         return found
     if os.path.exists(_WIN_DOCKER):
         return _WIN_DOCKER
-    raise RuntimeError("docker not found on PATH; install and start Docker")
+    raise InfrastructureError("docker not found on PATH; install and start Docker")
 
 
 def check_docker() -> str:
-    out = subprocess.run(
-        [docker_bin(), "version", "--format", "{{.Server.Version}}"],
-        capture_output=True,
-        text=True,
-    )
-    if out.returncode != 0 or not out.stdout.strip():
-        raise RuntimeError("Docker engine is not running: " + out.stderr.strip()[:200])
+    """Preflight: the Docker daemon answers. Raises InfrastructureError with a clear message otherwise."""
+    try:
+        out = subprocess.run([docker_bin(), "info", "--format", "{{.ServerVersion}}"], capture_output=True, text=True,
+                             timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise InfrastructureError(f"Docker is not reachable ({exc}). Start Docker Desktop or the Docker daemon and run again.") from exc
+    if out.returncode != 0 or not out.stdout.strip() or "error" in out.stdout.lower():
+        raise InfrastructureError("Docker is not reachable (`docker info` failed: "
+                                  + (out.stderr.strip() or out.stdout.strip())[:300]
+                                  + "). Start Docker Desktop or the Docker daemon and run again.")
     return out.stdout.strip()
+
+
+def docker_reachable() -> bool:
+    try:
+        check_docker()
+        return True
+    except InfrastructureError:
+        return False
+
+
+def is_infrastructure_failure(exc: BaseException, probe_docker=docker_reachable) -> bool:
+    """True if a build failed because of the environment rather than the candidate.
+
+    InfrastructureError and MemoryError always count; so does an OSError other than a missing or misplaced path. For any
+    other exception the Docker daemon is probed: if it no longer answers, the failure is the environment's too."""
+    if isinstance(exc, (InfrastructureError, MemoryError)):
+        return True
+    if isinstance(exc, OSError) and not isinstance(exc, _CANDIDATE_OS_ERRORS):
+        return True
+    return not probe_docker()
 
 
 def build_image(tag: str, context: Path, log: Path | None = None) -> None:
@@ -83,14 +118,14 @@ def run_script(
         create += ["-e", f"{key}={value}"]
     create += [image, "bash", "-s"]
     made = subprocess.run(create, capture_output=True, text=True)
-    if made.returncode != 0:
-        raise RuntimeError(f"docker create failed: {made.stderr.strip()[:400]}")
+    if made.returncode != 0:  # the image and the arguments are ours, so this is the daemon's failure
+        raise InfrastructureError(f"docker create failed: {made.stderr.strip()[:400]}")
     cid = made.stdout.strip()
     try:
         for target, (source, _read_only) in (mounts or {}).items():
             put = subprocess.run([docker, "cp", "-", f"{cid}:/"], input=_tar_of(source, target), capture_output=True)
             if put.returncode != 0:
-                raise RuntimeError(f"docker cp into {target} failed: {put.stderr.decode('utf-8', 'replace')[:400]}")
+                raise InfrastructureError(f"docker cp into {target} failed: {put.stderr.decode('utf-8', 'replace')[:400]}")
         # Bytes in, bytes out: text mode would turn "\n" into "\r\n" on Windows and break bash.
         proc = subprocess.run(
             [docker, "start", "-a", "-i", cid],

@@ -15,7 +15,15 @@ def _run_dir(args) -> Path:
     return Path(args.run_dir) if args.run_dir else config.ROOT / "runs" / "current"
 
 
+def _docker_preflight() -> None:
+    """Every command that starts containers checks first that the Docker daemon answers (clear message, exit code 3)."""
+    from . import sandbox
+
+    sandbox.check_docker()
+
+
 def cmd_prepare(args) -> int:
+    _docker_preflight()
     from .stages import prepare
 
     state = prepare.prepare(Path(args.repo), args.commit, _run_dir(args))
@@ -37,6 +45,7 @@ def cmd_package(args) -> int:
 
 
 def cmd_validate(args) -> int:
+    _docker_preflight()
     from .stages import validate
 
     task_dir = Path(args.task)
@@ -58,6 +67,7 @@ def cmd_mine(args) -> int:
 
 
 def cmd_build(args) -> int:
+    _docker_preflight()
     from .stages import orchestrate
 
     run = _run_dir(args)
@@ -76,6 +86,7 @@ def _print_llm_sources() -> None:
 
 
 def cmd_run(args) -> int:
+    _docker_preflight()
     from .stages import orchestrate
 
     summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count)
@@ -84,6 +95,7 @@ def cmd_run(args) -> int:
 
 
 def cmd_agent_run(args) -> int:
+    _docker_preflight()
     from .stages import agentrun
 
     summary = agentrun.run(Path(args.task), args.agent, args.model, args.max_budget_usd, attempts=args.attempts)
@@ -93,6 +105,7 @@ def cmd_agent_run(args) -> int:
 
 
 def cmd_offline_check(args) -> int:
+    _docker_preflight()
     from .stages import validate
 
     spec = json.loads((config.ROOT / "specs" / "generated" / f"{args.id}.json").read_text(encoding="utf-8"))
@@ -181,7 +194,13 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.replay_fallback:
         os.environ["TFACTORY_REPLAY_FALLBACK"] = "1"
-    return args.fn(args)
+    from .sandbox import InfrastructureError
+
+    try:
+        return args.fn(args)
+    except InfrastructureError as exc:
+        print(f"tfactory: environment problem, nothing was discarded: {exc}", file=sys.stderr)
+        return 3
 
 
 if __name__ == "__main__":

@@ -13,12 +13,17 @@ if [ -s /tmp/agent.patch ]; then
     fi
 fi
 
-# The agent's change must not be able to alter how the tests are collected or judged:
-# the existing tests, every conftest.py and the pytest configuration are restored from the base commit.
+# The agent's change must not be able to alter how the tests are collected or judged. In the whole checkout:
+#  - the existing tests and every TRACKED conftest.py, pytest/tox/setup configuration and sitecustomize/usercustomize
+#    module are restored to the base commit;
+#  - every UNTRACKED file with one of those names (in any directory, ignored or not) is deleted, as is anything
+#    untracked under tests/.
+# The agent's other changes (the feature itself) are kept.
+CONFIG_FILES='(^|/)(conftest\.py|pytest\.ini|\.pytest\.ini|pytest\.toml|\.pytest\.toml|tox\.ini|setup\.cfg|pyproject\.toml|sitecustomize\.py|usercustomize\.py)$'
 git checkout -q HEAD -- tests 2>/dev/null || true
-git ls-files | grep -E '(^|/)(conftest\.py|pytest\.ini|tox\.ini|setup\.cfg|pyproject\.toml)$' \
-    | xargs -r git checkout -q HEAD -- 2>/dev/null || true
-git clean -fdq -- tests 2>/dev/null || true
+git ls-files -z | grep -zE "$CONFIG_FILES" | xargs -0 -r git checkout -q HEAD -- 2>/dev/null || true
+git ls-files -z --others | grep -zE "$CONFIG_FILES" | xargs -0 -r rm -f --
+git clean -fdxq -- tests 2>/dev/null || true
 
 # Feature tests are added only at verification time.
 cp -r /tests/feature/. /app/

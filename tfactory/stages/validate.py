@@ -91,6 +91,11 @@ def validate(task_dir: Path, work_dir: Path, evidence: Path) -> dict:
 
     nop = run_agent(task_dir, "nop", work_dir / "nop", evidence)
     oracle = run_agent(task_dir, "oracle", work_dir / "oracle", evidence)
+    for result in (nop, oracle):
+        if result["reward"] is None:  # test.sh always writes a reward unless the trial itself crashed
+            raise sandbox.InfrastructureError(
+                f"harbor run -a {result['agent']} produced no reward (exit code {result['exit_code']}); see "
+                f"{(evidence / (result['agent'] + '-harbor-output.txt')).as_posix()}")
     report["nop"] = nop
     report["oracle"] = oracle
     report["passed"] = bool(

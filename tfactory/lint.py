@@ -145,6 +145,39 @@ def implementation_pins(source: str, package: str) -> list[tuple[int, str]]:
     return out
 
 
+# ------------------------------------------------------------------ tests against the final description
+def unpinned_exception_types(source: str, instruction: str) -> list[dict]:
+    """Tests that expect an exception type the task description never names.
+
+    An agent can only raise the type the description tells it about; an `AssertionError` in particular usually comes from
+    a bare `assert` in the reference solution, which is not public behaviour (it disappears under `python -O`). Returns
+    one gap per test in the fairness-review format: `AssertionError` -> resolution "drop" (loosen or remove the test),
+    any other type -> "describe" (the description must name it)."""
+    named = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", instruction))
+    gaps: list[dict] = []
+    for fn in ast.walk(ast.parse(source)):
+        if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or not fn.name.startswith("test"):
+            continue
+        missing: list[str] = []
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Call) and _dotted(node.func).split(".")[-1] == "raises" and node.args:
+                exc = node.args[0]
+                for e in exc.elts if isinstance(exc, ast.Tuple) else [exc]:
+                    name = e.attr if isinstance(e, ast.Attribute) else (e.id if isinstance(e, ast.Name) else None)
+                    if name and name not in named and name not in missing:
+                        missing.append(name)
+        for name in missing:
+            gaps.append({
+                "test": fn.name, "asserts": f"raises {name}",
+                "missing_or_conflicting": f"the description never names {name} (deterministic check)",
+                "resolution": "drop" if name == "AssertionError" else "describe",
+                "suggestion": ("remove the test or the AssertionError expectation: a bare assert is not public behaviour"
+                               if name == "AssertionError" else f"state when {name} is raised"),
+                "source": "lint.unpinned_exception_types",
+            })
+    return gaps
+
+
 # ------------------------------------------------------------------ task descriptions
 _INSTRUCTION_RULES: list[tuple[str, str]] = [
     (r"\b(placed|inserted|positioned|declared)\s+(directly\s+|immediately\s+|right\s+|just\s+)?(after|before)\b",
