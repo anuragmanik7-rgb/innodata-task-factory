@@ -4,21 +4,22 @@
  "model": "anthropic/claude-sonnet-5-5",
  "attempts": 1,
  "max_budget_usd_per_attempt": 3.0,
+ "agent_setup_timeout_multiplier": null,
  "harbor_exit_code": 0,
- "seconds": 472,
+ "seconds": 473,
  "trials": [
   {
    "attempt": 1,
    "reward": 1.0,
    "usage": {
-    "n_input_tokens": 178210,
-    "n_cache_tokens": 152750,
-    "n_output_tokens": 6650,
-    "cost_usd": 0.14541700000000002
+    "n_input_tokens": 133026,
+    "n_cache_tokens": 105718,
+    "n_output_tokens": 7426,
+    "cost_usd": 0.1530958
    },
-   "fail_to_pass_total": 50,
+   "fail_to_pass_total": 43,
    "fail_to_pass_failed": [],
-   "patch_lines": 127
+   "patch_lines": 136
   }
  ],
  "command": "harbor run -p tasks\\click-cf19179\\path-extensions -a claude-code -m anthropic/claude-sonnet-5-5 -k 1 -o out\\agent-runs\\path-extensions\\claude-code-claude-sonnet-5-5 -y --ak max_budget_usd=3.0"

@@ -1,0 +1,149 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..bd68eb1 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -19,6 +19,7 @@ from .decorators import argument as argument
+ from .decorators import command as command
+ from .decorators import confirmation_option as confirmation_option
+ from .decorators import custom_version_option as custom_version_option
++from .decorators import exclusive_options as exclusive_options
+ from .decorators import group as group
+ from .decorators import help_option as help_option
+ from .decorators import make_pass_decorator as make_pass_decorator
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..bb359c6 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1067,6 +1067,9 @@ class Command:
+         #: should show up in the help page and execute.  Eager parameters
+         #: will automatically be handled before non eager ones.
+         self.params = params or []
++        #: mutually exclusive parameter sets, see
++        #: :func:`click.exclusive_options`.
++        self.exclusive_sets: list[dict[str, t.Any]] = []
+         self.help = help
+         self.epilog = epilog
+         self.options_metavar = options_metavar
+@@ -1078,7 +1081,7 @@ class Command:
+         self.deprecated = deprecated
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        info: dict[str, t.Any] = {
+             "name": self.name,
+             "params": [param.to_info_dict() for param in self.get_params(ctx)],
+             "help": self.help,
+@@ -1087,6 +1090,52 @@ class Command:
+             "hidden": self.hidden,
+             "deprecated": self.deprecated,
+         }
++        if self.exclusive_sets:
++            info["exclusive_sets"] = self.exclusive_sets
++        return info
++
++    def _check_exclusive_sets(self, ctx: Context) -> None:
++        if not self.exclusive_sets or ctx.resilient_parsing:
++            return
++
++        by_name: dict[str | None, Parameter] = {}
++        for param in self.params:
++            by_name.setdefault(param.name, param)
++
++        for spec in self.exclusive_sets:
++            for name in spec["names"]:
++                if name not in by_name:
++                    raise TypeError(f"Unknown parameter {name!r} in exclusive_options.")
++
++        def label(name: str) -> str:
++            param = by_name[name]
++            if isinstance(param, Option):
++                text = param.opts[0] if param.opts else str(param.name)
++            else:
++                text = param.human_readable_name
++            return f"'{text}'"
++
++        for spec in self.exclusive_sets:
++            names = spec["names"]
++            given = [
++                n
++                for n in names
++                if ctx.get_parameter_source(n) is ParameterSource.COMMANDLINE
++            ]
++            if len(given) >= 2:
++                raise UsageError(
++                    "Options are mutually exclusive: "
++                    + ", ".join(label(n) for n in given)
++                    + ".",
++                    ctx=ctx,
++                )
++            if not given and spec["required"]:
++                raise UsageError(
++                    "One of the following is required: "
++                    + ", ".join(label(n) for n in names)
++                    + ".",
++                    ctx=ctx,
++                )
+ 
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+@@ -1384,6 +1433,8 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        self._check_exclusive_sets(ctx)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+diff --git a/src/click/decorators.py b/src/click/decorators.py
+index 0c7b6c4..d293da2 100644
+--- a/src/click/decorators.py
++++ b/src/click/decorators.py
+@@ -246,6 +246,10 @@ def command(
+                 cmd_name = cmd_left
+ 
+         cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
++        cmd.exclusive_sets = [
++            {"names": list(s["names"]), "required": s["required"]}
++            for s in getattr(f, "__click_exclusive__", [])
++        ] + list(cmd.exclusive_sets)
+         cmd.__doc__ = f.__doc__
+         return cmd
+ 
+@@ -623,3 +627,36 @@ def help_option(*param_decls: str, **kwargs: t.Any) -> t.Callable[[FC], FC]:
+     kwargs.setdefault("callback", show_help)
+ 
+     return option(*param_decls, **kwargs)
++
++
++def exclusive_options(
++    *names: str, required: bool = False
++) -> t.Callable[[t.Any], t.Any]:
++    """Declare that at most one (or, with ``required``, exactly one) of the
++    parameters called ``names`` may be given on the command line.
++
++    Can be applied to a function below ``@command`` or to a command above it.
++    """
++    if len(names) < 2:
++        raise TypeError("exclusive_options() requires at least two names.")
++
++    seen: set[str] = set()
++    for n in names:
++        if n in seen:
++            raise TypeError(f"exclusive_options() got a duplicate name: {n!r}.")
++        seen.add(n)
++
++    spec = {"names": list(names), "required": bool(required)}
++
++    def decorator(f: t.Any) -> t.Any:
++        if isinstance(f, Command):
++            f.exclusive_sets.append(
++                {"names": list(spec["names"]), "required": spec["required"]}
++            )
++        else:
++            if "__click_exclusive__" not in getattr(f, "__dict__", {}):
++                f.__click_exclusive__ = []
++            f.__click_exclusive__.append(spec)
++        return f
++
++    return decorator

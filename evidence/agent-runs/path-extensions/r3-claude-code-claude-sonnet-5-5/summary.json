@@ -1,0 +1,25 @@
+{
+ "task": "path-extensions",
+ "agent": "claude-code",
+ "model": "anthropic/claude-sonnet-5-5",
+ "attempts": 1,
+ "max_budget_usd_per_attempt": 3.0,
+ "harbor_exit_code": 0,
+ "seconds": 472,
+ "trials": [
+  {
+   "attempt": 1,
+   "reward": 1.0,
+   "usage": {
+    "n_input_tokens": 178210,
+    "n_cache_tokens": 152750,
+    "n_output_tokens": 6650,
+    "cost_usd": 0.14541700000000002
+   },
+   "fail_to_pass_total": 50,
+   "fail_to_pass_failed": [],
+   "patch_lines": 127
+  }
+ ],
+ "command": "harbor run -p tasks\\click-cf19179\\path-extensions -a claude-code -m anthropic/claude-sonnet-5-5 -k 1 -o out\\agent-runs\\path-extensions\\claude-code-claude-sonnet-5-5 -y --ak max_budget_usd=3.0"
+}

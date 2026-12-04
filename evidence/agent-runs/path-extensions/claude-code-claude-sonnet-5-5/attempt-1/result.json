@@ -1,13 +1,13 @@
 {
-    "id": "351b2f43-dadf-40ef-b0f3-339774a40a1f",
+    "id": "e2f70b5b-0a31-4925-ac3b-fbb5623b6bc5",
     "task_name": "taskfactory/path-extensions",
-    "trial_name": "path-extensions__eqXGKM2",
-    "trial_uri": "file:///C:/Users/AnuragManik7/innodata-task-factory/out/agent-runs/path-extensions/claude-code-claude-sonnet-5-5/2026-12-04__14-30-47/path-extensions__eqXGKM2",
+    "trial_name": "path-extensions__e5Nk7uh",
+    "trial_uri": "file:///C:/Users/AnuragManik7/innodata-task-factory/out/agent-runs/path-extensions/claude-code-claude-sonnet-5-5/2026-12-04__19-30-56/path-extensions__e5Nk7uh",
     "task_id": {
         "path": "tasks\\click-cf19179\\path-extensions"
     },
     "source": null,
-    "task_checksum": "a7f001cfd872ea0c3a8b14d5ac58125ec1089542863a16a2b8e36846e5ef963c",
+    "task_checksum": "f3ae88da411aa45454297028cb1c5f184683513526dcc7b544c08120caaf28bd",
     "config": {
         "task": {
             "path": "tasks\\click-cf19179\\path-extensions",
@@ -19,8 +19,8 @@
             "download_dir": null,
             "source": null
         },
-        "trial_name": "path-extensions__eqXGKM2",
-        "trials_dir": "C:\\Users\\AnuragManik7\\innodata-task-factory\\out\\agent-runs\\path-extensions\\claude-code-claude-sonnet-5-5\\2026-12-04__14-30-47",
+        "trial_name": "path-extensions__e5Nk7uh",
+        "trials_dir": "C:\\Users\\AnuragManik7\\innodata-task-factory\\out\\agent-runs\\path-extensions\\claude-code-claude-sonnet-5-5\\2026-12-04__19-30-56",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,
@@ -76,7 +76,7 @@
         "artifacts": [],
         "extra_instruction_paths": [],
         "extra_instructions": [],
-        "job_id": "7bbb48c9-c0d1-4c3a-96b0-709059b40579",
+        "job_id": "de58e99f-afba-46da-8fa3-c2e2a5bf68e0",
         "source_trial": null
     },
     "agent_info": {
@@ -88,16 +88,16 @@
         }
     },
     "agent_result": {
-        "n_input_tokens": 89105,
-        "n_cache_tokens": 76375,
-        "n_output_tokens": 3325,
-        "cost_usd": 0.07270850000000001,
+        "n_input_tokens": 66513,
+        "n_cache_tokens": 52859,
+        "n_output_tokens": 3713,
+        "cost_usd": 0.0765479,
         "model_usage": {
             "claude-sonnet-5-5": {
-                "n_input_tokens": 89105,
-                "n_cache_tokens": 76375,
-                "n_output_tokens": 3325,
-                "cost_usd": 0.07270850000000001
+                "n_input_tokens": 66513,
+                "n_cache_tokens": 52859,
+                "n_output_tokens": 3713,
+                "cost_usd": 0.0765479
             }
         },
         "rollout_details": null,
@@ -110,23 +110,23 @@
     },
     "verifier_environment_mode": "separate",
     "exception_info": null,
-    "started_at": "2026-12-04T09:01:03.065061Z",
-    "finished_at": "2026-12-04T09:08:33.723459Z",
+    "started_at": "2026-12-04T14:01:06.904713Z",
+    "finished_at": "2026-12-04T14:08:44.499531Z",
     "environment_setup": {
-        "started_at": "2026-12-04T09:01:04.621281Z",
-        "finished_at": "2026-12-04T09:01:28.956970Z"
+        "started_at": "2026-12-04T14:01:08.060841Z",
+        "finished_at": "2026-12-04T14:01:33.717844Z"
     },
     "agent_setup": {
-        "started_at": "2026-12-04T09:01:28.957063Z",
-        "finished_at": "2026-12-04T09:06:19.211484Z"
+        "started_at": "2026-12-04T14:01:33.717928Z",
+        "finished_at": "2026-12-04T14:06:28.980229Z"
     },
     "agent_execution": {
-        "started_at": "2026-12-04T09:06:19.239427Z",
-        "finished_at": "2026-12-04T09:07:02.866418Z"
+        "started_at": "2026-12-04T14:06:28.981013Z",
+        "finished_at": "2026-12-04T14:07:10.888632Z"
     },
     "verifier": {
-        "started_at": "2026-12-04T09:07:30.106549Z",
-        "finished_at": "2026-12-04T09:08:33.723365Z"
+        "started_at": "2026-12-04T14:07:38.675153Z",
+        "finished_at": "2026-12-04T14:08:44.499501Z"
     },
     "step_results": null
 }

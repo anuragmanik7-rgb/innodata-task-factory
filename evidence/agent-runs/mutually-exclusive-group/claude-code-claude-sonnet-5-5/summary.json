@@ -1,0 +1,26 @@
+{
+ "task": "mutually-exclusive-group",
+ "agent": "claude-code",
+ "model": "anthropic/claude-sonnet-5-5",
+ "attempts": 1,
+ "max_budget_usd_per_attempt": 3.0,
+ "agent_setup_timeout_multiplier": 3.0,
+ "harbor_exit_code": 0,
+ "seconds": 487,
+ "trials": [
+  {
+   "attempt": 1,
+   "reward": 1.0,
+   "usage": {
+    "n_input_tokens": 315938,
+    "n_cache_tokens": 275890,
+    "n_output_tokens": 11904,
+    "cost_usd": 0.246737
+   },
+   "fail_to_pass_total": 35,
+   "fail_to_pass_failed": [],
+   "patch_lines": 149
+  }
+ ],
+ "command": "harbor run -p tasks\\click-cf19179\\mutually-exclusive-group -a claude-code -m anthropic/claude-sonnet-5-5 -k 1 -o out\\agent-runs\\mutually-exclusive-group\\claude-code-claude-sonnet-5-5 -y --ak max_budget_usd=3.0 --agent-setup-timeout-multiplier 3.0"
+}

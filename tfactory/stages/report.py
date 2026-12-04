@@ -132,14 +132,16 @@ def build(tasks_root: Path, out_dir: Path) -> Path:
                 shown_reward = round(reward, 3)
                 shown_failed = f"{len(failed) if isinstance(failed, list) else '?'} of {t.get('fail_to_pass_total')}"
             agent_rows.append(
-                f"<tr><td>{_esc(s.get('task'))}</td><td>{_esc(s.get('agent'))} / {_esc(s.get('model'))}</td>"
+                f"<tr><td>{_esc(s.get('task'))}</td><td>{_esc(summary_file.parent.name)}</td>"
+                f"<td>{_esc(s.get('agent'))} / {_esc(s.get('model'))}</td>"
                 f"<td>{_esc(shown_reward)}</td>"
                 f"<td>{_esc(shown_failed)}</td>"
                 f"<td>{_esc(round(cost, 2) if isinstance(cost, (int, float)) else 'n/a')}</td>"
                 f"<td>{_esc(', '.join(f'{k}={v}' for k, v in usage.items() if k != 'cost_usd'))}</td></tr>")
     if agent_rows:
         parts.append("<h2>Solver evidence (a real agent run through Harbor)</h2><p>See evidence/agent-runs/README.md for the analysis.</p>"
-                     "<table><tr><th>task</th><th>agent / model</th><th>reward</th><th>feature tests failed</th>"
+                     "<p>Folders whose name starts with a set label such as r3- are runs on an earlier task set, kept as history.</p>"
+                     "<table><tr><th>task</th><th>evidence folder</th><th>agent / model</th><th>reward</th><th>feature tests failed</th>"
                      "<th>cost (USD)</th><th>tokens reported by Harbor</th></tr>" + "".join(agent_rows) + "</table>")
 
     led = _ledger()
