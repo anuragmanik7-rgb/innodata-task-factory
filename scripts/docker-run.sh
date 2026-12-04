@@ -15,7 +15,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CLICK="$(cd "${CLICK_SRC:-$REPO/../click-src}" && pwd)"
 COMMIT="cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"   # pallets/click 8.5.1
 
-docker build -q -t tfactory "$REPO" > /dev/null
+# Relative build context: with path conversion off, Git Bash would hand docker build a /c/... path it cannot open.
+(cd "$REPO" && docker build -q -t tfactory .) > /dev/null
 
 # Same absolute paths inside and outside: Harbor passes them to the host's Docker daemon as mount sources.
 run() {

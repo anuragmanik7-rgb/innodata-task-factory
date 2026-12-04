@@ -1,0 +1,13 @@
+[verify] repository: /c/Users/AnuragManik7/innodata-task-factory (HEAD a7f729c8a9154cd24fa996b25d1b638813bd4eee)
+[verify] fresh clone: /c/Users/AnuragManik7/replay-check/r3-bash/tf; click clone: /c/Users/AnuragManik7/click-src (HEAD cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)
+[verify] running scripts/docker-run.sh all (prepare + run --count 5 + report in the tfactory container)
+ERROR: failed to build: unable to prepare context: path "/c/Users/AnuragManik7/replay-check/r3-bash/tf" not found
+[verify] pipeline exit code: 1
+[verify] five tasks built                                   yes
+[verify] nop 0.0 and oracle 1.0 for every task              yes
+[verify] no live model call                                 NO
+[verify] zero replay fallbacks                              yes
+[verify] tasks/ byte-identical to the committed folders     yes
+[verify] same model request sequence as the recorded run    yes
+[verify] model requests: 179 recorded, 179 replayed, 122 exact cache hits
+[verify] FAIL in 0.2 minutes (details: C:/Users/AnuragManik7/replay-check/r3-bash\verify-result.json)
