@@ -56,10 +56,15 @@ $click = Join-Path $Work 'click-src'
 
 Push-Location $clone
 try {
+    # The committed run's own options (evidence/run-summary.json, "options"), so the replay repeats the same command.
+    $committedSummary = git show 'HEAD:evidence/run-summary.json' | Out-String | ConvertFrom-Json
+    $runOptions = ''
+    if ($committedSummary.options) { foreach ($x in @($committedSummary.options.exclude)) { if ($x) { $runOptions += " --exclude $x" } } }
+    Say "run options of the committed run:$(if ($runOptions) { $runOptions } else { ' none' })"
     if ($Docker) {
         $env:CLICK_SRC = $click
         Say 'running scripts\docker-run.ps1 all (prepare + run --count 5 + report in the tfactory container)'
-        $code = Invoke-Logged 'powershell -NoProfile -ExecutionPolicy Bypass -File scripts\docker-run.ps1 all'
+        $code = Invoke-Logged "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\docker-run.ps1 all$runOptions"
     } else {
         Say "creating a venv and installing the pipeline ($Python)"
         $null = Invoke-Logged "$Python -m venv .venv"
@@ -68,7 +73,7 @@ try {
         $code = Invoke-Logged ".venv\Scripts\tfactory.exe prepare --repo `"$click`" --commit $commit"
         if ($code -eq 0) {
             Say 'tfactory run --count 5 (strict replay)'
-            $code = Invoke-Logged ".venv\Scripts\tfactory.exe run --repo `"$click`" --count 5"
+            $code = Invoke-Logged ".venv\Scripts\tfactory.exe run --repo `"$click`" --count 5$runOptions"
             $null = Invoke-Logged '.venv\Scripts\tfactory.exe report'
         }
     }

@@ -76,7 +76,12 @@ def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Pa
     }
 
 
-def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count: int = 16) -> dict:
+def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count: int = 16,
+        exclude: tuple[str, ...] | list[str] = ()) -> dict:
+    """`exclude`: candidate ids the operator rules out before the gate (`tfactory run --exclude ID`). Empty by default,
+    and then the run is exactly the same as without the option. Every exclusion is recorded in the selection evidence
+    and in the run summary (`options`)."""
+    exclude = tuple(exclude)
     state = _state(run_dir)
     view = RepoView(repo, state["commit"])
     facts = project_facts(view, state)
@@ -123,6 +128,11 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
                 continue
             decision = {"id": cand["id"], "pass": pass_name, "chosen_so_far": [c["id"] for c in accepted]}
             decisions.append(decision)
+            if cand["id"] in exclude:
+                decision["decision"] = "skipped (excluded by the operator: --exclude)"
+                finished.add(cand["id"])
+                log.append({"id": cand["id"], "status": "skipped", "reason": "excluded by the operator (--exclude)"})
+                continue
             conflicts = select.structural_conflicts(accepted, cand, facts, max_per_difficulty)
             decision["structural_conflicts"] = conflicts
             if conflicts:
@@ -209,7 +219,8 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
 
     calls = _ledger_lines()[ledger_start:]
     summary = {
-        "commit": state["commit"], "requested": count, "built": built, "log": log,
+        "commit": state["commit"], "requested": count, "options": {"count": count, "exclude": list(exclude)},
+        "built": built, "log": log,
         "diversity": select.diversity_report(accepted, decisions, facts),
         "llm_this_run": {
             "mode": os.environ.get("TFACTORY_LLM_MODE", "auto"),

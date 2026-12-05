@@ -43,9 +43,19 @@ export TFACTORY_LLM_MODE=replay PYTHONUTF8=1 PYTHONIOENCODING=utf-8
 unset TFACTORY_REPLAY_FALLBACK ANTHROPIC_API_KEY
 
 cd "$CLONE"
+# The committed run's own options (evidence/run-summary.json, "options"), so the replay repeats the same command.
+git show HEAD:evidence/run-summary.json > "$WORK/committed-summary.json"
+RUN_OPTS=()
+while IFS= read -r opt; do [ -n "$opt" ] && RUN_OPTS+=("$opt"); done < <("$PY" -c '
+import json, sys
+s = json.load(open(sys.argv[1], encoding="utf-8"))
+for x in (s.get("options") or {}).get("exclude") or []:
+    print("--exclude"); print(x)
+' "$WORK/committed-summary.json" | tr -d '\r')
+say "run options of the committed run: ${RUN_OPTS[*]:-none}"
 if [ "$MODE" = docker ]; then
   say "running scripts/docker-run.sh all (prepare + run --count 5 + report in the tfactory container)"
-  CLICK_SRC="$LINKED" bash scripts/docker-run.sh all 2>&1 | tee -a "$LOG"
+  CLICK_SRC="$LINKED" bash scripts/docker-run.sh all ${RUN_OPTS[@]+"${RUN_OPTS[@]}"} 2>&1 | tee -a "$LOG"
   CODE=${PIPESTATUS[0]}
 else
   say "creating a venv and installing the pipeline ($PY)"
@@ -57,7 +67,7 @@ else
   CODE=${PIPESTATUS[0]}
   if [ "$CODE" = 0 ]; then
     say "tfactory run --count 5 (strict replay)"
-    "$BIN/tfactory" run --repo "$LINKED" --count 5 2>&1 | tee -a "$LOG"
+    "$BIN/tfactory" run --repo "$LINKED" --count 5 ${RUN_OPTS[@]+"${RUN_OPTS[@]}"} 2>&1 | tee -a "$LOG"
     CODE=${PIPESTATUS[0]}
     "$BIN/tfactory" report >>"$LOG" 2>&1
   fi

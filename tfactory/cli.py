@@ -89,7 +89,8 @@ def cmd_run(args) -> int:
     _docker_preflight()
     from .stages import orchestrate
 
-    summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count)
+    summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count,
+                              exclude=args.exclude or ())
     print(json.dumps({"built": [b["id"] for b in summary["built"]], "llm_this_run": summary["llm_this_run"]}, indent=1))
     return 0 if len(summary["built"]) >= args.count else 1
 
@@ -171,6 +172,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True)
     p.add_argument("--count", type=int, default=5)
     p.add_argument("--out", default="tasks")
+    p.add_argument("--exclude", action="append", metavar="ID",
+                   help="rule out a candidate id before the gate (repeatable; recorded in the run summary and the "
+                        "selection evidence)")
     p.set_defaults(fn=cmd_run)
 
     p = sub.add_parser("offline-check", help="run a task's feature tests with Docker networking disabled")

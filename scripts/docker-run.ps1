@@ -1,6 +1,6 @@
 # Run the task factory inside its container (Windows, Docker Desktop).
 #
-#   scripts\docker-run.ps1 all                 prepare + run --count 5 + report, at the pinned click commit
+#   scripts\docker-run.ps1 all [run options]   prepare + run --count 5 [run options] + report, at the pinned click commit
 #   scripts\docker-run.ps1 <tfactory args...>  anything else is passed straight to the tfactory command
 #
 # Environment: CLICK_SRC (path of the click clone, default ..\click-src), ANTHROPIC_API_KEY (or a .env file in the
@@ -30,7 +30,8 @@ function Invoke-Factory {
 
 if ($args.Count -gt 0 -and $args[0] -eq 'all') {
     Invoke-Factory prepare --repo $clickD --commit $commit
-    Invoke-Factory run --repo $clickD --count 5
+    $runOptions = @($args | Select-Object -Skip 1)   # e.g. --exclude ID, passed to tfactory run
+    Invoke-Factory run --repo $clickD --count 5 @runOptions
     Invoke-Factory report
 } else {
     Invoke-Factory @args
