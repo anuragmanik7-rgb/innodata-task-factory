@@ -4,8 +4,12 @@ The guide asks for a walkthrough video of the pipeline end to end (deliverable B
 
 **State of the committed video.** `demo-video/final/tfactory-walkthrough.mp4` (with captions in `.srt`; there is no voice
 track, about 8.5 minutes) was recorded on 2026-12-04 from a fresh clone of commit `702aab5`, which holds the current
-pipeline and the current task set (tag `tasks-click-8.5.1-r4`). The later commits on this branch add only the video, its
-recording scripts and this text. Everything on screen is the output of the 13 steps below, run once and not edited; the
+pipeline and the current task set (tag `tasks-click-8.5.1-r4`). The later commits on this branch add the video, its
+recording scripts and this text, and also change a little code and wording: an overall spend cap that counts the cost of
+the agent runs as well (`tfactory/llm.py`, `tfactory/stages/agentrun.py`, `tests/test_budget.py`,
+`evidence/solver_ledger.jsonl`), and the text about that cap in `README.md`, `docs/TECHNICAL.md`, `docs/REQUIREMENTS.md`
+and `report/index.html`. They do not touch the task folders, the recorded model answers or the mining, synthesis and
+validation stages. Everything on screen is the output of the 13 steps below, run once and not edited; the
 long commands are time-lapsed (the speed is stated in the caption). The earlier video, recorded on 2026-12-03 from the
 first version of the pipeline, was replaced.
 

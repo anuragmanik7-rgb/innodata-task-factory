@@ -83,9 +83,10 @@ Every model response is stored in `llm_cache/`, keyed by a hash of the full requ
 
 * `replay`: strict. Only stored responses are used and the API is never called. A request that does not match a stored
   one exactly stops the run with an error naming the step.
-* `auto` (default): the stored response when the request matches exactly, otherwise a live call.
-* `live`: always call the model. (The committed tasks come from an `auto` run that reused 122 recorded answers and made
-  57 new calls; `evidence/run-summary.json`, `llm_this_run`.)
+* `auto` (default): the stored response when the request matches exactly, otherwise a live call. (The committed tasks
+  come from an `auto` run that reused 179 recorded answers and made 1 new call, costing 0.02 USD;
+  `evidence/run-summary.json`, `llm_this_run`.)
+* `live`: always call the model.
 
 `--replay-fallback` (or `TFACTORY_REPLAY_FALLBACK=1`) is an explicit opt-in for replay mode: an unmatched request then
 reuses the response recorded for the same step, prints a `[replay] FALLBACK` line and is counted in
