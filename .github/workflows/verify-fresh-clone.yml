@@ -1,0 +1,59 @@
+# Strict-replay fresh-clone check on a Linux host (GitHub-hosted ubuntu-latest).
+#
+# Runs scripts/verify-fresh-clone.sh in native mode: it clones this commit, re-runs prepare + run --count 5 + report in
+# STRICT replay (no API key, no secrets: every model request must match a recorded one), and checks five tasks built,
+# nop 0.0 / oracle 1.0, zero live calls, zero fallbacks, byte-identical task folders and the same request sequence.
+# The JSON result and the log are uploaded as an artifact.
+name: verify-fresh-clone
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, round5]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # the script clones this checkout; a shallow checkout cannot be cloned reliably
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: click 8.5.1 next to the repository
+        run: |
+          git clone https://github.com/pallets/click ../click-src
+          git -C ../click-src checkout -q cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+          # The mining stage's upstream-name filter reads origin/main. The recorded run saw origin/main at this commit;
+          # pin it so that later upstream commits cannot change the filtered candidate list (and the replayed requests).
+          git -C ../click-src update-ref refs/remotes/origin/main 08b803cf32ceb2ae6a772c62d5da42757a897d44
+          git -C ../click-src log -1 --format='origin/main %H %ci' origin/main
+
+      - name: host
+        run: |
+          uname -a
+          docker version --format 'Docker {{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}'
+          docker compose version
+          free -g
+          df -h /
+
+      - name: strict replay from a fresh clone (native venv)
+        env:
+          PYTHON: python3
+          EVIDENCE_DIR: ${{ runner.temp }}/replay-check
+        run: bash scripts/verify-fresh-clone.sh
+
+      - name: upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-fresh-clone-linux
+          path: ${{ runner.temp }}/replay-check/
+          if-no-files-found: warn

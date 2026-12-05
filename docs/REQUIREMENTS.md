@@ -34,7 +34,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`); solver-agent runs in `evidence/agent-runs/` |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done: 14 operators, cap 150 with stratified sampling, every survivor classified by a model call (not a proof); per task figures in `docs/TECHNICAL.md` section 9 |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
-| B6 | Walkthrough video of pipeline end-to-end | done, without a voice track: `demo-video/final/tfactory-walkthrough.mp4` (about 8.5 min) with captions (`.srt`) is a recording of the 13 scripted steps (`docs/DEMO_SCRIPT.md`), run on 2026-12-04 in a fresh clone of commit `702aab5` (current pipeline, r4 tasks) in strict replay mode without an API key; long commands are time-lapsed. A spoken voice-over is up to the team |
+| B6 | Walkthrough video of pipeline end-to-end | partly: the video exists and shows every stage end-to-end (`demo-video/final/tfactory-walkthrough.mp4`, about 8.5 min, captions in `.srt`; the 13 scripted steps of `docs/DEMO_SCRIPT.md`, run on 2026-12-04 in a fresh clone of commit `702aab5`, current pipeline and r4 tasks). Limits: the run shown is strict replay (recorded model answers, no API key, no live model call), long commands are time-lapsed, and there is no voice track |
 
 ## C. Judging criteria -> what we show
 

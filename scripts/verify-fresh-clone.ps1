@@ -29,10 +29,14 @@ $clone = Join-Path $Work 'tf'
 $log = Join-Path $Work 'verify.log'
 $started = Get-Date
 
-function Say([string]$m) { Write-Host "[verify] $m"; Add-Content -Path $log -Value "[verify] $m" -Encoding utf8 }
+# Log and result files are written as UTF-8 WITHOUT a byte-order mark: Windows PowerShell 5.1's `-Encoding utf8`
+# writes one, and Python's json.load then fails on the result file.
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+function Write-LogLine([string]$m) { [IO.File]::AppendAllText($log, $m + "`n", $utf8NoBom) }
+function Say([string]$m) { Write-Host "[verify] $m"; Write-LogLine "[verify] $m" }
 # Runs a command line through cmd (stderr merged without PowerShell error records); shows and logs every line.
 function Invoke-Logged([string]$line) {
-    cmd /c "$line 2>&1" | ForEach-Object { Write-Host $_; Add-Content -Path $log -Value $_ -Encoding utf8 }
+    cmd /c "$line 2>&1" | ForEach-Object { Write-Host $_; Write-LogLine "$_" }
     return $LASTEXITCODE
 }
 
@@ -94,7 +98,7 @@ try {
         changed_task_files = $changedTasks; changed_evidence_results = $changedEvidence;
         exact_cache_hits = $summary.llm_this_run.exact_cache_hits; replay_fallbacks = $summary.llm_this_run.replay_fallbacks;
         host = "$([Environment]::OSVersion.VersionString), PowerShell $($PSVersionTable.PSVersion), $(docker version --format '{{.Server.Os}}/{{.Server.Arch}} Docker {{.Server.Version}}')" }
-    $result | ConvertTo-Json -Depth 4 | Set-Content -Path (Join-Path $Work 'verify-result.json') -Encoding utf8
+    [IO.File]::WriteAllText((Join-Path $Work 'verify-result.json'), ($result | ConvertTo-Json -Depth 4) + "`n", $utf8NoBom)
     Say "$($result.result) in $minutes minutes (details: $(Join-Path $Work 'verify-result.json'))"
 } finally {
     Pop-Location

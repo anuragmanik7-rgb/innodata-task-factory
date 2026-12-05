@@ -192,6 +192,16 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
   detected.
 * The task image downloads click from GitHub and installs pytest from PyPI when it is built, so building needs network
   access; the tests themselves run offline.
+* **Why `task.toml` says `network_mode = "public"`.** That `[environment]` setting is the baseline for the agent's
+  container, and the agent being evaluated normally needs the network: a coding agent such as Claude Code is installed
+  into the container during Harbor's agent setup and then calls its model API from there. Harbor 0.25 also accepts a
+  per-phase override (`[agent]` / `[verifier]` `network_mode = "no-network"` or `"allowlist"` with `allowed_hosts`), and
+  the generated tasks do not use it: the verifier runs in its own container, built from `tests/Dockerfile`, and the
+  offline property of the tests is checked separately by re-running every feature test with Docker networking disabled
+  (`evidence/<task>/offline.json`). We tried the verifier override once, by hand, on a scratch copy of `help-sections`
+  outside the repository (`[verifier] network_mode = "no-network"`): Harbor started its egress-control sidecar on Docker
+  Desktop and the oracle run gave reward 1.0. The committed task folders were not changed to use it (that would change
+  generated files that are already validated); a generator change to emit it would be a small, separate step.
 * Feature ideas, contracts, tests, patches, gate verdicts and survivor triage come from one model family. The
   deterministic checks around them (execution in containers, regression suite, nop/oracle, lints, structural gate rules,
   mutation scores) are what we rely on, not the model's judgement alone.
