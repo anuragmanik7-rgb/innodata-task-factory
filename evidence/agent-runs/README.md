@@ -28,6 +28,24 @@ setup, which installs Claude Code in the container, gets 3 x 360 s). This is a h
 On the r3 set, three attempts without it stopped in that setup step (`AgentSetupTimeoutError`, no model call); they are
 kept as `r3-setup-timeout-1` to `-3`.
 
+## Weaker agent: Claude Code with Claude Haiku 5.5 (round 5, difficulty measurement)
+
+Same command with `--model anthropic/claude-haiku-5-5 --max-budget-usd 0.25 --agent-setup-timeout-multiplier 3`, one
+attempt per task, on the four r4 tasks that are kept unchanged (folder `claude-code-claude-haiku-5-5`):
+
+| Task | Reward | Feature tests failed | Cost (USD) | Wall clock | Patch lines |
+|---|---|---|---|---|---|
+| mutually-exclusive-group | 1.0 | 0 of 35 | 0.043 | 562 s | 222 |
+| help-sections | 1.0 | 0 of 21 | 0.029 | 651 s | 124 |
+| path-extensions | 1.0 | 0 of 43 | 0.025 | 518 s | 145 |
+| runner-assert-helpers | 1.0 | 0 of 36 | 0.020 | 562 s | 144 |
+
+0.117 USD for the four runs. What this shows, plainly: the smaller model also solved all four on the first attempt with
+no failed feature or regression test, so these tasks do not separate Sonnet 5.5 from Haiku 5.5, and the model-assigned
+difficulty labels (one hard, one medium, two easy) are not borne out by solver results. The tasks are valid (nop 0.0,
+oracle 1.0, hidden tests the agent never sees, mutation-tested) but on the easy side for current coding agents; one
+attempt per task is a small sample.
+
 ## Earlier runs kept as history
 
 * `r3-claude-code-claude-sonnet-5-5` in `path-extensions` and `prompt-choice-menu`: runs on the r3 tests (reward 1.0

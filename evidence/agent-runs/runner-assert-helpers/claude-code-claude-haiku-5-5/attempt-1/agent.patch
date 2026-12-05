@@ -1,0 +1,144 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..84d310a 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,13 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add assertion helpers to {class}`testing.Result`: {meth}`~testing.Result.assert_success`,
++  {meth}`~testing.Result.assert_exit_code`, {meth}`~testing.Result.assert_output_contains`
++  and {meth}`~testing.Result.assert_failed_with`. Each returns the result so calls can be
++  chained. A failure raises `AssertionError` with the exit code, the caught exception and
++  the command output in the message.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..c90244a 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -186,7 +186,7 @@ class _NamedTextIOWrapper(io.TextIOWrapper):
+         so prevent the default ``__del__`` implementation from closing
+         that buffer.
+ 
+-        .. versionadded:: 8.3.2
++        .. versionadded:: 8.6.2
+         """
+ 
+     def fileno(self) -> int:
+@@ -309,6 +309,112 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def _assertion_error(self, headline: str) -> AssertionError:
++        """Build an ``AssertionError`` with the exit code, exception and output."""
++        return AssertionError(
++            f"{headline}\n"
++            f"exit code: {self.exit_code}\n"
++            f"exception: {self.exception!r}\n"
++            f"output:\n{self.output}"
++        )
++
++    def assert_exit_code(self, code: int) -> Result:
++        """Assert that the exit code equals ``code``.
++
++        :param code: The expected exit code.
++        :return: This result, so calls can be chained.
++        :raises AssertionError: If the exit code differs.
++
++        .. versionadded:: 8.6
++        """
++        if self.exit_code != code:
++            raise self._assertion_error(
++                f"Expected exit code {code}, got {self.exit_code}."
++            )
++
++        return self
++
++    def assert_success(self) -> Result:
++        """Assert that the exit code is 0.
++
++        :return: This result, so calls can be chained.
++        :raises AssertionError: If the exit code is not 0.
++
++        .. versionadded:: 8.6
++        """
++        return self.assert_exit_code(0)
++
++    def assert_output_contains(self, text: str, stream: str = "output") -> Result:
++        """Assert that a stream contains ``text`` as a substring.
++
++        :param text: The substring to look for. The empty string always matches.
++        :param stream: Which stream to check: ``"output"`` (the mixed stdout and
++            stderr, the default), ``"stdout"`` or ``"stderr"``.
++        :return: This result, so calls can be chained.
++        :raises ValueError: If ``stream`` is not one of the valid names.
++        :raises AssertionError: If the text is not found.
++
++        .. versionadded:: 8.6
++        """
++        streams = {"output": self.output, "stdout": self.stdout, "stderr": self.stderr}
++
++        if stream not in streams:
++            raise ValueError(
++                f"Invalid stream {stream!r}. Choose from 'output', 'stdout' or"
++                " 'stderr'."
++            )
++
++        if text not in streams[stream]:
++            raise self._assertion_error(
++                f"Expected {stream} to contain {text!r}."
++            )
++
++        return self
++
++    def assert_failed_with(
++        self, exception_type: type[BaseException] | tuple[type[BaseException], ...]
++    ) -> Result:
++        """Assert that the runner caught an exception of ``exception_type``.
++
++        A ``SystemExit`` is never treated as a caught exception, so a non-zero
++        ``sys.exit()``, a non-zero ``click.exceptions.Exit`` or a usage error do
++        not satisfy this assertion.
++
++        :param exception_type: An exception type, or a tuple of types, matched
++            with ``isinstance``.
++        :return: This result, so calls can be chained.
++        :raises AssertionError: If no matching exception was caught.
++        :raises TypeError: If ``exception_type`` is not valid for ``isinstance``.
++
++        .. versionadded:: 8.6
++        """
++        exc = self.exception
++
++        if isinstance(exc, SystemExit):
++            exc = None
++
++        # Evaluated before the None check so that an invalid type always raises
++        # TypeError, even when no exception was raised.
++        matches = isinstance(exc, exception_type) and exc is not None
++
++        if matches:
++            return self
++
++        if isinstance(exception_type, tuple):
++            expected = " or ".join(typ.__name__ for typ in exception_type)
++        else:
++            expected = exception_type.__name__
++
++        if exc is None:
++            headline = f"Expected an exception of type {expected}, but none was raised."
++        else:
++            headline = (
++                f"Expected an exception of type {expected},"
++                f" got {type(exc).__name__}."
++            )
++
++        raise self._assertion_error(headline)
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

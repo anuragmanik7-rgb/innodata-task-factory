@@ -1,0 +1,124 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..280c3d3 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,12 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add a `help_section` parameter to {class}`Option` and {func}`option`. Options
++  sharing a heading are listed in their own block under that heading in `--help`.
++  Options without one stay under `Options:`. {meth}`Option.to_info_dict` reports
++  `help_section` when it is set.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..b8f9a51 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1294,17 +1294,38 @@ class Command:
+                 formatter.write_text(text)
+ 
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes all the options into the formatter if they exist."""
++        """Writes all the options into the formatter if they exist.
++
++        Options without a :attr:`Option.help_section` go under ``Options:``.
++        Each other heading gets its own block after it, in the order the
++        headings first appear in the flat list of options.
++        """
+         opts = []
++        sections: dict[str, list[tuple[str, str]]] = {}
+         for param in self.get_params(ctx):
++            if isinstance(param, Argument):
++                continue
++
+             rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
++
++            if rv is None:
++                continue
++
++            title = param.help_section if isinstance(param, Option) else None
++
++            if title is None or title == "Options":
+                 opts.append(rv)
++            else:
++                sections.setdefault(title, []).append(rv)
+ 
+         if opts:
+             with formatter.section(_("Options")):
+                 formatter.write_dl(opts)
+ 
++        for title, rows in sections.items():
++            with formatter.section(title):
++                formatter.write_dl(rows)
++
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+ 
+@@ -2931,9 +2952,15 @@ class Option(Parameter):
+                                variable in case a prefix is defined on the
+                                context.
+     :param help: the help string.
++    :param help_section: the heading under which this option is listed in
++        the help output. Options sharing a heading are listed together in
++        their own block. Options without a heading stay under ``Options:``.
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionadded:: 8.6.0
++        The ``help_section`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3006,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3027,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3039,18 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        # Validated here rather than in ``_validate`` so it also runs under ``-O``.
++        if help_section is not None:
++            if not isinstance(help_section, str):
++                raise TypeError("'help_section' must be a string or None.")
++
++            help_section = help_section.strip()
++
++            if not help_section:
++                raise ValueError("'help_section' must be a non-empty string.")
++
++        self.help_section = help_section
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3217,6 +3258,10 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
++
+         return info_dict
+ 
+     def get_default(

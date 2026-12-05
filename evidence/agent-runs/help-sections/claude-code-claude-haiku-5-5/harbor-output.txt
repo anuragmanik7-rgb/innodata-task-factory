@@ -1,0 +1,27 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:10:30 0:00:00
+adhoc • claude-code • claude-haiku-5-5
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 10m 30s
+Results written to 
+C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\help-sections\claude
+-code-claude-haiku-5-5\2026-12-06__03-24-10\result.json
+Inspect results by running `harbor view 
+C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\help-sections\claude
+-code-claude-haiku-5-5`
+Share results by running `harbor upload 
+C:\Users\AnuragManik7\innodata-task-factory\out\agent-runs\help-sections\claude
+-code-claude-haiku-5-5\2026-12-06__03-24-10`
+
+

@@ -1,0 +1,26 @@
+{
+ "task": "help-sections",
+ "agent": "claude-code",
+ "model": "anthropic/claude-haiku-5-5",
+ "attempts": 1,
+ "max_budget_usd_per_attempt": 0.25,
+ "agent_setup_timeout_multiplier": 3.0,
+ "harbor_exit_code": 0,
+ "seconds": 651,
+ "trials": [
+  {
+   "attempt": 1,
+   "reward": 1.0,
+   "usage": {
+    "n_input_tokens": 1043440,
+    "n_cache_tokens": 981760,
+    "n_output_tokens": 23430,
+    "cost_usd": 0.029241099999999996
+   },
+   "fail_to_pass_total": 21,
+   "fail_to_pass_failed": [],
+   "patch_lines": 124
+  }
+ ],
+ "command": "harbor run -p tasks\\click-cf19179\\help-sections -a claude-code -m anthropic/claude-haiku-5-5 -k 1 -o out\\agent-runs\\help-sections\\claude-code-claude-haiku-5-5 -y --ak max_budget_usd=0.25 --agent-setup-timeout-multiplier 3.0"
+}
