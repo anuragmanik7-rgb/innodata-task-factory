@@ -114,21 +114,54 @@ def test_remove_test_functions_is_exact():
     compile(text, "x", "exec")
 
 
-def test_issue_loop_removes_a_test_flagged_twice(monkeypatch):
-    original = {"tests/test_x.py": "def test_a():\n    assert detail\n\n\ndef test_b():\n    assert 1\n"}
-    loosened = {"tests/test_x.py": "def test_a():\n    assert looser\n\n\ndef test_b():\n    assert 1\n"}
-    gap = {"test": "test_a", "asserts": "detail", "resolution": "drop", "suggestion": "loosen"}
-    replies = iter([{"verdict": "revise", "gaps": [gap]}, {"verdict": "revise", "gaps": [gap]}, {"verdict": "ok", "gaps": []}])
-    writer_calls = []
+def _loop_env(monkeypatch, replies, loosened_reply):
+    calls = []
+
+    def fake_call(purpose, user, *, max_tokens, effort="medium"):
+        calls.append(purpose)
+        return loosened_reply
+
+    monkeypatch.setattr(syn, "_call", fake_call)
     monkeypatch.setattr(syn, "write_instruction", lambda *a, **k: "An issue.\n")
     monkeypatch.setattr(syn.package, "check_spec", lambda spec: None)
     monkeypatch.setattr(syn.lint, "instruction_issues", lambda text: [])
     monkeypatch.setattr(syn.lint, "unpinned_exception_types", lambda source, instruction: [])
     monkeypatch.setattr(syn, "review", lambda *a, **k: next(replies))
-    monkeypatch.setattr(syn, "write_tests", lambda *a, **k: writer_calls.append(1) or loosened)
+    monkeypatch.setattr(syn, "write_tests", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not regenerate")))
     monkeypatch.setattr(syn, "feature_tests_pass", lambda *a, **k: True)
-    *_, dropped, _, tests = syn._instruction_loop({"id": "x", "title": "t", "summary": "s"}, {"contract": "c"}, None, {}, {},
-                                                 original, "tests/test_x.py", "patch", instruction_style="issue")
-    assert len(writer_calls) == 1                      # the second flag did not go back to the test writer
+    monkeypatch.setattr(syn, "MIN_TEST_FUNCTIONS", 1)
+    return calls
+
+
+FILE = "def test_a():\n    assert detail\n\n\ndef test_b():\n    assert 1\n"
+GAP = {"test": "test_a", "asserts": "detail", "resolution": "drop", "suggestion": "loosen"}
+
+
+def test_issue_loop_loosens_by_edit_then_removes_a_test_flagged_twice(monkeypatch):
+    looser = FILE.replace("assert detail", "assert looser")
+    replies = iter([{"verdict": "revise", "gaps": [GAP]}, {"verdict": "revise", "gaps": [GAP]}, {"verdict": "ok", "gaps": []}])
+    calls = _loop_env(monkeypatch, replies, f"=== FILE: tests/test_x.py ===\n{looser}=== END ===\n")
+    *_, dropped, _, tests = syn._instruction_loop({"id": "x", "title": "t", "summary": "s"}, {"contract": "c"}, None,
+                                                 {"PROJECT": "p", "PACKAGE": "pkg"}, {}, {"tests/test_x.py": FILE},
+                                                 "tests/test_x.py", "patch", instruction_style="issue")
+    assert len(calls) == 1 and calls[0].startswith("tests-loosen-x-")   # one edit-only call; the second flag removes
     assert "test_a" not in tests["tests/test_x.py"] and "def test_b" in tests["tests/test_x.py"]
     assert dropped[-1]["asserts"] == "whole test removed"
+
+
+def test_issue_loop_removes_when_the_edit_adds_tests(monkeypatch):
+    grown = FILE + "\n\ndef test_new():\n    assert 1\n"
+    replies = iter([{"verdict": "revise", "gaps": [GAP]}, {"verdict": "ok", "gaps": []}])
+    _loop_env(monkeypatch, replies, f"=== FILE: tests/test_x.py ===\n{grown}=== END ===\n")
+    *_, tests = syn._instruction_loop({"id": "x", "title": "t", "summary": "s"}, {"contract": "c"}, None,
+                                      {"PROJECT": "p", "PACKAGE": "pkg"}, {}, {"tests/test_x.py": FILE},
+                                      "tests/test_x.py", "patch", instruction_style="issue")
+    assert syn._test_names(tests["tests/test_x.py"]) == {"test_b"}
+
+
+def test_issue_review_ignores_entries_marked_as_pinned(monkeypatch):
+    reply = json.dumps({"verdict": "revise", "gaps": [{"test": "test_a", "asserts": "x", "is_gap": False, "resolution": "drop"}]})
+    monkeypatch.setattr(syn, "_call", lambda *a, **k: reply)
+    tests = {"tests/test_x.py": FILE}
+    assert syn.review("DESC", tests, "x", 0, style="issue")["verdict"] == "ok"
+    assert syn.review("DESC", tests, "x", 0)["verdict"] == "revise"      # the default review is unchanged

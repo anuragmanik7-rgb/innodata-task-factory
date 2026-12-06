@@ -464,6 +464,11 @@ def review(instruction: str, tests: dict[str, str], cand_id: str, n: int, style:
                 "tests_sha256": digest}
     data["tests_sha256"] = digest
     data.setdefault("gaps", [])
+    if issue:  # the issue-style reviewer marks entries it lists but judges pinned after all; they are not gaps
+        ignored = [g for g in data["gaps"] if isinstance(g, dict) and g.get("is_gap") is False]
+        if ignored:
+            data["listed_but_pinned"] = ignored
+            data["gaps"] = [g for g in data["gaps"] if g not in ignored]
     for gap in data["gaps"]:
         # A "describe" whose suggested sentence would itself dictate the implementation (placement, signature position,
         # import policy, formula, regex) cannot go into a feature request: the assertion is dropped instead.
@@ -553,6 +558,56 @@ def check_reviewed(reviews: list[dict], tests: dict[str, str]) -> None:
             f"packaged sha256 {tests_digest(tests)})")
 
 
+def _gap_test_name(gap: dict) -> str:
+    return str(gap.get("test", "")).split("[")[0].split("::")[-1].strip()
+
+
+def _test_names(source: str) -> set[str]:
+    return {n.name for n in ast.parse(source).body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and n.name.startswith("test")}
+
+
+def _issue_drop(cand, facts, state, tests, test_path, patch, drop, flagged_before: set[str], last_rounds: bool):
+    """Opt-in issue style only: resolve "drop" gaps without regenerating the test file.
+
+    A test flagged for the first time is loosened by an edit-only model call (it sees the file and the reviewer's
+    list, not the contract, and may not add or rename tests). A test flagged again, or any flagged test in the last
+    rounds, or a test whose loosening is unusable (new test names, lint findings, failing with the reference
+    solution), is removed deterministically. So every round shrinks or loosens the file and the loop ends."""
+    log: list[dict] = []
+    source = tests[test_path]
+    names = {_gap_test_name(g) for g in drop} & _test_names(source)
+    repeat = set(names) if last_rounds else {name for name in names if name in flagged_before}
+    flagged_before |= names
+    first = [g for g in drop if _gap_test_name(g) in names - repeat]
+    if first:
+        wanted = "\n".join(f"- {g.get('test')}: {g.get('asserts')} ({g.get('suggestion', 'remove or loosen')})" for g in first)
+        user = mine.prompt("tests_loosen", PROJECT=facts["PROJECT"], GAPS=wanted, TEST_PATH=test_path, TESTS=source)
+        usable = False
+        try:
+            _, files = parse_blocks(_call(f"tests-loosen-{cand['id']}-{_h(wanted + source)}", user, max_tokens=24000))
+            looser = files.get(test_path, "")
+            usable = (bool(looser) and looser != source and _test_names(looser) <= _test_names(source)
+                      and not lint.tautologies(looser) and not lint.implementation_pins(looser, facts["PACKAGE"])
+                      and feature_tests_pass(state, patch, {test_path: looser}, test_path))
+        except (Rejected, SyntaxError, ValueError):
+            usable = False
+        if usable:
+            source = looser
+            log += [{"test": g.get("test"), "asserts": g.get("asserts")} for g in first]
+        else:
+            repeat |= {_gap_test_name(g) for g in first}
+    if repeat:
+        shorter, removed = lint.remove_test_functions(source, repeat)
+        if removed:
+            if len(_test_names(shorter)) < MIN_TEST_FUNCTIONS or not feature_tests_pass(state, patch, {test_path: shorter}, test_path):
+                raise Rejected("after removing the tests the description does not pin, too few feature tests are left")
+            source = shorter
+            log += [{"test": name, "asserts": "whole test removed",
+                     "why": "the description does not pin it and loosening it was not possible or not enough"} for name in removed]
+    return {test_path: source}, log
+
+
 def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch, instruction_style: str = "spec"):
     issue = instruction_style == "issue"
     target_chars, max_chars = (ISSUE_TARGET_CHARS, ISSUE_MAX_CHARS) if issue else (INSTRUCTION_TARGET_CHARS, INSTRUCTION_MAX_CHARS)
@@ -596,24 +651,12 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
         drop = [g for g in gaps if str(g.get("resolution", "describe")).lower() == "drop"]
         describe = [g for g in gaps if g not in drop]
         if issue and drop:
-            # Opt-in issue style only: a test that is flagged again after it was already loosened once is removed
-            # deterministically (no model call), so the loop makes progress instead of re-negotiating the same test.
-            names = {str(g.get("test", "")).split("[")[0].split("::")[-1].strip() for g in drop}
-            repeat = {name for name in names if name in flagged_before}
-            flagged_before |= names
-            if repeat:
-                try:
-                    shorter, removed = lint.remove_test_functions(tests[test_path], repeat)
-                except SyntaxError:
-                    removed = []
-                if removed and feature_tests_pass(state, patch, {test_path: shorter}, test_path):
-                    tests = {test_path: shorter}
-                    dropped_assertions += [{"test": name, "asserts": "whole test removed",
-                                            "why": "flagged again by the fairness review after it had been loosened once"}
-                                           for name in removed]
-                    drop = [g for g in drop if str(g.get("test", "")).split("[")[0].split("::")[-1].strip() not in removed]
-                    if not drop and not describe:
-                        continue  # only the tests changed; review again
+            tests, removed_log = _issue_drop(cand, facts, state, tests, test_path, patch, drop, flagged_before,
+                                             last_rounds=n >= max_rounds - 2)
+            dropped_assertions += removed_log
+            drop = []
+            if not describe:
+                continue  # only the tests changed; review again
         if drop:
             # An incidental or implementation detail does not belong in a feature request: loosen or remove the assertion
             # instead, and keep the change only if the tests still pass with the reference solution.
