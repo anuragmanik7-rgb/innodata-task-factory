@@ -5,7 +5,16 @@ strict replay (`TFACTORY_LLM_MODE=replay`, no fallback), no API key. Run one aft
 
 ## Current task set (tag `tasks-click-8.5.1-r6`): files without a set label
 
-The container check (`scripts/verify-fresh-clone.ps1 -Docker`) is run on a clone of the commit tagged `tasks-click-8.5.1-r6`. Its result files and this section are added in the commit that follows the tagged one, which changes documents and evidence only.
+| Files | Check | Clone of | Result |
+|---|---|---|---|
+| `verify-container-windows.json`, `.log` | `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all` with the six `--exclude` ids and `--issue-style usage-error-hints`) | `5086366` | PASS, 48 minutes |
+
+Five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task folders byte-identical, the same 194
+model requests in the same order (194 exact cache hits), no changed test lists, offline or mutation results. The run
+options were read by the script from the committed `evidence/run-summary.json`; the script first ran
+`scripts/preflight.py`, which passed. Only the container mode on the Windows host was run for r6; the native mode,
+the Git Bash mode and a Linux host were not. These result files and this section were added in the commit after the
+tagged one, which changes documents and evidence only.
 
 ## Previous task set (tag `tasks-click-8.5.1-r5`): files labelled `-r5` (they had no label until round 6)
 

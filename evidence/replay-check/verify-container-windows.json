@@ -1,0 +1,24 @@
+{
+    "result":  "PASS",
+    "mode":  "container (scripts/docker-run.ps1 all)",
+    "repository_head":  "5086366bd07b79c68cacc20d7105da59508253fe",
+    "pipeline_exit_code":  0,
+    "minutes":  48,
+    "checks":  {
+                   "five tasks built":  true,
+                   "nop 0.0 and oracle 1.0 for every task":  true,
+                   "no live model call":  true,
+                   "zero replay fallbacks":  true,
+                   "tasks/ byte-identical to the committed folders":  true,
+                   "same model request sequence as the recorded run":  true
+               },
+    "changed_task_files":  [
+
+                           ],
+    "changed_evidence_results":  [
+
+                                 ],
+    "exact_cache_hits":  194,
+    "replay_fallbacks":  0,
+    "host":  "Microsoft Windows NT 10.0.26300.0, PowerShell 5.1.26100.9818, linux/amd64 Docker 29.10.1"
+}

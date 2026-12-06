@@ -67,7 +67,7 @@ steps and what each check proves: `docs/PORTABILITY.md`.
 It takes 40 to 65 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
 close other heavy programs. The scripts repeat the committed run's own options (six `--exclude` ids and
 `--issue-style usage-error-hints`, read from `evidence/run-summary.json`). Our run for this task set (r6), on the
-Windows machine that produced it: see `evidence/replay-check/README.md` for the container check at the tagged commit. The r5 set passed in the container (40.2 minutes); the r4 set also
+Windows machine that produced it: the container check ran PASS in 48 minutes on a clone of `5086366` (tag `tasks-click-8.5.1-r6`): five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task folders byte-identical, the same 194 model requests in the same order (194 exact cache hits) (`evidence/replay-check/README.md`). The r5 set passed in the container (40.2 minutes); the r4 set also
 passed natively and with `verify-fresh-clone.sh --docker` under Git Bash. No native Linux or macOS host was tried; a GitHub Actions workflow for
 Linux is prepared (`.github/workflows/verify-fresh-clone.yml`) but has not run (`docs/TECHNICAL.md`, section 9;
 `evidence/replay-check/`).

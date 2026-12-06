@@ -400,7 +400,7 @@ after that change.)
 
 ### Repeatability checks
 
-**Current set (r6).** The strict fresh-clone check in the container (`scripts/verify-fresh-clone.ps1 -Docker`, which repeats the committed run options) is run at the commit tagged `tasks-click-8.5.1-r6`; its result is recorded in `evidence/replay-check/README.md` and `verify-container-windows.json`.
+**Current set (r6).** The strict fresh-clone check in the container (`scripts/verify-fresh-clone.ps1 -Docker`, which repeats the committed run options) ran PASS in 48 minutes on a clone of `5086366` (tag `tasks-click-8.5.1-r6`): five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task folders byte-identical, the same 194 model requests in the same order (194 exact cache hits); result in `evidence/replay-check/verify-container-windows.json`. The commit after the tagged one adds only this result and document text.
 
 **Previous set (r5).** One strict fresh-clone check at commit `efe01d4` (the commit tagged `tasks-click-8.5.1-r5`):
 `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all --exclude prompt-choice-menu`) on the same
