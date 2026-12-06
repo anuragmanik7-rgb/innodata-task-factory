@@ -74,7 +74,8 @@ def cmd_build(args) -> int:
     state = json.loads((run / "state.json").read_text(encoding="utf-8"))
     cands = json.loads((run / "candidates.json").read_text(encoding="utf-8"))["accepted"]
     cand = next(c for c in cands if c["id"] == args.id)
-    result = orchestrate.build_one(cand, state, Path(args.repo), run, Path(args.out))
+    result = orchestrate.build_one(cand, state, Path(args.repo), run, Path(args.out),
+                                   instruction_style="issue" if args.issue_style else "spec")
     print(json.dumps(result, indent=1))
     _print_llm_sources()
     return 0
@@ -90,7 +91,7 @@ def cmd_run(args) -> int:
     from .stages import orchestrate
 
     summary = orchestrate.run(Path(args.repo), _run_dir(args), Path(args.out), count=args.count,
-                              exclude=args.exclude or ())
+                              exclude=args.exclude or (), issue_style=args.issue_style or ())
     print(json.dumps({"built": [b["id"] for b in summary["built"]], "llm_this_run": summary["llm_this_run"]}, indent=1))
     return 0 if len(summary["built"]) >= args.count else 1
 
@@ -166,6 +167,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", required=True)
     p.add_argument("--id", required=True)
     p.add_argument("--out", default="tasks")
+    p.add_argument("--issue-style", action="store_true",
+                   help="opt-in: write the description like an issue a user would open (shorter; see docs/TECHNICAL.md)")
     p.set_defaults(fn=cmd_build)
 
     p = sub.add_parser("run", help="mine -> select -> build + validate until --count tasks pass")
@@ -175,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--exclude", action="append", metavar="ID",
                    help="rule out a candidate id before the gate (repeatable; recorded in the run summary and the "
                         "selection evidence)")
+    p.add_argument("--issue-style", action="append", metavar="ID",
+                   help="opt-in, repeatable: if this candidate is built, write its description like an issue a user "
+                        "would open (shorter, fewer enumerated rules); recorded in the run summary")
     p.set_defaults(fn=cmd_run)
 
     p = sub.add_parser("offline-check", help="run a task's feature tests with Docker networking disabled")

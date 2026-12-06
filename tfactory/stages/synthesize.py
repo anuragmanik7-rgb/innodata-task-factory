@@ -29,6 +29,13 @@ MAX_REVIEW_ROUNDS = 3
 MAX_TEST_ATTEMPTS = 3
 INSTRUCTION_TARGET_CHARS = 4000  # a feature request, not a transcript of the tests
 INSTRUCTION_MAX_CHARS = 6500
+# Opt-in "issue" style (`tfactory run --issue-style ID`, `tfactory build --issue-style`): the description is written like
+# an issue a user of the library would open (shorter, first person, no exhaustive rule list), and the fairness review
+# prefers loosening a test over growing the description. Never active by default: the default requests are unchanged.
+ISSUE_TARGET_CHARS = 2200
+ISSUE_MAX_CHARS = 3600
+ISSUE_MAX_REVIEW_ROUNDS = 5
+INSTRUCTION_STYLES = ("spec", "issue")
 MIN_FEATURE_TESTS = 8  # collected test items (parametrized cases count one each)
 MIN_TEST_FUNCTIONS = 6  # distinct test functions in the generated file
 # The candidate fields the later stages see (an explicit list, so extra bookkeeping never changes a prompt).
@@ -433,19 +440,25 @@ def review_patch(contract: str, patch: str, cand_id: str, n: int, facts: dict) -
     return data
 
 
-def write_instruction(cand: dict, contract: str, facts: dict, feedback: str = "") -> str:
+def write_instruction(cand: dict, contract: str, facts: dict, feedback: str = "", style: str = "spec") -> str:
     """The description is written from the contract alone; the tests are never shown to the writer."""
+    if style == "issue":  # opt-in; its own prompt file and step label, so the default request is untouched
+        user = mine.prompt("instruction_issue", PROJECT=facts["PROJECT"], CONTRACT=contract, FEEDBACK=feedback,
+                           TARGET_CHARS=str(ISSUE_TARGET_CHARS), MAX_CHARS=str(ISSUE_MAX_CHARS))
+        text = _call(f"instruction-issue-{cand['id']}-{_h(feedback)}", user, max_tokens=12000)
+        return _strip_fence(text.strip()) + "\n"
     user = mine.prompt("instruction", PROJECT=facts["PROJECT"], CONTRACT=contract, FEEDBACK=feedback,
                        TARGET_CHARS=str(INSTRUCTION_TARGET_CHARS), MAX_CHARS=str(INSTRUCTION_MAX_CHARS))
     text = _call(f"instruction-{cand['id']}-{_h(feedback)}", user, max_tokens=12000)
     return _strip_fence(text.strip()) + "\n"
 
 
-def review(instruction: str, tests: dict[str, str], cand_id: str, n: int) -> dict:
-    user = mine.prompt("review", INSTRUCTION=instruction, TESTS="\n\n".join(tests.values()))
+def review(instruction: str, tests: dict[str, str], cand_id: str, n: int, style: str = "spec") -> dict:
+    issue = style == "issue"
+    user = mine.prompt("review_issue" if issue else "review", INSTRUCTION=instruction, TESTS="\n\n".join(tests.values()))
     digest = tests_digest(tests)  # recorded with the verdict, not sent: the request (and so the cache key) is unchanged
     try:
-        data = llm.extract_json(_call(f"review-{cand_id}-{n}", user, max_tokens=10000))
+        data = llm.extract_json(_call(f"review-issue-{cand_id}-{n}" if issue else f"review-{cand_id}-{n}", user, max_tokens=10000))
     except (ValueError, json.JSONDecodeError):
         return {"verdict": "revise", "gaps": [{"test": "?", "asserts": "?", "missing_or_conflicting": "reviewer reply was not valid JSON"}],
                 "tests_sha256": digest}
@@ -478,7 +491,10 @@ def _patch_stats(patch: str) -> dict:
             "source_changed_lines": sum(src.values())}
 
 
-def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_passing: set[str]) -> dict:
+def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_passing: set[str],
+               instruction_style: str = "spec") -> dict:
+    if instruction_style not in INSTRUCTION_STYLES:
+        raise ValueError(f"unknown instruction style {instruction_style!r}")
     view = RepoView(repo, state["commit"])
     facts = project_facts(view, state)
     cand = {**cand, "title": _ascii(cand["title"]), "summary": _ascii(cand["summary"])}
@@ -500,14 +516,17 @@ def synthesize(cand: dict, state: dict, repo: Path, evidence: Path, baseline_pas
     with progress.stage("instruction + fairness review", f"up to {MAX_REVIEW_ROUNDS} revisions"):
         # `tests` comes back too: the loop loosens or removes assertions that the description will not state, and the
         # package must contain exactly the tests that the fairness review finally accepted.
-        instruction, reviews, dropped, lint_log, tests = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+        instruction, reviews, dropped, lint_log, tests = _instruction_loop(
+            cand, contract, view, facts, state, tests, test_path, patch, instruction_style=instruction_style)
     check_reviewed(reviews, tests)
 
     (evidence / "review.json").write_text(json.dumps(reviews, indent=1), encoding="utf-8")
     (evidence / "synthesis.json").write_text(
         json.dumps({"candidate": cand["id"], "rounds": rounds, "strengthening": strengthening,
                     "assertions_dropped_as_unpinned": dropped, "instruction_lint": lint_log,
-                    "instruction_chars": len(instruction), "patch": _patch_stats(patch)}, indent=1),
+                    "instruction_chars": len(instruction), "patch": _patch_stats(patch),
+                    # only present for the opt-in style, so the evidence of a default build is unchanged
+                    **({"instruction_style": instruction_style} if instruction_style != "spec" else {})}, indent=1),
         encoding="utf-8")
     return {
         "id": cand["id"],
@@ -534,12 +553,15 @@ def check_reviewed(reviews: list[dict], tests: dict[str, str]) -> None:
             f"packaged sha256 {tests_digest(tests)})")
 
 
-def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch):
-    instruction = write_instruction(cand, contract["contract"], facts)
+def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch, instruction_style: str = "spec"):
+    issue = instruction_style == "issue"
+    target_chars, max_chars = (ISSUE_TARGET_CHARS, ISSUE_MAX_CHARS) if issue else (INSTRUCTION_TARGET_CHARS, INSTRUCTION_MAX_CHARS)
+    max_rounds = ISSUE_MAX_REVIEW_ROUNDS if issue else MAX_REVIEW_ROUNDS
+    instruction = write_instruction(cand, contract["contract"], facts, style=instruction_style)
     reviews: list[dict] = []
     dropped_assertions: list[dict] = []
     lint_log: list[dict] = []
-    for n in range(MAX_REVIEW_ROUNDS + 1):
+    for n in range(max_rounds + 1):
         leak = None
         try:
             package.check_spec({
@@ -553,10 +575,10 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
         if not leak and style:
             leak = ("the description reads like an implementation spec or a test list in these places:\n- " + "\n- ".join(style)
                     + "\nRewrite those parts as user-visible behaviour (what a user calls and observes), or remove them.")
-        if not leak and len(instruction) > INSTRUCTION_MAX_CHARS:
-            leak = (f"the description is {len(instruction)} characters; it must stay under {INSTRUCTION_MAX_CHARS} (aim for "
-                    f"{INSTRUCTION_TARGET_CHARS}). Remove lists of scenarios and detail a maintainer would not write.")
-        verdict = review(instruction, tests, cand["id"], n) if not leak else {"verdict": "revise", "gaps": [], "leak": leak}
+        if not leak and len(instruction) > max_chars:
+            leak = (f"the description is {len(instruction)} characters; it must stay under {max_chars} (aim for "
+                    f"{target_chars}). Remove lists of scenarios and detail a maintainer would not write.")
+        verdict = (review(instruction, tests, cand["id"], n, style=instruction_style) if issue else review(instruction, tests, cand["id"], n)) if not leak else {"verdict": "revise", "gaps": [], "leak": leak}
         if not leak:
             # Deterministic check after the model review: an exception type the description never names cannot be
             # expected by a test (it is added to the reviewer's gaps and resolved the same way).
@@ -566,7 +588,7 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
         reviews.append(verdict)
         if verdict["verdict"] == "ok":
             return instruction, reviews, dropped_assertions, lint_log, tests
-        if n == MAX_REVIEW_ROUNDS:
+        if n == max_rounds:
             raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
                            + (leak or json.dumps(verdict["gaps"])[:300]))
         gaps = verdict["gaps"]
@@ -604,7 +626,8 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
             cand, contract["contract"], facts,
             feedback="A reviewer found problems with your previous description:\n" + problems
             + "\nFix each one with one short, precise sentence or bullet stated as user-visible behaviour (do not list test "
-            + f"scenarios, do not say where code goes) and keep the description under {INSTRUCTION_TARGET_CHARS} characters. "
+            + f"scenarios, do not say where code goes) and keep the description under {target_chars} characters. "
             + "Keep everything else. Previous description:\n" + instruction,
+            style=instruction_style,
         )
     raise Rejected("instruction loop ended without a verdict")  # pragma: no cover

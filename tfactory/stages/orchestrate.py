@@ -27,8 +27,11 @@ def _ledger_lines() -> list[dict]:
     return [json.loads(line) for line in llm.LEDGER.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Path) -> dict:
-    """Candidate -> validated task folder. Raises on any failure; nothing is patched by hand."""
+def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Path,
+              instruction_style: str = "spec") -> dict:
+    """Candidate -> validated task folder. Raises on any failure; nothing is patched by hand.
+
+    `instruction_style="issue"` is the opt-in description style (see synthesize.py); the default is unchanged."""
     baseline = set(json.loads((run_dir / "baseline_passing.json").read_text(encoding="utf-8")))
     evidence = config.ROOT / "evidence" / cand["id"]
     task_dir = tasks_root / f"{state['repo_name']}-{state['commit'][:7]}" / cand["id"]
@@ -37,7 +40,10 @@ def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Pa
     for stale in (evidence, config.ROOT / "out" / cand["id"]):  # a rebuild starts from clean evidence
         shutil.rmtree(stale, ignore_errors=True)
 
-    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+    if instruction_style == "spec":
+        spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+    else:
+        spec = synthesize.synthesize(cand, state, repo, evidence, baseline, instruction_style=instruction_style)
     specs_dir = config.ROOT / "specs" / "generated"
     specs_dir.mkdir(parents=True, exist_ok=True)
     (specs_dir / f"{cand['id']}.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
@@ -73,15 +79,20 @@ def build_one(cand: dict, state: dict, repo: Path, run_dir: Path, tasks_root: Pa
         "patch": synthesis.get("patch"), "instruction_chars": synthesis.get("instruction_chars"),
         "solver_rounds": len(synthesis.get("rounds", [])),
         "llm_cost_usd": round(llm.spent_usd() - spent0, 4), "seconds": round(time.time() - t0),
+        **({"instruction_style": instruction_style} if instruction_style != "spec" else {}),
     }
 
 
 def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count: int = 16,
-        exclude: tuple[str, ...] | list[str] = ()) -> dict:
+        exclude: tuple[str, ...] | list[str] = (), issue_style: tuple[str, ...] | list[str] = ()) -> dict:
     """`exclude`: candidate ids the operator rules out before the gate (`tfactory run --exclude ID`). Empty by default,
     and then the run is exactly the same as without the option. Every exclusion is recorded in the selection evidence
-    and in the run summary (`options`)."""
+    and in the run summary (`options`).
+
+    `issue_style`: candidate ids whose description is written in the opt-in issue style (`--issue-style ID`), if they
+    are built. Empty by default; recorded in the run summary (`options`) and in the selection decision."""
     exclude = tuple(exclude)
+    issue_style = tuple(issue_style)
     state = _state(run_dir)
     view = RepoView(repo, state["commit"])
     facts = project_facts(view, state)
@@ -163,7 +174,11 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
             progress.log(f"[{len(built) + 1}/{count}] building {cand['id']} ({cand['axis']}, {cand.get('change_kind')}, "
                          f"{cand.get('difficulty')})")
             try:
-                result = build_one(cand, state, repo, run_dir, tasks_root)
+                if cand["id"] in issue_style:
+                    decision["instruction_style"] = "issue (operator option --issue-style)"
+                    result = build_one(cand, state, repo, run_dir, tasks_root, instruction_style="issue")
+                else:
+                    result = build_one(cand, state, repo, run_dir, tasks_root)
             except (llm.ReplayMiss, llm.BudgetExceeded, synthesize.PackagingMismatch):
                 save_stage_evidence()
                 raise  # not a property of the candidate (or a pipeline defect): stop the run instead of moving on
@@ -219,7 +234,8 @@ def run(repo: Path, run_dir: Path, tasks_root: Path, count: int = 5, mine_count:
 
     calls = _ledger_lines()[ledger_start:]
     summary = {
-        "commit": state["commit"], "requested": count, "options": {"count": count, "exclude": list(exclude)},
+        "commit": state["commit"], "requested": count, "options": {"count": count, "exclude": list(exclude),
+                                                                   **({"issue_style": list(issue_style)} if issue_style else {})},
         "built": built, "log": log,
         "diversity": select.diversity_report(accepted, decisions, facts),
         "llm_this_run": {

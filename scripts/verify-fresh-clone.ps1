@@ -60,6 +60,7 @@ try {
     $committedSummary = git show 'HEAD:evidence/run-summary.json' | Out-String | ConvertFrom-Json
     $runOptions = ''
     if ($committedSummary.options) { foreach ($x in @($committedSummary.options.exclude)) { if ($x) { $runOptions += " --exclude $x" } } }
+    if ($committedSummary.options) { foreach ($x in @($committedSummary.options.issue_style)) { if ($x) { $runOptions += " --issue-style $x" } } }
     Say "run options of the committed run:$(if ($runOptions) { $runOptions } else { ' none' })"
     if ($Docker) {
         $env:CLICK_SRC = $click

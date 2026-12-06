@@ -51,6 +51,8 @@ import json, sys
 s = json.load(open(sys.argv[1], encoding="utf-8"))
 for x in (s.get("options") or {}).get("exclude") or []:
     print("--exclude"); print(x)
+for x in (s.get("options") or {}).get("issue_style") or []:
+    print("--issue-style"); print(x)
 ' "$WORK/committed-summary.json" | tr -d '\r')
 say "run options of the committed run: ${RUN_OPTS[*]:-none}"
 if [ "$MODE" = docker ]; then
