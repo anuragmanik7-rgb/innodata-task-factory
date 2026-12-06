@@ -11,8 +11,8 @@ code that meets it.
 |---|---|---|
 | Claude Sonnet 5.5 (Anthropic API) | `claude-sonnet-5-5`, via the `anthropic` Python SDK | the pipeline's only generative model: candidate mining, ranking, the selection gate's novelty and mechanic checks, interface contracts, tests, reference patches, patch review, task descriptions, fairness review, mutant triage |
 | Claude Code (CLI, installed by Harbor in the task container) with Claude Sonnet 5.5 and with Claude Haiku 5.5 | Harbor agent `claude-code`, models `anthropic/claude-sonnet-5-5` and `anthropic/claude-haiku-5-5` | the solver agent runs on finished tasks for evidence (`tfactory agent-run`, `evidence/agent-runs/`); not part of task generation |
-| Claude Code (desktop app) with Claude Sonnet 5.5 and Claude Opus 5.5 | n/a | used by the team to write the pipeline's source code and these documents, and (Opus) as an independent review agent that scored the submission against the guide's criteria; not part of the pipeline at run time |
-| ffmpeg | 9.0.1 | screen-recording and assembling the walkthrough video (`demo-video/tools/`); not part of the pipeline |
+| Claude Code (desktop app) with Claude Sonnet 5.5, Claude Opus 5.5 and Claude Fable 5.2 | n/a | used by the team to write the pipeline's source code and these documents (Fable 5.2 wrote the round-6 changes: the `--issue-style` option and `docs/PRIOR_ART.md`), and (Opus) as independent review agents that scored the submission against the guide's criteria; not part of the pipeline at run time |
+| ffmpeg | 9.0.1 | screen-recording and assembling the walkthrough videos (`demo-video/tools/`); not part of the pipeline |
 | Harbor | 0.25.0 | `harbor lint`, the `nop` / `oracle` validation runs, the solver agent runs |
 | Docker Desktop (WSL2 backend) | engine running locally | task environments, verifier images, every test and mutation run |
 | Python | 3.12 inside the task images (`python:3.12-slim`); 3.11+ for the pipeline (developed on 3.14) | |
@@ -20,8 +20,7 @@ code that meets it.
 | Git | any recent | reading the starter repository, producing real `git diff` patches |
 | Starter repository | pallets/click 8.5.1, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`, BSD-3-Clause | the code base the tasks are built on |
 
-The pipeline itself uses no other model. No image, video or voice generation is used anywhere (the video has captions, no
-voice). No server-side model fallback is configured: every call is made to the model named above. The prohibited stacks
+The pipeline itself uses no other model. No image or video generation is used anywhere. No server-side model fallback is configured: every call is made to the model named above. The prohibited stacks
 named in the guide (Django, Flask, FastAPI, React, Java, Kotlin) are not used in anything we wrote: the pipeline, the task
 packages or the report (a static HTML page written with the standard library). `requirements-tested.txt` lists
 `fastapi` only because Harbor, which the guide makes mandatory, depends on it; no code in this repository imports it.
@@ -127,7 +126,10 @@ time (`tfactory/repo.py`, `project_facts`). A unit test scans the code and promp
 * `fail_to_pass.json` and `pass_to_pass.json` are derived inside the pinned verifier image from three runs on the base
   commit and three runs with the reference solution; a test is listed only if its outcome is the same in every run. Any
   existing test that passes on the base but not with the solution aborts packaging. Tests in the new file that already
-  pass before the change (guards for unchanged behaviour) go to `pass_to_pass`.
+  pass before the change go to `pass_to_pass`. Most are guards for unchanged behaviour, but not all: seven
+  `test_validation_errors[...]` cases of `usage-error-hints` check the validation of the new `error_map` argument and
+  pass on the base commit only because an unknown keyword already raises `TypeError` there. They are feature tests
+  filed as regressions, so an agent that accepts `error_map` without validating it gets 0.0, not partial credit.
 * Reward (`tests/grade.py`): any `pass_to_pass` test not passing gives 0.0; all `fail_to_pass` tests passing gives 1.0;
   otherwise the share of `fail_to_pass` tests that pass. An environmental crash writes no reward.
 * Before the tests run, `tests/test.sh` restores the existing tests and every tracked `conftest.py`, pytest / tox /
@@ -237,8 +239,11 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
   five in the past (issues 257, 1063, 386). The features are new to click, not new to the ecosystem.
 * **Known defects in generated files, left as generated** (`docs/MANUAL_FIXES.md`, round 6): the reference solution
   of `config-file-source` needs `tomllib` (Python 3.11+) while click 8.5.1 supports 3.10; the description of
-  `mutually-exclusive-group` names `ctx.get_parameter_source`, an implementation hint; two loosened tests of
-  `usage-error-hints` assert less than their names say.
+  `mutually-exclusive-group` names `ctx.get_parameter_source`, an implementation hint; four tests of
+  `usage-error-hints` assert less than their names say (`test_exit_code_zero_and_large`,
+  `test_error_handlers_is_copy_and_ordered`, `test_cleanups_run_before_message_with_original_exception`,
+  `test_validation_errors`), and seven of its validation cases sit in `pass_to_pass` although they test the new feature
+  (details in `docs/MANUAL_FIXES.md`).
 * **Portability.** The verify scripts run a preflight (`scripts/preflight.py`) that checks Python 3.11+, the pinned
   click clone including origin/main, a reachable Docker daemon with Linux containers and compose, the socket, paths
   and disk, and stops with a stated fix. Every recorded run used one Windows 11 host with Docker Desktop. Linux and
@@ -319,11 +324,14 @@ after that change.)
   passes with Docker networking disabled (`evidence/<task>/offline.json`). After the tasks were committed, the
   organizers' two commands were run again on the committed folders, one at a time, into a fresh output folder
   (`scripts/validate-committed.sh` at commit `5eda65e`; `evidence/final-check/summary.json` and `validate.log`): nop 0.0
-  and oracle 1.0 for all five (r4 folders). That after-commit re-run covers three of the current tasks
-  (`mutually-exclusive-group`, `path-extensions`, `runner-assert-helpers`); `config-file-source` (r5) and
-  `usage-error-hints` (r6) have the in-run results (lint clean, nop 0.0, oracle 1.0 with the judges' commands, offline
-  pass, test lists from three base and three reference runs, mutation testing) and the fresh-clone replay of their
-  round, which runs nop and oracle again.
+  and oracle 1.0 for all five (r4 folders). That run covers three of the current tasks (`mutually-exclusive-group`,
+  `path-extensions`, `runner-assert-helpers`). The two newer tasks were checked the same way afterwards, with the
+  same script naming the task ids and another output folder (`TFACTORY_FINAL_CHECK_DIR=evidence/final-check-r6
+  scripts/validate-committed.sh usage-error-hints config-file-source`; `evidence/final-check-r6/summary.json` and
+  `validate.log`, repository HEAD `954869a`, 2026-12-06): nop 0.0 and oracle 1.0 for both. So all five current task
+  folders have an after-commit nop and oracle run. (The first folder is named for the r4 run and is left as it was
+  recorded; the three older tasks' folders are byte-identical since.) The fresh-clone replay of the r6 round runs nop
+  and oracle again as part of the rebuild.
 * **Variation.** Five feature areas (option behaviour, error reporting, parameter types, testing support, file and
   environment handling) and five change kinds (new decorator, behaviour change, parsing rule, testing support,
   integration); three tasks extend three different existing classes

@@ -1,0 +1,35 @@
+1
+00:00:02,800 --> 00:00:11,484
+This is T-factory. It reads the click library at one pinned release, and builds five checked feature tasks for testing AI coding agents.
+
+2
+00:00:12,984 --> 00:00:18,325
+It mines feature ideas from the code, and a selection gate keeps the five tasks different from each other.
+
+3
+00:00:19,825 --> 00:00:28,184
+Each task is built contract first. Then come the tests, a real reference solution, repaired in Docker, and a plain feature-request description.
+
+4
+00:00:29,684 --> 00:00:38,508
+Next, the organizers' own Harbor checks. An agent that changes nothing scores zero. The reference solution scores one, on all five tasks.
+
+5
+00:00:40,008 --> 00:00:49,900
+The tests are tested too. The tool breaks the solution on purpose, one small edit at a time. Three hundred fifty-five of three hundred eighty-two broken versions were caught.
+
+6
+00:00:51,400 --> 00:00:59,991
+A real agent, Claude Code with Claude Sonnet five point five, solved all five on its first try. That shows the tasks are fair, not that they are hard.
+
+7
+00:01:01,491 --> 00:01:10,361
+A candidate that fails a check is replaced automatically, never fixed by hand, and the reason is kept. Thirteen candidates were tried in full, and five shipped.
+
+8
+00:01:11,861 --> 00:01:30,669
+It re-runs with no API key. A strict replay from a fresh clone matched one hundred ninety-four of one hundred ninety-four recorded model requests, and rebuilt the same task folders, in a container on one Windows machine. One full run costs about ten dollars of model calls: about two dollars per finished task.
+
+9
+00:01:32,169 --> 00:01:43,222
+Limits, stated plainly. One model family generates and reviews. Difficulty is not measured. No native Linux or macOS host was tried. And no task file was edited by hand.

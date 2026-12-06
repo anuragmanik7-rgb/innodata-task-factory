@@ -1,0 +1,105 @@
+[validate] repository HEAD 954869a7d36cae5e0660725ec50f1c1ea7ab0f23; output folder out/final-check-20261206-194351; 0.25.0
+[validate] harbor run -p tasks/click-cf19179/usage-error-hints -a nop -k 1 -o out/final-check-20261206-194351/usage-error-hints/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:02:10 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 10s
+Results written to 
+out\final-check-20261206-194351\usage-error-hints\nop\2026-12-06__19-43-57\resu
+lt.json
+Inspect results by running `harbor view 
+out\final-check-20261206-194351\usage-error-hints\nop`
+Share results by running `harbor upload 
+out\final-check-20261206-194351\usage-error-hints\nop\2026-12-06__19-43-57`
+
+[validate] usage-error-hints nop: exit 0, reward 0.0, 149s
+[validate] harbor run -p tasks/click-cf19179/usage-error-hints -a oracle -k 1 -o out/final-check-20261206-194351/usage-error-hints/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:02:01 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 1s
+Results written to 
+out\final-check-20261206-194351\usage-error-hints\oracle\2026-12-06__19-46-28\r
+esult.json
+Inspect results by running `harbor view 
+out\final-check-20261206-194351\usage-error-hints\oracle`
+Share results by running `harbor upload 
+out\final-check-20261206-194351\usage-error-hints\oracle\2026-12-06__19-46-28`
+
+[validate] usage-error-hints oracle: exit 0, reward 1.0, 141s
+[validate] harbor run -p tasks/click-cf19179/config-file-source -a nop -k 1 -o out/final-check-20261206-194351/config-file-source/nop --no-delete -y
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:54 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 54s
+Results written to 
+out\final-check-20261206-194351\config-file-source\nop\2026-12-06__19-48-49\res
+ult.json
+Inspect results by running `harbor view 
+out\final-check-20261206-194351\config-file-source\nop`
+Share results by running `harbor upload 
+out\final-check-20261206-194351\config-file-source\nop\2026-12-06__19-48-49`
+
+[validate] config-file-source nop: exit 0, reward 0.0, 133s
+[validate] harbor run -p tasks/click-cf19179/config-file-source -a oracle -k 1 -o out/final-check-20261206-194351/config-file-source/oracle --no-delete -y
+  1/1 Mean: 1.000 ---------------------------------------- 0:02:05 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 5s
+Results written to 
+out\final-check-20261206-194351\config-file-source\oracle\2026-12-06__19-51-03\
+result.json
+Inspect results by running `harbor view 
+out\final-check-20261206-194351\config-file-source\oracle`
+Share results by running `harbor upload 
+out\final-check-20261206-194351\config-file-source\oracle\2026-12-06__19-51-03`
+
+[validate] config-file-source oracle: exit 0, reward 1.0, 143s

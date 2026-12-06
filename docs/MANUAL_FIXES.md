@@ -107,8 +107,14 @@ the recorded answers.
     is an existing public click API and defines observable behaviour, but it is also a strong implementation hint.
   * `usage-error-hints`: 20 of 109 mutants survive, all classified as real gaps. Eleven are message-text mutants of
     the four validation errors, a direct result of the issue style (the description gives no wording, so no test may
-    pin it); the rest are in the bookkeeping of the innermost command and in the EPIPE path. Two tests assert less
-    than their names say after loosening (`test_exit_code_zero_and_large`, `test_error_handlers_is_copy_and_ordered`).
+    pin it); the rest are in the bookkeeping of the innermost command and in the EPIPE path. Four tests assert less
+    than their names say (found by an independent review): `test_exit_code_zero_and_large` checks one exit code,
+    `test_error_handlers_is_copy_and_ordered` compares dicts, which ignores order,
+    `test_cleanups_run_before_message_with_original_exception` checks that the cleanup ran and the exit code but not the
+    order or the original exception, and `test_validation_errors` never uses its `msg` parameter. Also, seven
+    `test_validation_errors[...]` cases pass on the base commit (an unknown keyword already raises `TypeError`), so
+    the packaging step filed them as `pass_to_pass`: they are feature tests listed as regressions, and an agent that
+    accepts `error_map` without validating it gets 0.0 instead of partial credit.
 * **Ecosystem prior art** was checked by hand and written up in `docs/PRIOR_ART.md` (not part of the pipeline).
 
 ## Round 5: one task replaced by an operator exclusion (no generated file edited)

@@ -1,51 +1,51 @@
 1
-00:00:00,100 --> 00:00:15,900
+00:00:00,100 --> 00:00:13,000
 A pipeline, not hand-written tasks: it reads pallets/click 8.5.1 and builds five Harbor feature tasks, checked by the organizers' own commands.
 
 2
-00:00:15,900 --> 00:00:38,983
+00:00:13,000 --> 00:00:36,250
 prepare: the commit is pinned to its 40-character hash and the existing suite runs three times in Docker; flaky tests are dropped. (Time-lapse.)
 
 3
-00:00:38,983 --> 00:02:09,183
+00:00:36,250 --> 00:01:58,050
 mine: one model call lists feature areas and proposes candidates; any whose new names already exist upstream are dropped.
 
 4
-00:02:09,183 --> 00:02:53,283
+00:01:58,050 --> 00:02:33,350
 select: structural rules, then two model checks (behaviour-level novelty, pairwise mechanic); every decision and reason is recorded.
 
 5
-00:02:53,283 --> 00:04:04,646
+00:02:33,350 --> 00:04:30,700
 build one task end to end (time-lapse): contract, behavioural tests, reference patch repaired in Docker, mutation-guided strengthening, review.
 
 6
-00:04:04,646 --> 00:04:25,246
+00:04:30,700 --> 00:04:48,500
 The description is a feature request: motivation, examples and behaviour rules. A lint rejects placement, signature-position and test talk.
 
 7
-00:04:25,246 --> 00:05:24,979
+00:04:48,500 --> 00:05:49,333
 validate with the organizers' commands: the no-op agent scores 0.0 and the reference solution scores 1.0. (Time-lapse.)
 
 8
-00:05:24,979 --> 00:05:56,479
+00:05:49,333 --> 00:06:15,133
 Mutation testing with 14 operators, capped and sampled per operator; every survivor is listed and classified.
 
 9
-00:05:56,479 --> 00:06:28,479
+00:06:15,133 --> 00:06:38,433
 Five tasks of different change kinds and sizes, nop 0.0 and oracle 1.0 for all.
 
 10
-00:06:28,479 --> 00:07:13,379
+00:06:38,433 --> 00:07:08,433
 A real agent (Claude Code, Claude Sonnet 5.5) was run on the tasks with the same harbor command: reward 1.0 on all five, one attempt each.
 
 11
-00:07:13,379 --> 00:07:32,779
+00:07:08,433 --> 00:07:25,033
 A candidate that fails a check is replaced automatically, never hand-fixed, with its reason kept; an environment failure stops the run instead.
 
 12
-00:07:32,779 --> 00:08:12,279
-Reproducing without an API key: strict replay from a fresh clone passed natively, in the container and via Git Bash, all on one Windows host.
+00:07:25,033 --> 00:07:52,933
+Reproducing without an API key: strict replay of the committed run from a fresh clone, in the container on one Windows host: 194 of 194 model requests matched, task folders identical.
 
 13
-00:08:12,279 --> 00:08:31,379
+00:07:52,933 --> 00:08:08,933
 Limits, stated plainly. No task file was edited by hand.

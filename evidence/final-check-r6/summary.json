@@ -1,0 +1,16 @@
+{
+ "result": "PASS",
+ "repository_head": "954869a7d36cae5e0660725ec50f1c1ea7ab0f23",
+ "command": "harbor run -p tasks/click-cf19179/<task> -a <nop|oracle> -k 1 -o <fresh folder> --no-delete -y",
+ "output_folder": "out/final-check-20261206-194351",
+ "rewards": {
+  "usage-error-hints": {
+   "nop": 0.0,
+   "oracle": 1.0
+  },
+  "config-file-source": {
+   "nop": 0.0,
+   "oracle": 1.0
+  }
+ }
+}

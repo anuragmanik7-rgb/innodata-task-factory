@@ -1,0 +1,271 @@
+{
+ "built_from": "demo-20261206-195402.mp4",
+ "output": "tfactory-walkthrough-2min.mp4",
+ "lead_seconds": 0.3,
+ "tail_seconds": 1.2,
+ "title_card": {
+  "text": "tfactory: a task factory for AI coding agents",
+  "seconds": 2.5
+ },
+ "end_card": {
+  "text": "github.com/anuragmanik7-rgb/innodata-task-factory",
+  "seconds": 3.0
+ },
+ "scenes": [
+  {
+   "id": "s1-what",
+   "step": [
+    1
+   ],
+   "audio": "audio/s1-what.mp3",
+   "audio_seconds": 8.68,
+   "scene_seconds": 10.184,
+   "starts_at": 2.5,
+   "caption": "tfactory reads pallets/click 8.5.1 at one pinned commit and builds five checked Harbor feature tasks.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:1:start",
+     "to": "step:1:end",
+     "video_from": 5.02,
+     "video_to": 15.2,
+     "speed": 1.0,
+     "seconds": 10.18
+    }
+   ]
+  },
+  {
+   "id": "s2-mine-select",
+   "step": [
+    3,
+    4
+   ],
+   "audio": "audio/s2-mine-select.mp3",
+   "audio_seconds": 5.34,
+   "scene_seconds": 6.841,
+   "starts_at": 12.68,
+   "caption": "mine proposes feature ideas; select keeps the five different and records every decision.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:3:start",
+     "to": "step:3:end",
+     "video_from": 171.92,
+     "video_to": 175.0,
+     "speed": 1.0,
+     "seconds": 3.08
+    },
+    {
+     "mode": "tail",
+     "from": "step:4:start",
+     "to": "step:4:end",
+     "video_from": 206.54,
+     "video_to": 210.3,
+     "speed": 1.0,
+     "seconds": 3.76
+    }
+   ]
+  },
+  {
+   "id": "s3-build",
+   "step": [
+    5,
+    6
+   ],
+   "audio": "audio/s3-build.mp3",
+   "audio_seconds": 8.36,
+   "scene_seconds": 9.859,
+   "starts_at": 19.52,
+   "caption": "build (time-lapse): contract, tests, reference solution repaired in Docker, feature-request description.",
+   "windows": [
+    {
+     "mode": "squeeze",
+     "from": "tl:5:0:start",
+     "to": "tl:5:0:end+3",
+     "video_from": 218.6,
+     "video_to": 1064.4,
+     "speed": 155.98,
+     "seconds": 5.42
+    },
+    {
+     "mode": "tail",
+     "from": "step:6:start",
+     "to": "step:6:end",
+     "video_from": 1078.46,
+     "video_to": 1082.9,
+     "speed": 1.0,
+     "seconds": 4.44
+    }
+   ]
+  },
+  {
+   "id": "s4-harbor",
+   "step": [
+    7
+   ],
+   "audio": "audio/s4-harbor.mp3",
+   "audio_seconds": 8.82,
+   "scene_seconds": 10.324,
+   "starts_at": 29.38,
+   "caption": "The organizers' harbor runs: no-op agent reward 0.0, reference solution (oracle) reward 1.0. (Time-lapse.)",
+   "windows": [
+    {
+     "mode": "squeeze",
+     "from": "tl:7:0:start",
+     "to": "tl:7:0:end",
+     "video_from": 1091.9,
+     "video_to": 1213.3,
+     "speed": 58.8,
+     "seconds": 2.06
+    },
+    {
+     "mode": "head",
+     "from": "tl:7:0:end",
+     "to": "tl:7:1:start-0.3",
+     "video_from": 1213.3,
+     "video_to": 1216.4,
+     "speed": 1.0,
+     "seconds": 3.1
+    },
+    {
+     "mode": "squeeze",
+     "from": "tl:7:1:start",
+     "to": "tl:7:1:end",
+     "video_from": 1220.0,
+     "video_to": 1353.2,
+     "speed": 64.51,
+     "seconds": 2.06
+    },
+    {
+     "mode": "tail",
+     "from": "tl:7:1:end",
+     "to": "step:7:end",
+     "video_from": 1353.2,
+     "video_to": 1355.9,
+     "speed": 1.0,
+     "seconds": 3.1
+    }
+   ]
+  },
+  {
+   "id": "s5-mutation",
+   "step": [
+    8,
+    9
+   ],
+   "audio": "audio/s5-mutation.mp3",
+   "audio_seconds": 9.89,
+   "scene_seconds": 11.392,
+   "starts_at": 39.71,
+   "caption": "Mutation testing breaks the solution on purpose: 355 of 382 broken versions caught across the five tasks.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:8:start",
+     "to": "step:8:end",
+     "video_from": 1376.0,
+     "video_to": 1381.7,
+     "speed": 1.0,
+     "seconds": 5.7
+    },
+    {
+     "mode": "tail",
+     "from": "step:9:start",
+     "to": "step:9:end",
+     "video_from": 1399.3,
+     "video_to": 1405.0,
+     "speed": 1.0,
+     "seconds": 5.7
+    }
+   ]
+  },
+  {
+   "id": "s6-agent",
+   "step": [
+    10
+   ],
+   "audio": "audio/s6-agent.mp3",
+   "audio_seconds": 8.59,
+   "scene_seconds": 10.091,
+   "starts_at": 51.1,
+   "caption": "Claude Code + Claude Sonnet 5.5: reward 1.0 on all five, one attempt each. Fair tasks; hardness not shown.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:10:start",
+     "to": "step:10:end",
+     "video_from": 1424.91,
+     "video_to": 1435.0,
+     "speed": 1.0,
+     "seconds": 10.09
+    }
+   ]
+  },
+  {
+   "id": "s7a-failures",
+   "step": [
+    11
+   ],
+   "audio": "audio/s7a-failures.mp3",
+   "audio_seconds": 8.87,
+   "scene_seconds": 10.37,
+   "starts_at": 61.19,
+   "caption": "A failed candidate is replaced automatically, never fixed by hand; the reason is kept. 13 tried in full, 5 shipped.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:11:start",
+     "to": "step:11:end",
+     "video_from": 1441.23,
+     "video_to": 1451.6,
+     "speed": 1.0,
+     "seconds": 10.37
+    }
+   ]
+  },
+  {
+   "id": "s7-replay",
+   "step": [
+    12
+   ],
+   "audio": "audio/s7-replay.mp3",
+   "audio_seconds": 18.81,
+   "scene_seconds": 20.308,
+   "starts_at": 71.56,
+   "caption": "No API key: strict replay from a fresh clone matched 194 of 194 model requests; same task folders. One run: about 10 USD.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:12:start",
+     "to": "step:12:end",
+     "video_from": 1459.19,
+     "video_to": 1479.5,
+     "speed": 1.0,
+     "seconds": 20.31
+    }
+   ]
+  },
+  {
+   "id": "s8-limits",
+   "step": [
+    13
+   ],
+   "audio": "audio/s8-limits.mp3",
+   "audio_seconds": 11.05,
+   "scene_seconds": 12.553,
+   "starts_at": 91.87,
+   "caption": "Limits: one model family; difficulty not measured; no native Linux or macOS host; no task file edited by hand.",
+   "windows": [
+    {
+     "mode": "tail",
+     "from": "step:13:start",
+     "to": "step:13:end",
+     "video_from": 1483.05,
+     "video_to": 1495.6,
+     "speed": 1.0,
+     "seconds": 12.55
+    }
+   ]
+  }
+ ]
+}

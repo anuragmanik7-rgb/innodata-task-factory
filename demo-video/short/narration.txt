@@ -1,0 +1,31 @@
+Narration for the short walkthrough (demo-video/final/tfactory-walkthrough-2min.mp4)
+Spoken text is exactly as below (one audio file per scene in demo-video/short/audio/).
+
+[s1-what]  steps 1  |  23 words, 136 characters, 8.7 s  |  audio/s1-what.mp3
+This is T-factory. It reads the click library at one pinned release, and builds five checked feature tasks for testing AI coding agents.
+
+[s2-mine-select]  steps 3, 4  |  19 words, 106 characters, 5.3 s  |  audio/s2-mine-select.mp3
+It mines feature ideas from the code, and a selection gate keeps the five tasks different from each other.
+
+[s3-build]  steps 5, 6  |  22 words, 143 characters, 8.4 s  |  audio/s3-build.mp3
+Each task is built contract first. Then come the tests, a real reference solution, repaired in Docker, and a plain feature-request description.
+
+[s4-harbor]  steps 7  |  22 words, 137 characters, 8.8 s  |  audio/s4-harbor.mp3
+Next, the organizers' own Harbor checks. An agent that changes nothing scores zero. The reference solution scores one, on all five tasks.
+
+[s5-mutation]  steps 8, 9  |  29 words, 174 characters, 9.9 s  |  audio/s5-mutation.mp3
+The tests are tested too. The tool breaks the solution on purpose, one small edit at a time. Three hundred fifty-five of three hundred eighty-two broken versions were caught.
+
+[s6-agent]  steps 10  |  29 words, 150 characters, 8.6 s  |  audio/s6-agent.mp3
+A real agent, Claude Code with Claude Sonnet five point five, solved all five on its first try. That shows the tasks are fair, not that they are hard.
+
+[s7a-failures]  steps 11  |  27 words, 160 characters, 8.9 s  |  audio/s7a-failures.mp3
+A candidate that fails a check is replaced automatically, never fixed by hand, and the reason is kept. Thirteen candidates were tried in full, and five shipped.
+
+[s7-replay]  steps 12  |  53 words, 310 characters, 18.8 s  |  audio/s7-replay.mp3
+It re-runs with no API key. A strict replay from a fresh clone matched one hundred ninety-four of one hundred ninety-four recorded model requests, and rebuilt the same task folders, in a container on one Windows machine. One full run costs about ten dollars of model calls: about two dollars per finished task.
+
+[s8-limits]  steps 13  |  29 words, 169 characters, 11.1 s  |  audio/s8-limits.mp3
+Limits, stated plainly. One model family generates and reviews. Difficulty is not measured. No native Linux or macOS host was tried. And no task file was edited by hand.
+
+TOTAL: 253 words, 1485 characters, 88.4 s of speech (172 words per minute).

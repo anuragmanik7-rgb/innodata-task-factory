@@ -10,7 +10,8 @@ are described in `docs/MANUAL_FIXES.md`, earlier ones are in the git history. In
 excluded one task the review found thin (`prompt-choice-menu`) with `tfactory run --exclude`, and the unchanged
 generator built the next candidate in its queue (`config-file-source`); the other four task folders are unchanged.
 In round 6 (tag `-r6`) the thinnest task (`help-sections`) was replaced the same way by a larger behaviour-change task
-(`usage-error-hints`), whose description is written like a real issue by a new opt-in option (`--issue-style`); the
+(`usage-error-hints`), whose description is written in a shorter, first-person issue style by a new opt-in option (`--issue-style`; it still
+lists detailed rules); the
 other four task folders are again unchanged. What the tasks are not: they are not hard for current coding agents, four
 of the five descriptions still read like specifications, and two of the five features already exist in third-party
 click extensions (`docs/TECHNICAL.md` section 8, `docs/PRIOR_ART.md`).
@@ -173,6 +174,6 @@ a scan that the prompts and code hold no click-specific constants.
 | `docs/PRIOR_ART.md` | hand-checked note: which task features already exist in third-party click extensions |
 | `docs/PORTABILITY.md` | per-OS steps for the verification and what was actually tested |
 | `golden/click-duration/` | a hand-built probe task used only to learn the Harbor format before the generator existed; not a submitted task |
-| `demo-video/` | the walkthrough video (about 8.5 min, captions, no voice track; recorded from the round-4 pipeline and the r4 task set, so it shows `prompt-choice-menu` and `help-sections`, not `config-file-source` and `usage-error-hints`; see `docs/DEMO_SCRIPT.md`) and the recording scripts |
+| `demo-video/` | two videos of the same recording, made from a fresh clone of the round-6 commit: `final/tfactory-walkthrough-2min.mp4` (107 s, narrated, `short/narration.txt`) and `final/tfactory-walkthrough.mp4` (8.1 min, captions, no voice). They are not one live run of all five tasks: one task is rebuilt on screen from the recorded model answers, the other steps print the committed run's evidence (the full run is `scripts/docker-run.ps1 all`); see `docs/DEMO_SCRIPT.md`; plus the recording scripts |
 | `CLAUDE.md` | working rules for the coding assistant used to build this repository |
 | `docs/internal/` | planning notes; not a description of the submission |

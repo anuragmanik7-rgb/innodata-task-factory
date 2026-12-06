@@ -8,7 +8,8 @@ real agent in place of `nop` / `oracle`:
     # = harbor run -p <task> -a claude-code -m anthropic/claude-sonnet-5-5 -k 1 -o out/agent-runs/... -y --ak max_budget_usd=3.0
 
 Agent: Claude Code (installed by Harbor 0.25.0 in the task container), model Claude Sonnet 5.5, one attempt per task,
-3 USD cap per attempt. The agent sees only `instruction.md` and the repository; the hidden tests run in the separate
+with a cap per attempt (3 USD for the r4-set runs, 0.6 USD for the r5 and r6 runs; each table row says which). The
+agent sees only `instruction.md` and the repository; the hidden tests run in the separate
 verifier container. Costs are Claude Code's own `total_cost_usd` as recorded by Harbor in `result.json`.
 
 Current task set (r6: four task folders unchanged since r4 or r5, one new), Claude Code with Sonnet 5.5, folder

@@ -103,7 +103,9 @@ Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).diversity.p
 
 Say 5 "build one task end to end: $demo" @('Contract, tests from the contract only (behavioural lint), a reference patch repaired in the container,',
                       'mutation-guided test strengthening, a feature-request description, a fairness review. (time-lapse)')
-Run "tfactory build --repo ..\click-src --id $demo" 4 8
+# A task built with the opt-in issue-style description must be replayed with the same option (it is recorded in run-summary.json).
+$styleFlag = if (@($summary.options.issue_style) -contains $demo) { ' --issue-style' } else { '' }
+Run "tfactory build --repo ..\click-src --id $demo$styleFlag" 4 8
 
 Say 6 'the task description is a feature request' @('Motivation, proposal, examples and behaviour rules; no placement, signature positions, helper names or',
                       'test talk (a lint rejects those). The writer never sees the tests.')
@@ -123,7 +125,7 @@ Run '(Get-Content evidence\run-summary.json -Raw | ConvertFrom-Json).built | Sel
 
 Say 10 'a real agent on the tasks' @('Claude Code with Claude Sonnet 5.5 was run on the tasks through the same harbor run command.',
                       'Rewards, cost and the agent''s patches are kept as evidence (runs on earlier task sets are not shown).')
-Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | Where-Object { $_.Directory.Name -notmatch "^r[0-9]-" } | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
+Run 'Get-ChildItem evidence\agent-runs -Recurse -Filter summary.json | Where-Object { $_.Directory.Name -eq "claude-code-claude-sonnet-5-5" -and (@($summary.built).id -contains $_.Directory.Parent.Name) } | ForEach-Object { Get-Content $_.FullName -Raw | ConvertFrom-Json } | Select-Object task, @{n="reward";e={$_.trials[0].reward}}, @{n="cost_usd";e={[math]::Round($_.trials[0].usage.cost_usd, 2)}}, @{n="f2p tests failed";e={@($_.trials[0].fail_to_pass_failed).Count}}, seconds | Format-Table -AutoSize' 8
 
 Say 11 'failure cases' @('Candidates that fail a check are replaced automatically and never hand-fixed; the reason is kept.',
                       'A failure of the environment (Docker, Harbor, host memory) stops the run instead.')
