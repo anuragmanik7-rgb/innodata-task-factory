@@ -427,9 +427,11 @@ replay plus partial live runs, not an independent second generation. Of the cand
 mode of `scripts/verify-fresh-clone.sh`, click's `origin/main` pinned to `08b803cf`, uploads the JSON result) ran on the
 push of commit `08224f8` (run 47677496449, 6 December 2026, 23 minutes) and concluded success. The script exits 0 only
 when its result is PASS (five tasks built, nop 0.0 and oracle 1.0, zero live calls and zero replay fallbacks, byte-identical
-task folders, the same request sequence). The JSON result is attached to the run as the artifact
-`verify-fresh-clone-linux`; its figures were not copied into this repository, and GitHub keeps run artifacts for a limited
-time. This is one run on one runner: the `--docker` mode on Linux and macOS were not tried.
+task folders, the same request sequence). The run's result files are copied unchanged into
+`evidence/replay-check/verify-native-linux.json` and `.log`: five of five tasks built, nop 0.0 and oracle 1.0, 0 live calls,
+194 recorded model requests, 194 replayed, 194 exact cache hits, 0 replay fallbacks, no changed task file, on
+`Linux 7.0.0-1020-azure x86_64; linux/amd64 Docker 29.4.2` with Python 3.12.16. This is one run on one runner: the `--docker`
+mode on Linux and macOS were not tried.
 
 **Previous set (r4).** Three fresh-clone checks of the r4 set, one after another on the Windows 11 machine that produced the
 tasks (Docker Desktop, WSL2), each a new clone of commit `94c4ac8` (the r4 tasks, recorded answers and generator of the

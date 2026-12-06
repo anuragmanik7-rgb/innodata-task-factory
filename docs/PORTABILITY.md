@@ -12,7 +12,7 @@ follow from how the scripts work; they have not been run on a macOS host.
 | Windows 11, Docker Desktop (WSL2), PowerShell 5.1 | `scripts\verify-fresh-clone.ps1 -Docker` | PASS for the r5 task set (`evidence/replay-check/`) |
 | same host | `scripts\verify-fresh-clone.ps1` (native venv) | PASS for the r4 set; not repeated for r5 |
 | same host, Git Bash | `scripts/verify-fresh-clone.sh --docker` | PASS for the r4 set; not repeated for r5 |
-| Linux (GitHub-hosted ubuntu-latest) | `scripts/verify-fresh-clone.sh`, native venv mode, started by `.github/workflows/verify-fresh-clone.yml` | **PASS, once**: run 47677496449 on commit `08224f8`, 23 minutes (the job concluded success; the script exits 0 only on PASS). Other distributions and the `--docker` mode on Linux were not tried |
+| Linux (GitHub-hosted ubuntu-latest) | `scripts/verify-fresh-clone.sh`, native venv mode, started by `.github/workflows/verify-fresh-clone.yml` | **PASS, once**: run 47677496449 on commit `08224f8`, 23 minutes: five tasks built, 194 of 194 requests replayed exactly, 0 fallbacks, byte-identical task folders (`evidence/replay-check/verify-native-linux.json`). Other distributions and the `--docker` mode on Linux were not tried |
 | macOS (Intel or Apple Silicon) | `scripts/verify-fresh-clone.sh` | **never run** |
 | arm64 Docker server (Apple Silicon, ARM Linux) | any | **never run** |
 
@@ -120,7 +120,7 @@ python scripts\preflight.py --mode docker                                       
 ## What the Linux run shows, and what is still open
 
 The workflow `.github/workflows/verify-fresh-clone.yml` ran once on GitHub's x86_64 `ubuntu-latest` runner (run 47677496449
-on commit `08224f8`, no secrets, native venv mode). The job concluded success in 23 minutes, and the script exits 0 only on
-PASS. That is one run on one runner. Still not tried: other Linux distributions, the `--docker` mode on Linux, macOS,
+on commit `08224f8`, no secrets, native venv mode). The job concluded success in 23.0 minutes with the script's PASS (194 of 194
+recorded requests replayed, 0 fallbacks; `evidence/replay-check/verify-native-linux.json` and `.log`). That is one run on one runner. Still not tried: other Linux distributions, the `--docker` mode on Linux, macOS,
 arm64. On those, support remains a claim about the scripts, not a measured result. Another run: manual dispatch of the
 workflow on GitHub, or `bash scripts/verify-fresh-clone.sh` on any x86_64 Linux machine with Docker.

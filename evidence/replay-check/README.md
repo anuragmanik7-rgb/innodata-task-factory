@@ -8,13 +8,23 @@ strict replay (`TFACTORY_LLM_MODE=replay`, no fallback), no API key. Run one aft
 | Files | Check | Clone of | Result |
 |---|---|---|---|
 | `verify-container-windows.json`, `.log` | `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all` with the six `--exclude` ids and `--issue-style usage-error-hints`) | `5086366` | PASS, 48 minutes |
+| `verify-native-linux.json`, `.log` | `scripts/verify-fresh-clone.sh` (native venv) on GitHub's `ubuntu-latest` runner, started by `.github/workflows/verify-fresh-clone.yml` (run 47677496449) | `08224f8` | PASS, 23.0 minutes |
 
 Five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task folders byte-identical, the same 194
 model requests in the same order (194 exact cache hits), no changed test lists, offline or mutation results. The run
 options were read by the script from the committed `evidence/run-summary.json`; the script first ran
-`scripts/preflight.py`, which passed. Only the container mode on the Windows host was run for r6; the native mode,
-the Git Bash mode and a Linux host were not. These result files and this section were added in the commit after the
-tagged one, which changes documents and evidence only.
+`scripts/preflight.py`, which passed. On the Windows host only the container mode was run for r6; the native mode
+and the Git Bash mode were not. These result files and this section were added in the commit after the tagged one,
+which changes documents and evidence only.
+
+**Linux (`verify-native-linux.json`, `.log`).** The two files are the run's result artifact (`verify-fresh-clone-linux`),
+copied unchanged. Native mode, no API key, no secrets: host `Linux 7.0.0-1020-azure x86_64; linux/amd64 Docker 29.4.2`,
+Python 3.12.16, click 8.5.1 pinned with `origin/main` at `08b803cf`. Result PASS in 23.0 minutes on a clone of
+`08224f8` (the commit that holds the same five task folders as `5086366`, plus documents, videos and evidence): five
+tasks built, nop 0.0 and oracle 1.0 for every task, 0 live calls, 194 recorded model requests, 194 replayed, 194 exact
+cache hits, 0 replay fallbacks, `tasks/` byte-identical to the committed folders (`changed_task_files` and
+`changed_evidence_results` are empty), the same request sequence as the recorded run. This is one run on one runner; the
+`--docker` mode on Linux, other distributions, macOS and arm64 were not tried.
 
 ## Previous task set (tag `tasks-click-8.5.1-r5`): files labelled `-r5` (they had no label until round 6)
 

@@ -70,7 +70,8 @@ close other heavy programs. The scripts repeat the committed run's own options (
 `--issue-style usage-error-hints`, read from `evidence/run-summary.json`). Our run for this task set (r6), on the
 Windows machine that produced it: the container check ran PASS in 48 minutes on a clone of `5086366` (tag `tasks-click-8.5.1-r6`): five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task folders byte-identical, the same 194 model requests in the same order (194 exact cache hits) (`evidence/replay-check/README.md`). The r5 set passed in the container (40.2 minutes); the r4 set also
 passed natively and with `verify-fresh-clone.sh --docker` under Git Bash. On a Linux host the native-mode check passed once, on GitHub's `ubuntu-latest` runner (workflow
-`.github/workflows/verify-fresh-clone.yml`, run 47677496449 on commit `08224f8`, 23 minutes; `docs/TECHNICAL.md`, section 9). No macOS host was tried.
+`.github/workflows/verify-fresh-clone.yml`, run 47677496449 on commit `08224f8`, 23 minutes: five tasks built, 194 of 194 model requests replayed exactly, 0 live calls, 0 fallbacks, task folders
+byte-identical; `evidence/replay-check/verify-native-linux.json`; `docs/TECHNICAL.md`, section 9). No macOS host was tried.
 
 ## Run
 

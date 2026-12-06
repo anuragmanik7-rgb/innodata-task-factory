@@ -1,0 +1,24 @@
+{
+ "result": "PASS",
+ "mode": "native venv",
+ "repository_head": "08224f88189e84345a7f0cd90c4039d596c7484e",
+ "pipeline_exit_code": 0,
+ "minutes": 23.0,
+ "checks": {
+  "five tasks built": true,
+  "nop 0.0 and oracle 1.0 for every task": true,
+  "no live model call": true,
+  "zero replay fallbacks": true,
+  "tasks/ byte-identical to the committed folders": true,
+  "same model request sequence as the recorded run": true
+ },
+ "changed_task_files": [],
+ "changed_evidence_results": [],
+ "model_requests": {
+  "recorded": 194,
+  "replayed": 194,
+  "exact_cache_hits": 194,
+  "replay_fallbacks": 0
+ },
+ "host": "Linux 7.0.0-1020-azure x86_64; linux/amd64 Docker 29.4.2"
+}
