@@ -227,3 +227,21 @@ def instruction_issues(text: str) -> list[str]:
     if bullets > MAX_BULLETS:
         issues.append(f"has {bullets} bullet points; group related rules (a feature request, not a list of test cases)")
     return issues
+
+
+def remove_test_functions(source: str, names: set[str]) -> tuple[str, list[str]]:
+    """Delete the named top-level test functions (with their decorators) from a test file, deterministically.
+
+    Used only by the opt-in issue style: a test the fairness reviewer flags again after it was already loosened once is
+    removed instead of being sent back to the test writer. Returns the new source and the names actually removed."""
+    tree = ast.parse(source)
+    lines = source.split("\n")
+    spans = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in names:
+            start = min([node.lineno] + [d.lineno for d in node.decorator_list])
+            spans.append((start, node.end_lineno, node.name))
+    for start, end, _ in sorted(spans, reverse=True):
+        del lines[start - 1:end]
+    text = re.sub(r"\n{4,}", "\n\n\n", "\n".join(lines))
+    return text, [name for _, _, name in sorted(spans)]

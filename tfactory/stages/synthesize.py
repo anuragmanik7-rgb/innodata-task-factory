@@ -561,6 +561,7 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
     reviews: list[dict] = []
     dropped_assertions: list[dict] = []
     lint_log: list[dict] = []
+    flagged_before: set[str] = set()  # issue style only
     for n in range(max_rounds + 1):
         leak = None
         try:
@@ -594,6 +595,25 @@ def _instruction_loop(cand, contract, view, facts, state, tests, test_path, patc
         gaps = verdict["gaps"]
         drop = [g for g in gaps if str(g.get("resolution", "describe")).lower() == "drop"]
         describe = [g for g in gaps if g not in drop]
+        if issue and drop:
+            # Opt-in issue style only: a test that is flagged again after it was already loosened once is removed
+            # deterministically (no model call), so the loop makes progress instead of re-negotiating the same test.
+            names = {str(g.get("test", "")).split("[")[0].split("::")[-1].strip() for g in drop}
+            repeat = {name for name in names if name in flagged_before}
+            flagged_before |= names
+            if repeat:
+                try:
+                    shorter, removed = lint.remove_test_functions(tests[test_path], repeat)
+                except SyntaxError:
+                    removed = []
+                if removed and feature_tests_pass(state, patch, {test_path: shorter}, test_path):
+                    tests = {test_path: shorter}
+                    dropped_assertions += [{"test": name, "asserts": "whole test removed",
+                                            "why": "flagged again by the fairness review after it had been loosened once"}
+                                           for name in removed]
+                    drop = [g for g in drop if str(g.get("test", "")).split("[")[0].split("::")[-1].strip() not in removed]
+                    if not drop and not describe:
+                        continue  # only the tests changed; review again
         if drop:
             # An incidental or implementation detail does not belong in a feature request: loosen or remove the assertion
             # instead, and keep the change only if the tests still pass with the reference solution.

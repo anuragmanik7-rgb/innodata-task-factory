@@ -100,3 +100,35 @@ def test_run_passes_issue_style_only_to_the_named_candidate(tmp_path, monkeypatc
     assert summary["options"] == {"count": 2, "exclude": [], "issue_style": ["b"]}
     selection = json.loads((root / "evidence" / "stages" / "selection.json").read_text(encoding="utf-8"))
     assert [d.get("instruction_style") for d in selection] == [None, "issue (operator option --issue-style)"]
+
+
+def test_remove_test_functions_is_exact():
+    from tfactory import lint
+
+    source = ("import pytest\n\n\ndef helper():\n    return 1\n\n\n@pytest.mark.parametrize('x', [1, 2])\n"
+              "def test_a(x):\n    assert x\n\n\ndef test_b():\n    assert helper()\n")
+    text, removed = lint.remove_test_functions(source, {"test_a", "missing"})
+    assert removed == ["test_a"]
+    assert "test_a" not in text and "parametrize" not in text
+    assert "def test_b():" in text and "def helper():" in text
+    compile(text, "x", "exec")
+
+
+def test_issue_loop_removes_a_test_flagged_twice(monkeypatch):
+    original = {"tests/test_x.py": "def test_a():\n    assert detail\n\n\ndef test_b():\n    assert 1\n"}
+    loosened = {"tests/test_x.py": "def test_a():\n    assert looser\n\n\ndef test_b():\n    assert 1\n"}
+    gap = {"test": "test_a", "asserts": "detail", "resolution": "drop", "suggestion": "loosen"}
+    replies = iter([{"verdict": "revise", "gaps": [gap]}, {"verdict": "revise", "gaps": [gap]}, {"verdict": "ok", "gaps": []}])
+    writer_calls = []
+    monkeypatch.setattr(syn, "write_instruction", lambda *a, **k: "An issue.\n")
+    monkeypatch.setattr(syn.package, "check_spec", lambda spec: None)
+    monkeypatch.setattr(syn.lint, "instruction_issues", lambda text: [])
+    monkeypatch.setattr(syn.lint, "unpinned_exception_types", lambda source, instruction: [])
+    monkeypatch.setattr(syn, "review", lambda *a, **k: next(replies))
+    monkeypatch.setattr(syn, "write_tests", lambda *a, **k: writer_calls.append(1) or loosened)
+    monkeypatch.setattr(syn, "feature_tests_pass", lambda *a, **k: True)
+    *_, dropped, _, tests = syn._instruction_loop({"id": "x", "title": "t", "summary": "s"}, {"contract": "c"}, None, {}, {},
+                                                 original, "tests/test_x.py", "patch", instruction_style="issue")
+    assert len(writer_calls) == 1                      # the second flag did not go back to the test writer
+    assert "test_a" not in tests["tests/test_x.py"] and "def test_b" in tests["tests/test_x.py"]
+    assert dropped[-1]["asserts"] == "whole test removed"
