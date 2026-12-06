@@ -1,15 +1,18 @@
 # Ecosystem prior art for the task features (written by hand in round 6)
 
 The organizer guide asks that a task's feature "must not exist upstream". The pipeline checks that against click
-itself (`docs/TECHNICAL.md`, section 6): the new names are searched in the base commit, on upstream `main` and in later
-commits, and a model call compares the behaviour with click's docs, changelog and source. It does **not** look at
+itself: the new names are searched in the base commit, on upstream `main` and in later commits (`docs/TECHNICAL.md`,
+section 2, mine stage), and a model call compares the behaviour with click's docs, changelog and source (section 6,
+gate step 2). It does **not** look at
 third-party packages. This note fills that gap by hand, after the fact: for each feature area it says plainly whether a
 third-party package already offers the behaviour, and what click's maintainers have said about having it in click.
 It was not used to select the tasks, and it changes no task.
 
 How it was checked: every statement below comes from a page fetched on 2026-12-06 (PyPI project pages, the packages'
-documentation, click's stable documentation and the `pallets/click` issue tracker). Where a page was not fetched, the
-entry says "not checked". Package versions are the latest shown on PyPI that day.
+documentation, click's stable documentation and the `pallets/click` issue tracker), and a second, independent
+read-only pass re-opened the pages the same day and corrected four wordings. Where a page was not fetched, the
+entry says "not checked". Issue threads were read through a page summarizer, so closing comments are paraphrased, not
+quoted. Package versions are the latest shown on PyPI that day.
 
 ## Summary
 
@@ -50,8 +53,8 @@ commit and on upstream `main` as fetched for the run, which is what the guide's 
 * **cloup:** `@option_group` renders each group as its own titled help section
   (https://cloup.readthedocs.io/en/stable/pages/option-groups.html). **click-option-group:** `OptionGroup`,
   `optgroup.group()`. **rich-click 1.9.9:** groups commands and options into named panels
-  (https://pypi.org/project/rich-click/). **click-extra 10.5.0** takes option groups over from cloup
-  (https://pypi.org/project/click-extra/).
+  (https://pypi.org/project/rich-click/). **click-extra 10.5.0** describes itself as a drop-in replacement
+  for click and cloup and builds on cloup's option groups (https://pypi.org/project/click-extra/).
 * **Upstream:** https://github.com/pallets/click/issues/373 is still open (label "help output"); contributors in the
   thread are split between adding it to click and leaving it to an extension, and the thread points to the packages
   above.
@@ -85,15 +88,16 @@ commit and on upstream `main` as fetched for the run, which is what the guide's 
 * **click:** documents the hook only: `Context.default_map` lets defaults be loaded from a configuration file, without
   a parser or a format (https://click.palletsprojects.com/en/stable/commands/).
 * **click-extra 10.5.0** ("Drop-in replacement for Click"): a configuration-file option whose values are loaded into
-  click's `default_map`; TOML, YAML, JSON, INI, XML and plist, with `pyproject.toml` discovery
+  click's `default_map`; TOML, YAML, JSON, XML and other formats, with `pyproject.toml` discovery
   (https://kdeldycke.github.io/click-extra/config.html). **click-config-file 0.6.0** (last release 2020): one
   decorator, ConfigObj format by default, other formats through a custom provider
-  (https://pypi.org/project/click-config-file/). typed-settings: not checked.
+  (https://pypi.org/pypi/click-config-file/json). typed-settings: not checked.
 * **Upstream:** https://github.com/pallets/click/issues/386 was closed in September 2018 with the position that click
   should not handle configuration formats and that this is better left to another library;
   https://github.com/pallets/click/issues/971 was closed in 2019 with the existing workarounds called sufficient.
-* **What that means for the task:** the behaviour exists in click-extra in a richer form, and click's maintainers have
-  declined config-file parsing in core. The task's function (`click.load_default_map(paths, section=None)`, first
+* **What that means for the task:** the behaviour exists in click-extra in a richer form, and a click maintainer
+  declined config-format handling in core "at this time" in issue 386 (issue 971 was closed without the feature, which
+  is not the same as a maintainer decision). The task's function (`click.load_default_map(paths, section=None)`, first
   existing file, dotted section, hyphen-to-underscore keys) is a much smaller helper than either package. Realistic as a
   user request; a real pull request would also have to answer the maintainers' objection.
 * **Python version:** click 8.5.1 declares `requires-python = ">=3.10"` (`pyproject.toml` at the base commit), and
@@ -105,14 +109,14 @@ commit and on upstream `main` as fetched for the run, which is what the guide's 
 
 ### Mapping ordinary exceptions to exit codes and clean error messages (`usage-error-hints`, new in r6)
 
-* **click:** only `ClickException` (and subclasses) is shown and turned into `ClickException.exit_code`; any other
-  exception propagates; `standalone_mode=False` turns the handling off. There is no registry
-  (https://click.palletsprojects.com/en/stable/exceptions/).
+* **click:** in standalone mode `ClickException` (and subclasses) is shown and turned into
+  `ClickException.exit_code`; `Abort`, `Exit`, `EOFError` and `KeyboardInterrupt` and an EPIPE `OSError` have their own
+  fixed handling; any other exception propagates as a traceback. `standalone_mode=False` turns most of that handling
+  off. There is no registry for other exception types (https://click.palletsprojects.com/en/stable/exceptions/).
 * **lib-cli-exit-tools 2.5.0:** maps exceptions to platform exit codes, through a `run_cli(cli, ...)` wrapper around
-  the command and not through a mapping on the command (https://pypi.org/project/lib-cli-exit-tools/).
+  the command and not through a mapping on the command (https://pypi.org/pypi/lib-cli-exit-tools/json).
   **typer:** its `pretty_exceptions_*` settings format tracebacks; no exit-code mapping
-  (https://typer.tiangolo.com/tutorial/exceptions/). click-extra's PyPI page does not mention exception handling;
-  cloup: not checked.
+  (https://typer.tiangolo.com/tutorial/exceptions/). click-extra and cloup: not checked for this.
 * **Upstream:** no issue or statement found.
 
 ## Candidates that were considered and not built
