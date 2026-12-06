@@ -20,3 +20,36 @@ def test_linux_ci_workflow_runs_the_bash_check_without_secrets():
     assert "scripts/verify-fresh-clone.sh" in text
     assert "secrets." not in text and "ANTHROPIC_API_KEY" not in text
     assert "upload-artifact" in text
+
+
+def test_verify_scripts_run_the_preflight_before_cloning():
+    for name, clone in (("verify-fresh-clone.sh", 'git clone -q "$REPO"'), ("verify-fresh-clone.ps1", "git clone -q $repo")):
+        text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
+        assert "preflight.py" in text and "--installed" in text, name
+        assert text.index("preflight.py") < text.index(clone), name
+        assert "TFACTORY_SKIP_PREFLIGHT" in text, name
+        # the replay repeats the committed run's options, --exclude and --issue-style alike
+        assert "--exclude" in text and "--issue-style" in text, name
+
+
+def test_bash_verify_stops_when_venv_or_pip_fail():
+    text = (ROOT / "scripts" / "verify-fresh-clone.sh").read_text(encoding="utf-8")
+    assert re.search(r'-m venv \.venv[^\n]*\|\| \{', text)
+    assert re.search(r'pip install -q -e \.[^\n]*\|\| \{', text)
+
+
+def test_docker_run_socket_is_overridable_and_checks_are_early():
+    sh = (ROOT / "scripts" / "docker-run.sh").read_text(encoding="utf-8")
+    assert 'SOCK="${TFACTORY_DOCKER_SOCK:-/var/run/docker.sock}"' in sh
+    assert '-v "$SOCK:/var/run/docker.sock"' in sh
+    assert sh.index("docker version") < sh.index("docker build")
+    ps = (ROOT / "scripts" / "docker-run.ps1").read_text(encoding="utf-8")
+    assert ps.index("docker version") < ps.index("docker build")
+
+
+def test_shell_scripts_are_lf_and_ascii():
+    for p in (ROOT / "scripts").iterdir():
+        data = p.read_bytes()
+        assert data.isascii(), p.name
+        if p.suffix in (".sh", ".py"):
+            assert b"\r\n" not in data, p.name

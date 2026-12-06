@@ -22,7 +22,8 @@ set -uo pipefail
 MODE=native
 [ "${1:-}" = "--docker" ] && MODE=docker
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CLICK="$(cd "${CLICK_SRC:-$REPO/../click-src}" && pwd)"
+CLICK_IN="${CLICK_SRC:-$REPO/../click-src}"
+CLICK="$(cd "$CLICK_IN" 2>/dev/null && pwd)" || CLICK="$CLICK_IN"   # a missing clone is reported by the preflight
 WORK="${VERIFY_WORK:-$(mktemp -d "${TMPDIR:-/tmp}/tfactory-verify-XXXXXX")}"
 mkdir -p "$WORK"
 CLONE="$WORK/tf"
@@ -32,6 +33,18 @@ COMMIT="cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
 START=$(date +%s)
 
 say() { echo "[verify] $*" | tee -a "$LOG"; }
+
+# Preflight first (scripts/preflight.py): Python, git checkout, click clone and its pinned origin/main, Docker daemon,
+# compose plugin, socket, paths, disk. A missing piece is reported in seconds, not after a 40-minute run.
+# TFACTORY_SKIP_PREFLIGHT=1 skips it.
+if ! command -v "$PY" >/dev/null 2>&1; then
+  say "$PY not found; set PYTHON to a Python 3.11+ interpreter (e.g. PYTHON=python3.12, or PYTHON=python in Git Bash)"; exit 2
+fi
+if [ "${TFACTORY_SKIP_PREFLIGHT:-}" != 1 ]; then
+  PYTHONUTF8=1 "$PY" "$REPO/scripts/preflight.py" --mode "$MODE" --repo "$REPO" --click "$CLICK" --work "$WORK" 2>&1 | tee -a "$LOG"
+  PRE=${PIPESTATUS[0]}
+  [ "$PRE" = 0 ] || { say "preflight failed (exit $PRE): fix the FAIL lines above, then run again"; exit 2; }
+fi
 
 say "repository: $REPO (HEAD $(git -C "$REPO" rev-parse HEAD))"
 git clone -q "$REPO" "$CLONE" || { say "git clone failed"; exit 2; }
@@ -61,9 +74,11 @@ if [ "$MODE" = docker ]; then
   CODE=${PIPESTATUS[0]}
 else
   say "creating a venv and installing the pipeline ($PY)"
-  "$PY" -m venv .venv >>"$LOG" 2>&1
+  "$PY" -m venv .venv >>"$LOG" 2>&1 || { say "python -m venv failed (Debian/Ubuntu: install python3-venv); see $LOG"; exit 2; }
   BIN=.venv/bin; [ -d .venv/Scripts ] && BIN=.venv/Scripts
-  "$BIN/python" -m pip install -q -e . >>"$LOG" 2>&1
+  "$BIN/python" -m pip install -q -e . >>"$LOG" 2>&1 || { say "pip install -e . failed (network? see $LOG)"; exit 2; }
+  "$BIN/python" "$REPO/scripts/preflight.py" --installed 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" = 0 ] || { say "the venv lacks Harbor 0.25.x or tfactory; see $LOG"; exit 2; }
   say "tfactory prepare"
   "$BIN/tfactory" prepare --repo "$LINKED" --commit "$COMMIT" 2>&1 | tee -a "$LOG"
   CODE=${PIPESTATUS[0]}

@@ -22,7 +22,8 @@ param(
 $ErrorActionPreference = 'Continue'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (-not $ClickSrc) { $ClickSrc = if ($env:CLICK_SRC) { $env:CLICK_SRC } else { Join-Path $repo '..\click-src' } }
-$ClickSrc = (Resolve-Path $ClickSrc).Path
+$clickResolved = Resolve-Path $ClickSrc -ErrorAction SilentlyContinue   # a missing clone is reported by the preflight
+$ClickSrc = if ($clickResolved) { $clickResolved.Path } else { [IO.Path]::GetFullPath($ClickSrc) }
 if (-not $Work) { $Work = Join-Path ([IO.Path]::GetTempPath()) ('tfactory-verify-' + (Get-Date -Format 'yyyyMMdd-HHmmss')) }
 New-Item -ItemType Directory -Force $Work | Out-Null
 $clone = Join-Path $Work 'tf'
@@ -38,6 +39,22 @@ function Say([string]$m) { Write-Host "[verify] $m"; Write-LogLine "[verify] $m"
 function Invoke-Logged([string]$line) {
     cmd /c "$line 2>&1" | ForEach-Object { Write-Host $_; Write-LogLine "$_" }
     return $LASTEXITCODE
+}
+
+# Preflight first (scripts\preflight.py): Python, git checkout, click clone and its pinned origin/main, Docker daemon,
+# compose plugin, paths, disk. A missing piece is reported in seconds, not after a 40-minute run.
+# $env:TFACTORY_SKIP_PREFLIGHT = '1' skips it.
+$preflight = Join-Path $repo 'scripts\preflight.py'
+if (-not (Get-Command $Python -ErrorAction SilentlyContinue)) {
+    Say "$Python not found; pass -Python <path of a Python 3.11+ python.exe>"; exit 2
+}
+if ($env:TFACTORY_SKIP_PREFLIGHT -ne '1') {
+    $env:PYTHONUTF8 = '1'
+    $mode = if ($Docker) { 'docker' } else { 'native' }
+    $preOut = & $Python $preflight --mode $mode --repo $repo --click $ClickSrc --work $Work
+    $preCode = $LASTEXITCODE
+    $preOut | ForEach-Object { Write-Host $_; Write-LogLine "$_" }
+    if ($preCode -ne 0) { Say "preflight failed (exit $preCode): fix the FAIL lines above, then run again"; exit 2 }
 }
 
 Say "repository: $repo (HEAD $(git -C $repo rev-parse HEAD))"
@@ -68,8 +85,10 @@ try {
         $code = Invoke-Logged "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\docker-run.ps1 all$runOptions"
     } else {
         Say "creating a venv and installing the pipeline ($Python)"
-        $null = Invoke-Logged "$Python -m venv .venv"
-        $null = Invoke-Logged '.venv\Scripts\python.exe -m pip install -q -e .'
+        & $Python -m venv .venv 2>&1 | ForEach-Object { Write-Host $_; Write-LogLine "$_" }
+        if (-not (Test-Path '.venv\Scripts\python.exe')) { Say "$Python -m venv failed; see $log"; exit 2 }
+        if ((Invoke-Logged '.venv\Scripts\python.exe -m pip install -q -e .') -ne 0) { Say "pip install -e . failed (network?); see $log"; exit 2 }
+        if ((Invoke-Logged ".venv\Scripts\python.exe `"$preflight`" --installed") -ne 0) { Say "the venv lacks Harbor 0.25.x or tfactory; see $log"; exit 2 }
         Say 'tfactory prepare'
         $code = Invoke-Logged ".venv\Scripts\tfactory.exe prepare --repo `"$click`" --commit $commit"
         if ($code -eq 0) {

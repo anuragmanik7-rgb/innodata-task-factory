@@ -8,7 +8,17 @@
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $clickDir = if ($env:CLICK_SRC) { $env:CLICK_SRC } else { Join-Path $repo '..\click-src' }
+if (-not (Test-Path $clickDir)) {
+    throw "click clone not found at $clickDir (set CLICK_SRC; python scripts\preflight.py --mode docker lists what is missing)"
+}
 $click = (Resolve-Path $clickDir).Path
+foreach ($p in @($repo, $click)) {
+    # Only local drive-letter paths can be handed to Docker Desktop as /c/... mount sources (no UNC or network paths).
+    if ($p -notmatch '^[A-Za-z]:\\[^:]*$') { throw "not a local drive-letter path that Docker Desktop can mount: $p" }
+}
+$dockerOk = $true   # try/catch: under 'Stop', Windows PowerShell 5.1 turns redirected native stderr into an exception
+try { docker version --format '{{.Server.Os}}' 2>$null | Out-Null; $dockerOk = ($LASTEXITCODE -eq 0) } catch { $dockerOk = $false }
+if (-not $dockerOk) { throw 'the Docker daemon does not answer: start Docker Desktop (Linux containers) and try again' }
 $commit = 'cf19179e8e2fd54c601378cec9e0d21bb12b6fb1'   # pallets/click 8.5.1
 
 # C:\Users\me\x -> /c/Users/me/x : Docker Desktop reads that form as the Windows path, and it is the same
