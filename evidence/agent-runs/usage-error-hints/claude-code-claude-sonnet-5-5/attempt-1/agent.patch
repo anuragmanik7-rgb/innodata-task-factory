@@ -1,0 +1,192 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..ce91b96 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -6,6 +6,7 @@ import errno
+ import inspect
+ import os
+ import sys
++import threading
+ import typing as t
+ from abc import ABC
+ from abc import abstractmethod
+@@ -171,6 +172,41 @@ def iter_params_for_processing(
+     return sorted(declaration_order, key=sort_key)
+ 
+ 
++_failures = threading.local()
++
++
++def _validate_error_map(
++    error_map: cabc.Mapping[type[BaseException], tuple[int, str | None]] | None,
++) -> dict[type[BaseException], tuple[int, str | None]]:
++    if error_map is None:
++        return {}
++
++    rv: dict[type[BaseException], tuple[int, str | None]] = {}
++
++    for key, value in error_map.items():
++        if not (isinstance(key, type) and issubclass(key, BaseException)):
++            raise TypeError(f"error_map key {key!r} is not an exception class.")
++
++        if not isinstance(value, tuple) or len(value) != 2:
++            raise TypeError(
++                f"error_map value for {key.__name__} must be a (code, message) tuple."
++            )
++
++        code, message = value
++
++        if not isinstance(code, int) or isinstance(code, bool):
++            raise TypeError(f"error_map exit code for {key.__name__} must be an int.")
++
++        if message is not None and not isinstance(message, str):
++            raise TypeError(
++                f"error_map message for {key.__name__} must be a str or None."
++            )
++
++        rv[key] = (code, message)
++
++    return rv
++
++
+ class ParameterSource(enum.IntEnum):
+     """This is an :class:`~enum.IntEnum` that indicates the source of a
+     parameter's value.
+@@ -562,6 +598,8 @@ class Context:
+         tb: TracebackType | None,
+     ) -> bool | None:
+         self._depth -= 1
++        if isinstance(exc_value, Exception):
++            self._record_failure(exc_value)
+         exit_result: bool | None = None
+         if self._depth == 0:
+             exit_result = self._close_with_exception_info(exc_type, exc_value, tb)
+@@ -569,6 +607,12 @@ class Context:
+ 
+         return exit_result
+ 
++    def _record_failure(self, exc: BaseException) -> None:
++        # The innermost context sees an exception first, so keep the first.
++        current = getattr(_failures, "last", None)
++        if current is None or current[0] is not exc:
++            _failures.last = (exc, self)
++
+     @contextmanager
+     def scope(self, cleanup: bool = True) -> cabc.Generator[Context]:
+         """This helper method can be used with the context object to promote
+@@ -1047,6 +1091,10 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        error_map: cabc.Mapping[
++            type[BaseException], tuple[int, str | None]
++        ]
++        | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1076,6 +1124,56 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: Exception classes mapped to ``(exit_code, message)`` tuples.
++        self.error_handlers: dict[type[BaseException], tuple[int, str | None]] = (
++            _validate_error_map(error_map)
++        )
++
++    def error_handlers_for(
++        self, ctx: Context
++    ) -> dict[type[BaseException], tuple[int, str | None]]:
++        """Return a new dict with the error registry that applies to a
++        failure in this command: its own if non-empty, otherwise the one of
++        the nearest parent command with a non-empty registry, otherwise
++        empty. Registries are never merged.
++        """
++        if self.error_handlers:
++            return dict(self.error_handlers)
++
++        parent = ctx.parent
++
++        while parent is not None:
++            handlers = parent.command.error_handlers
++            if handlers:
++                return dict(handlers)
++            parent = parent.parent
++
++        return {}
++
++    def _error_report(
++        self, exc: Exception
++    ) -> tuple[cabc.Callable[[], None], int] | None:
++        failure = getattr(_failures, "last", None)
++        ctx = failure[1] if failure is not None and failure[0] is exc else None
++
++        if ctx is not None:
++            handlers = ctx.command.error_handlers_for(ctx)
++        else:
++            handlers = dict(self.error_handlers)
++
++        for cls in type(exc).__mro__:
++            if cls in handlers:
++                code, message = handlers[cls]
++                break
++        else:
++            return None
++
++        text = str(exc) if message is None else message.replace("{exc}", str(exc))
++
++        def report() -> None:
++            echo(_("Error: {message}").format(message=text), err=True)
++
++        return report, code
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1545,6 +1643,8 @@ class Command:
+         # Process shell completion requests and exit early.
+         self._main_shell_completion(extra, prog_name, complete_var)
+ 
++        _failures.last = None
++
+         # Every handler below takes the same two steps: propagate when
+         # standalone mode is disabled, otherwise collect the message and the
+         # exit code, and leave both to the teardown after the ``try``. The
+@@ -1599,12 +1699,18 @@ class Command:
+                     raise
+ 
+                 report, exit_code = e.show, e.exit_code
+-            except OSError as e:
+-                if e.errno != errno.EPIPE:
+-                    raise
++            except Exception as e:
++                if isinstance(e, OSError) and e.errno == errno.EPIPE:
++                    sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))
++                    sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))
++                else:
++                    mapped = self._error_report(e) if standalone_mode else None
++                    _failures.last = None
+ 
+-                sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))
+-                sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))
++                    if mapped is None:
++                        raise
++
++                    report, exit_code = mapped
+ 
+             if report is not None:
+                 report()
+@@ -2020,7 +2126,13 @@ class Group(Command):
+     def invoke(self, ctx: Context) -> t.Any:
+         def _process_result(value: t.Any) -> t.Any:
+             if self._result_callback is not None:
+-                value = ctx.invoke(self._result_callback, value, **ctx.params)
++                try:
++                    value = ctx.invoke(self._result_callback, value, **ctx.params)
++                except Exception as e:
++                    # The result callback belongs to the group, even though
++                    # a subcommand context may still be open around it.
++                    ctx._record_failure(e)
++                    raise
+             return value
+ 
+         if not ctx._protected_args:

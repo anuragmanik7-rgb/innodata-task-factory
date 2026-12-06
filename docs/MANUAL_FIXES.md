@@ -13,7 +13,8 @@ Every file under `evidence/<task>/`, `evidence/stages/`, `evidence/prepare/`, `e
 `evidence/llm_ledger.jsonl` is written by the pipeline during the committed run. `evidence/agent-runs/<task>/` is written
 by `tfactory agent-run`, and `evidence/replay-check/verify-*.{log,json}` by `scripts/verify-fresh-clone.*`. Two files are
 written by hand and say so in their first line: `evidence/agent-runs/README.md` (analysis of the solver runs) and
-`evidence/replay-check/README.md` (what each check run was and on which host).
+`evidence/replay-check/README.md` (what each check run was and on which host). `docs/PRIOR_ART.md` is
+written by hand as well.
 
 ## Manual actions by the operator (not fixes to generated files)
 
@@ -35,6 +36,80 @@ written by hand and say so in their first line: `evidence/agent-runs/README.md` 
 * For the r4 set, the solver was run again by hand on the three tasks whose tests changed; `mutually-exclusive-group`
   was run with `--agent-setup-timeout-multiplier 3` (a `harbor run` option, added to `tfactory agent-run` in commit `f608adc`).
   The r3 solver and replay evidence was renamed with an `r3` label and kept.
+
+## Round 6: one more task replaced, an opt-in description style, and disclosures (no generated file edited)
+
+A stricter review of the r5 set said three things about task quality: no task was shown to be hard, the descriptions
+read like specifications that state almost every assertion, and novelty was only checked against click itself. Round 6
+answers with one replaced task, one opt-in generator option, and a hand-written note. The default generator (every
+prompt and step label that feeds a recorded request) is unchanged, so the four kept tasks rebuild byte-identically from
+the recorded answers.
+
+* **Opt-in `--issue-style ID`** (`tfactory run`, repeatable; `tfactory build --issue-style`; commits `d495750`,
+  `1aaab20`, `1d82a74`). If the named candidate is built, its description is written by a separate prompt
+  (`tfactory/prompts/instruction_issue.md`) in the voice of a user opening an issue: first person, target 2,200 and
+  limit 3,600 characters (default: 4,000 and 6,500), at most six "Details" bullets, no "out of scope" list, no message
+  texts for secondary validation errors. Its fairness review uses its own prompt (`review_issue.md`): the tests have
+  to fit the short description, so an unpinned assertion is normally loosened or removed instead of being answered
+  by a longer description; an entry the reviewer lists but judges pinned (`"is_gap": false`) is ignored and recorded
+  (`listed_but_pinned` in `review.json`). A flagged test is loosened by an edit-only model call
+  (`tests_loosen.md`: it sees the test file and the reviewer's list, not the contract, and may not add or rename
+  tests); a test flagged a second time, any flagged test in the last rounds, or a test whose edit is unusable, is
+  removed deterministically (`lint.remove_test_functions`). Up to five review rounds instead of three. Without the
+  option nothing changes; unit tests check that the default instruction and review requests are the recorded ones
+  (`tests/test_issue_style.py`). The option is recorded in the run summary (`options.issue_style`) and in the selection
+  decision, and the fresh-clone scripts repeat it.
+* **Why the style needed three commits (money spent on two failed attempts).** The first two live builds of
+  `usage-error-hints` in the scratch clone were rejected by the fairness loop and cost 1.37 and 0.55 USD. Cause: to
+  loosen a test, the existing loop asks the test writer again with the whole contract, and the writer regenerated the
+  file (renamed tests, brought dropped assertions back), so the reviewer kept finding "new" gaps; the reviewer also
+  listed assertions it called pinned. This is very likely the same mechanism that rejected four candidates in earlier
+  rounds ("the fairness review still found unpinned assertions after three revisions"). It was fixed for the opt-in
+  style only (edit-only loosening, deterministic removal, `is_gap`); the default loop was left as it is so the
+  recorded tasks replay. The third build passed (0.27 USD of new calls).
+* **`help-sections` replaced by `usage-error-hints`.** `help-sections` was the thinnest task of r5 (34 source lines in
+  one file), had the most ecosystem prior art (`docs/PRIOR_ART.md`) and a line of dead test code (below). The operator
+  excluded it and steered the freed slot to the queued candidate with the label "hard" and the change kind
+  "behaviour-change": `tfactory run --count 5 --exclude prompt-choice-menu --exclude help-sections --exclude
+  prompt-retries --exclude group-command-prefix --exclude progress-bar-rate --exclude formatter-table --issue-style
+  usage-error-hints`. The four further exclusions are candidates that the gate would otherwise have admitted and
+  built before `usage-error-hints` or before `config-file-source` came up (three labelled medium, none a behaviour
+  change except `group-command-prefix`, for which click's own docs contain a recipe). This is operator steering, said
+  plainly: six candidate ids were ruled out by hand, all recorded in `evidence/stages/selection.json` and the run
+  summary. The gate itself (structural rules, novelty check, pairwise mechanic check) ran unchanged on every candidate
+  that was not excluded.
+* **How the committed run was made.** In a scratch clone of branch `round6` (outside the working repository, with the
+  key in its own `.env`): `tfactory build --id usage-error-hints --issue-style` three times (above), then Claude Code
+  with Sonnet 5.5 on the built task, then the whole run in the pipeline's container: `scripts/docker-run.sh all` with
+  the options above, `auto` mode. The run reused 186 recorded answers and made 8 live calls (0.08 USD, gate checks only), built 5 of 5 in 46 minutes and rebuilt the four kept task folders byte-identically (`diff -r` against the repository) and `usage-error-hints` byte-identically to the folder the solver had been run on.
+  Copied from the clone into the repository, unedited: `tasks/click-cf19179/usage-error-hints/`,
+  `specs/generated/usage-error-hints.json`, `evidence/usage-error-hints/`, `evidence/agent-runs/usage-error-hints/`,
+  `evidence/stages/`, `evidence/run-summary.json`, both ledgers and the new `llm_cache/` files;
+  `tasks/.../help-sections/`, its spec and its build evidence were removed (they stay at tag
+  `tasks-click-8.5.1-r5`); its solver-run folder under `evidence/agent-runs/` is kept as history, like that of
+  `prompt-choice-menu`. `report/index.html` was rebuilt with `tfactory report`. As in round 5, the clone's
+  re-written evidence of the four kept tasks and of the earlier failure cases was not copied: the task folders, specs,
+  test lists and results are the same as the committed ones.
+* **A solver run that was stopped.** A Claude Code run with Haiku 5.5 on the new task was started and then stopped by
+  the operator before verification (owner decision during the round: Sonnet 5.5 only). It has no reward and no
+  evidence folder; its cost (0.033 USD, read from the agent's log) is in `evidence/solver_ledger.jsonl`. The Haiku
+  runs of round 5 on the four kept tasks stay as recorded.
+* **Disclosed defects in generated files (not edited).**
+  * `help-sections` (r5, now replaced): `tests/feature/tests/test_help_sections.py` line 158 holds
+    `out = _help(cli, args=("--b", "x")) if False else CliRunner().invoke(cli, ["--help"]).output`; the first branch
+    can never run. The test still checks what it should; the line is dead code the test lints do not catch (they
+    look for assertions that can never fail, not for dead expressions).
+  * `config-file-source`: the reference solution imports the standard library's `tomllib` (Python 3.11+) inside the
+    new function, while click 8.5.1 declares `requires-python = ">=3.10"` (checked in `pyproject.toml` at the base
+    commit). The task image runs Python 3.12, so no test sees it. On 3.10 a call would raise `ImportError`. A real
+    pull request would need a 3.10 answer. The contract and the description do not mention it.
+  * `mutually-exclusive-group`: the description names `ctx.get_parameter_source(name)` to define "supplied". That
+    is an existing public click API and defines observable behaviour, but it is also a strong implementation hint.
+  * `usage-error-hints`: 20 of 109 mutants survive, all classified as real gaps. Eleven are message-text mutants of
+    the four validation errors, a direct result of the issue style (the description gives no wording, so no test may
+    pin it); the rest are in the bookkeeping of the innermost command and in the EPIPE path. Two tests assert less
+    than their names say after loosening (`test_exit_code_zero_and_large`, `test_error_handlers_is_copy_and_ordered`).
+* **Ecosystem prior art** was checked by hand and written up in `docs/PRIOR_ART.md` (not part of the pipeline).
 
 ## Round 5: one task replaced by an operator exclusion (no generated file edited)
 

@@ -1,0 +1,49 @@
+FAILED tests/test_usage_error_hints.py::test_error_handlers_for - TypeError: ...
+FAILED tests/test_usage_error_hints.py::test_command_collection_source - Type...
+FAILED tests/test_usage_error_hints.py::test_guard_unmapped_exception_and_usage_error_unchanged
+FAILED tests/test_usage_error_hints.py::test_guard_info_dict_unchanged - Type...
+41 failed, 2441 passed, 24 skipped, 31000 deselected, 1 xfailed in 10.67s
+feature tests passed: 0/41
+regression tests failing: 0/2441
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_base_exception_key[exc0] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_base_exception_key[exc1] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_chained_each_subcommand_own_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_cleanups_run_before_message_with_original_exception -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_command_collection_source -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_epipe_not_intercepted -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_error_handlers_default_empty -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_error_handlers_for -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_error_handlers_is_copy_and_ordered -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_exit_code_zero_and_large -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_exit_not_intercepted -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_forwarding_group_and_decorators -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_group_callback_uses_group_registry_not_sub -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_group_map_applies_to_subcommand -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_guard_info_dict_unchanged -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_guard_unmapped_exception_and_usage_error_unchanged -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_message_none_uses_str_exc -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_message_placeholder -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_message_without_placeholder -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_most_specific_wins_regardless_of_order[exc0-3] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_most_specific_wins_regardless_of_order[exc1-7] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_nearest_nonempty_ancestor_used -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_nested_group_result_callback_uses_inner_group_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_never_intercepted[exc0] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_never_intercepted[exc1] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_never_intercepted[exc2] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_never_intercepted[exc3] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_never_intercepted[exc4] -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_non_epipe_oserror_unmapped_propagates -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_non_standalone_reraises -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_other_braces_untouched_and_multiple_placeholders -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_result_callback_non_chain_uses_group_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_result_callback_uses_group_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_subcommand_entry_wins_over_group_same_class -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_subcommand_map_replaces_group_map -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_subcommand_param_callback_uses_sub_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_top_level_param_callback_unmapped_propagates -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_top_level_param_callback_uses_own_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_top_level_usage_error_with_map_unchanged -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_top_result_callback_after_nested_group_uses_top_registry -> failed
+  FEATURE-FAIL tests/test_usage_error_hints.py::test_unmatched_propagates_unchanged -> failed
+reward: 0.0

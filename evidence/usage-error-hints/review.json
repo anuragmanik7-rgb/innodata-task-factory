@@ -1,0 +1,185 @@
+[
+ {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_validation_errors",
+    "asserts": "Exact TypeError message text for each invalid error_map entry",
+    "missing_or_conflicting": "The description only says the constructor raises TypeError and lists the rules. It does not quote any message text.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Assert only pytest.raises(TypeError). At most check that the offending key or value appears in str(exc)."
+   },
+   {
+    "test": "test_validation_first_failure_in_order",
+    "asserts": "When several entries are invalid, the first one in dict order is reported, with its exact message",
+    "missing_or_conflicting": "The description leaves the order of validation checks and the choice of reported error open.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Remove this test, or assert only that TypeError is raised."
+   },
+   {
+    "test": "test_context_settings_error_map_unsupported",
+    "asserts": "error_map passed via context_settings makes make_context raise TypeError",
+    "missing_or_conflicting": "The description never mentions context_settings. The result depends on how Context.__init__ treats unknown keys.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Remove this test."
+   },
+   {
+    "test": "test_direct_invoke_does_not_consult_registry",
+    "asserts": "Command.invoke called directly re-raises the mapped exception",
+    "missing_or_conflicting": "The description says handling happens when a command runs through main(). It does not say where the handling is placed. A reasonable implementation could handle it inside invoke.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Remove this test."
+   },
+   {
+    "test": "test_registry_mutation_after_construction_and_repeat_runs",
+    "asserts": "Mutating the error_handlers attribute after construction changes runtime behaviour, and deleting the entry restores the old behaviour",
+    "missing_or_conflicting": "The description calls error_handlers a copy and plain dict attribute. It does not say that runtime lookup reads the live attribute rather than an internal snapshot.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Remove this test."
+   },
+   {
+    "test": "test_error_handlers_is_copy_and_ordered",
+    "asserts": "Insertion order of the entries is preserved and the type is exactly dict",
+    "missing_or_conflicting": "The description says only 'plain dict attribute' and 'a copy'. It says nothing about ordering.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Compare with == only and drop the list(...) order check. Keep the copy check."
+   },
+   {
+    "test": "test_exit_code_zero_and_large",
+    "asserts": "An exit code of 0 is accepted and printed with the Error message. A code of 300 is passed through unchanged.",
+    "missing_or_conflicting": "The description does not say how an out-of-range or zero code is handled. The result of exit(300) under CliRunner depends on the testing harness.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Drop the 0 and 300 cases. Test ordinary codes only."
+   },
+   {
+    "test": "test_epipe_not_intercepted",
+    "asserts": "An EPIPE OSError behaves as before: exit code 1, SystemExit, and the stderr does not contain the letter m",
+    "missing_or_conflicting": "The 'm' not in stderr check is a weak, accidental check on the absence of a character. The outcome of an EPIPE under CliRunner is not specified.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Compare the result with the same command run without error_map, and drop the substring check."
+   }
+  ],
+  "tests_sha256": "5ffe811d1c091521ea805dcb2ece1bf093198e56664cd6851080980f460cff02",
+  "listed_but_pinned": [
+   {
+    "test": "test_error_handlers_for",
+    "asserts": "The returned dict is not the same object as error_handlers",
+    "missing_or_conflicting": "The description says it returns a new dict. The assertion is therefore pinned.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": ""
+   }
+  ]
+ },
+ {
+  "verdict": "revise",
+  "gaps": [
+   {
+    "test": "test_empty_text",
+    "asserts": "With message=None and an empty exception string, or message='', stderr is exactly 'Error: \\n'.",
+    "missing_or_conflicting": "The description says 'Error: <text>' but does not state how an empty text is formatted. A reasonable implementation could strip the trailing space or skip the line.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Remove the empty-text cases (test_empty_text and test_empty_message_string_with_nonempty_exc), or only assert the exit code."
+   },
+   {
+    "test": "test_systemexit_key_never_matches",
+    "asserts": "A SystemExit key in error_map is accepted by the constructor and never matches a raised SystemExit.",
+    "missing_or_conflicting": "The description says keys must be exception classes and only Exception instances are consulted, but it does not say whether a BaseException subclass that is not an Exception, such as SystemExit, is accepted as a key. An implementation could reasonably reject it with TypeError.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Remove this test, or leave key validation of non-Exception BaseException classes unspecified."
+   },
+   {
+    "test": "test_never_intercepted",
+    "asserts": "BaseException is used as a key and the constructor accepts it. Also asserts that the mapped run has the same stderr and exit code as the plain run.",
+    "missing_or_conflicting": "Using BaseException, or type(KeyboardInterrupt()) as a key, depends on the constructor accepting non-Exception exception classes. The description says 'exception classes', which arguably covers them, but it is not explicit.",
+    "is_gap": true,
+    "resolution": "drop",
+    "suggestion": "Use only Exception-derived keys in the map for these cases."
+   }
+  ],
+  "tests_sha256": "b689e44dba974b85ddf724aee317c65a76a67d1c3df2cc5489d1cab98b3e6381",
+  "listed_but_pinned": [
+   {
+    "test": "test_validation_errors",
+    "asserts": "The parametrized cases include exact TypeError message strings (msg).",
+    "missing_or_conflicting": "The messages are defined in the parameters, but the test body only checks pytest.raises(TypeError), so the wording is never asserted. Nothing is pinned beyond the type.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "No change needed; msg is unused."
+   },
+   {
+    "test": "test_exit_code_zero_and_large",
+    "asserts": "Exit code 5 and the message 'm' (the name suggests zero and large codes).",
+    "missing_or_conflicting": "The name is misleading, but the assertions are pinned by the description.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "None."
+   },
+   {
+    "test": "test_error_handlers_is_copy_and_ordered",
+    "asserts": "error_handlers equals the dict from the original entries, unaffected by later mutation.",
+    "missing_or_conflicting": "Dict equality ignores ordering, and the copy rule is stated in the description. Pinned.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "None."
+   },
+   {
+    "test": "test_epipe_not_intercepted",
+    "asserts": "The behaviour with an EPIPE OSError matches the unmapped run, including the exception type and stderr.",
+    "missing_or_conflicting": "The description says it keeps its current behaviour. Pinned.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "None."
+   }
+  ]
+ },
+ {
+  "verdict": "ok",
+  "gaps": [],
+  "tests_sha256": "2fa906aa5401f1388325e97b3176da06ad1028d7bdd285c19cc480d9175c8055",
+  "listed_but_pinned": [
+   {
+    "test": "test_other_braces_untouched_and_multiple_placeholders",
+    "asserts": "Exact output for a message with other braces and multiple {exc} replaced, e.g. \"{a} { z-z }\"",
+    "missing_or_conflicting": "The description says every literal {exc} is replaced and it is plain replacement, so this is pinned. No real gap.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "none"
+   },
+   {
+    "test": "test_exit_code_zero_and_large",
+    "asserts": "Exit code 5 with message m",
+    "missing_or_conflicting": "The name implies zero and large codes are tested, but only code 5 is. The assertion is consistent with the description.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "none"
+   },
+   {
+    "test": "test_validation_errors",
+    "asserts": "TypeError raised for each invalid entry",
+    "missing_or_conflicting": "The test only checks the TypeError type, and the unused message strings are not asserted. The description pins the type, so this is not a gap.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "none"
+   },
+   {
+    "test": "test_error_handlers_for",
+    "asserts": "error_handlers_for returns a new dict, not the same object as error_handlers",
+    "missing_or_conflicting": "The description says it returns a new dict, so this is pinned.",
+    "is_gap": false,
+    "resolution": "drop",
+    "suggestion": "none"
+   }
+  ]
+ }
+]

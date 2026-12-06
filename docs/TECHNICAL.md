@@ -104,6 +104,16 @@ time (`tfactory/repo.py`, `project_facts`). A unit test scans the code and promp
    sha256 of the test text sent to the reviewer), and the pipeline stops if it differs from the tests it is about to
    package (in the r2 and r3 sets the tests before the review were packaged; `docs/MANUAL_FIXES.md`). The fairness
    review is still model judgement.
+   **Opt-in issue style (round 6, `--issue-style ID`).** For a named candidate, steps 5 and 6 use their own prompts
+   and step labels (`instruction_issue.md`, `review_issue.md`, `tests_loosen.md`), so no default request changes. The
+   description is written in the voice of a user opening an issue (first person, target 2,200 and limit 3,600
+   characters, at most six detail bullets, no "out of scope" list, no wording for secondary validation errors). The
+   review then makes the tests fit the short description: an unpinned assertion is loosened by an edit-only model
+   call that sees only the test file and the reviewer's list (it may not add or rename tests), and a test that is
+   flagged again, or whose edit is unusable, is removed deterministically; "describe" is limited to three gaps per
+   review; up to five rounds. The price is weaker tests on the details the description leaves open (section 9,
+   mutation testing). One of the five committed tasks was built this way (`usage-error-hints`); the other four are the
+   unchanged r5 packages in the default style.
 7. **Package metadata.** The one-line `description` in `task.toml` is the title of the final `instruction.md`, not
    the mined candidate's summary. The `difficulty` label is the one the mining model assigned to the candidate; it is
    not measured.
@@ -207,8 +217,32 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
   mutation scores) are what we rely on, not the model's judgement alone.
 * Survivor classification is model judgement and is not proven.
 * Difficulty labels (easy / medium / hard) are assigned by the mining model and not measured. The one-attempt solver
-  runs (section 9) did not separate them: Claude Code with Sonnet 5.5 and with the smaller Haiku 5.5 each fully solved
-  all five tasks, including the one labelled hard. The tasks are valid but easy for current coding agents.
+  runs (section 9) did not separate them: Claude Code with Sonnet 5.5 fully solved all five current tasks, including
+  the two labelled hard, and in round 5 the smaller Haiku 5.5 fully solved the four kept tasks. The task added in
+  round 6 (`usage-error-hints`, labelled hard, short issue-style description) was solved by Sonnet 5.5 in its single
+  attempt as well; it cost that agent more than any other task (0.37 USD against 0.12 to 0.25), which is a weak
+  signal, not a measurement. There is no evidence that any task is hard for a current coding agent: the tasks are
+  valid but easy for them.
+* **Descriptions.** One of the five descriptions (`usage-error-hints`, 3,053 characters, 453 words) is written like an
+  issue. The other four are the unchanged r5 descriptions in the default style: 4,079 to 5,811 characters, a
+  "Behaviour" list that states most of what the hidden tests assert, and in three cases an "Out of scope" list. They
+  are precise and fair, but they read like specifications and tell an agent much of what will be checked. Rebuilding
+  them in the issue style would change validated task files and needs new solver runs; it was not done in round 6
+  for lack of time.
+* **Novelty is checked against click only.** The name filter and the behaviour-level check look at click's own
+  history, docs and source. Third-party packages are not searched. A manual check after the fact
+  (`docs/PRIOR_ART.md`) found that two of the five features exist in mature third-party packages
+  (`mutually-exclusive-group`: cloup, click-option-group; `config-file-source`: click-extra), one has a partial
+  equivalent (`usage-error-hints`), and for two none was found; click's maintainers closed requests for three of the
+  five in the past (issues 257, 1063, 386). The features are new to click, not new to the ecosystem.
+* **Known defects in generated files, left as generated** (`docs/MANUAL_FIXES.md`, round 6): the reference solution
+  of `config-file-source` needs `tomllib` (Python 3.11+) while click 8.5.1 supports 3.10; the description of
+  `mutually-exclusive-group` names `ctx.get_parameter_source`, an implementation hint; two loosened tests of
+  `usage-error-hints` assert less than their names say.
+* **Portability.** The verify scripts run a preflight (`scripts/preflight.py`) that checks Python 3.11+, the pinned
+  click clone including origin/main, a reachable Docker daemon with Linux containers and compose, the socket, paths
+  and disk, and stops with a stated fix. Every recorded run used one Windows 11 host with Docker Desktop. Linux and
+  macOS steps are in `docs/PORTABILITY.md` but have not been run there.
 * The behaviour-level novelty check and the fairness review are model judgements. The novelty check may answer
   "partly" (the library offers a related but not the same behaviour); "partly" is admitted, only "yes" rejects.
 * Everything was run on one Windows 11 machine with Docker Desktop (WSL2). The task, verifier and agent containers are
@@ -220,22 +254,23 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
 ## 9. Results of the committed run
 
 Starting commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (click 8.5.1). The current set (tag
-`tasks-click-8.5.1-r5`) comes from one `tfactory prepare` plus `tfactory run --count 5 --exclude prompt-choice-menu`
-in `auto` mode, run in a fresh clone of branch `round5` (commit `f76252f`, round-4 generator plus the `--exclude`
-option) with the committed recorded answers: 65 minutes, 5 of 5 built, 28 live calls (1.01 USD) and 161 recorded answers
-reused, 0 fallbacks. The operator excluded `prompt-choice-menu`, the r4 task that an independent review called a thin
-extension of `click.prompt` with `Choice` and for which the novelty check had answered "partly"
-(`docs/MANUAL_FIXES.md`, round 5). Up to the point where that candidate came up, the run repeated the r4 run request for
-request (all answers recorded) and rebuilt the four kept tasks byte-identically; it then went on down the same ranked
-queue: `spinner-status` failed (see below, 0.74 USD), `config-file-source` was built (0.27 USD). Every figure below is
-read from `evidence/` (`run-summary.json`, `<task>/*.json`, `stages/selection.json`) and is also in `report/index.html`.
-The per-task evidence of the four kept tasks is the committed evidence of the r4 run (same task folders, test lists and
-results).
+`tasks-click-8.5.1-r6`) comes from one `tfactory prepare` plus `tfactory run --count 5` with six `--exclude` options
+and `--issue-style usage-error-hints` (`docs/MANUAL_FIXES.md`, round 6; the exact command is in `README.md` and in
+`evidence/run-summary.json`, `options`), run in `auto` mode in the pipeline's container (`scripts/docker-run.sh all`)
+in a scratch clone of branch `round6`: 46 minutes, 5 of 5 built, 8 live calls (0.08 USD) and 186 recorded answers reused, 0 fallbacks. Up to the first excluded candidate the run
+repeated the r5 run request for request; the four kept tasks were rebuilt from recorded answers and are byte-identical
+to r5 (checked with `git status` after copying nothing of them). `usage-error-hints` had been built just before in the
+same clone with `tfactory build --id usage-error-hints --issue-style` (three attempts, 2.19 USD in all, see below), so
+the run reused those answers too; its live calls were gate checks whose list of already chosen tasks had changed.
+Every figure below is read from `evidence/` (`run-summary.json`, `<task>/*.json`, `stages/selection.json`) and is also
+in `report/index.html`. The per-task evidence of the four kept tasks is the committed evidence of the r4 run
+(`mutually-exclusive-group`, `path-extensions`, `runner-assert-helpers`) and of the r5 run (`config-file-source`): same
+task folders, test lists and results.
 
 | Task | Area / change kind / difficulty | Source files changed (lines) | f2p / p2p | nop / oracle | Mutants killed (eligible) | Survivors (triage) | Solver rounds | Description chars | Assertions dropped |
 |---|---|---|---|---|---|---|---|---|---|
 | mutually-exclusive-group | option behaviour / new decorator / hard | `core.py`, `decorators.py`, `__init__.py` (121) | 35 / 2435 | 0.0 / 1.0 | 89 of 90 (90) | 1 real gap | 3 | 5,811 | 1 |
-| help-sections | help rendering / rendering / medium | `core.py` (34) | 21 / 2437 | 0.0 / 1.0 | 33 of 33 (33) | none | 2 | 3,971 | 0 |
+| usage-error-hints (new in r6, issue style) | error reporting / behaviour change / hard | `core.py` (129) | 41 / 2441 | 0.0 / 1.0 | 89 of 109 (109) | 20 real gaps | 2 | 3,053 | 11 (all loosened by the edit-only call, no test removed) |
 | path-extensions | parameter types / parsing rule / easy | `types.py` (81) | 43 / 2435 | 0.0 / 1.0 | 70 of 73 (73) | 2 equivalent, 1 real gap | 1 | 4,079 | 7 |
 | runner-assert-helpers | testing support / testing support / easy | `testing.py` (106) | 36 / 2435 | 0.0 / 1.0 | 67 of 69 (69) | 2 real gaps | 1 | 4,256 | 0 |
 | config-file-source | file and environment handling / integration / medium | `utils.py`, `__init__.py` (69) | 31 / 2435 | 0.0 / 1.0 | 40 of 41 (41) | 1 equivalent | 1 | 4,868 | 0 |
@@ -245,7 +280,20 @@ results).
 dropped" are the assertions the fairness review asked to loosen or remove; since round 4 the package contains the tests
 after that change.)
 
-* **What changed against r4 (tag `tasks-click-8.5.1-r4`).** `prompt-choice-menu` (a numbered menu prompt, novelty
+* **What changed against r5 (tag `tasks-click-8.5.1-r5`).** `help-sections` (a `help_section` keyword on options; 34
+  source lines, 21 feature tests; option groups in help exist in several third-party packages) is replaced by
+  `usage-error-hints`: a new keyword `error_map` on `Command` (forwarded by `Group`, `CommandCollection` and the
+  decorators) that maps exception classes to `(exit_code, message)`, so that an ordinary exception raised in a
+  callback ends as `Error: ...` on stderr with that exit code instead of a traceback. It changes what `Command.main`
+  does in standalone mode (opt-in), with rules on which command's registry applies in nested and chained groups,
+  most-specific-class matching, and the exceptions click already handles staying as they are. Measured against the
+  task it replaces: 41 vs 21 feature tests, 129 vs 34 changed source lines (still one module, `core.py`, plus docs and
+  changelog; it is larger, not cross-module), 2 solver rounds each, description 3,053 vs 3,971 characters (453 vs
+  570 words) in the issue style, mutants 89 of 109 vs 33 of 33. The lower mutation score is the cost of the
+  short description: 11 of the 20 survivors change the text of validation errors that the description deliberately
+  does not word. The behaviour-level novelty check answered "no" for it. Claude Code with Sonnet 5.5 solved it in one attempt
+  (0.37 USD, the most expensive solver run of the set), so it is not shown to be hard.
+* **What changed in r5 against r4 (tag `tasks-click-8.5.1-r4`).** `prompt-choice-menu` (a numbered menu prompt, novelty
   "partly") is replaced by `config-file-source`: a new `click.load_default_map(paths, section=None)` that reads the first
   existing TOML file of a list, selects a dotted section, converts hyphenated keys and returns a dict for
   `context_settings={"default_map": ...}`. The behaviour-level novelty check answered "no" for it (no file-reading
@@ -271,23 +319,36 @@ after that change.)
   passes with Docker networking disabled (`evidence/<task>/offline.json`). After the tasks were committed, the
   organizers' two commands were run again on the committed folders, one at a time, into a fresh output folder
   (`scripts/validate-committed.sh` at commit `5eda65e`; `evidence/final-check/summary.json` and `validate.log`): nop 0.0
-  and oracle 1.0 for all five (r4 folders). That after-commit re-run covers the four kept tasks; `config-file-source`
-  has the in-run results (lint clean, nop 0.0, oracle 1.0 with the judges' commands, offline pass, test lists from three
-  base and three reference runs) and the final fresh-clone replay below, which runs nop and oracle again.
-* **Variation.** Five feature areas, five change kinds; three tasks extend three different existing classes
-  (`Command`, `Path`, `Result`) and two add new public API (a decorator and a config-loading function); one hard, two
-  medium, two easy (model-assigned); 34 to 121 source lines, one task spanning three modules; five different main
-  modules (`core.py`, `types.py`, `testing.py`, `utils.py`, plus `decorators.py`). Largest source-file overlap 0.4
-  (`mutually-exclusive-group` and `help-sections` both change `core.py`), largest interface-vocabulary similarity
-  0.11. The pairwise mechanic check judged all ten pairs different (`diversity.pairs` in `run-summary.json`). The
-  gate's decisions in this run: 22 structural rejections, 1 operator exclusion, 0 rejections by the novelty or the
-  mechanic check, 13 candidates admitted to synthesis (5 built, 8 failed). The behaviour-level novelty check answered
-  "no" for all five tasks. The mining name filter dropped 1 candidate (`did-you-mean-params`) and 1 reply was malformed.
-* **Mutation testing.** 299 of 306 mutants killed; no task reached the 150 cap. Strengthening (which runs before the
-  fairness review) raised the kill count in two of the kept tasks (`synthesis.json`, `strengthening`: 87 to 90, 69 to
-  70); `runner-assert-helpers` stayed at 67, `help-sections` had no survivors to strengthen against, and
-  `config-file-source` ended at 40 of 41. It was not re-run after the review's loosening (`docs/MANUAL_FIXES.md`). The
-  seven survivors, classified by the triage model call (not proven):
+  and oracle 1.0 for all five (r4 folders). That after-commit re-run covers three of the current tasks
+  (`mutually-exclusive-group`, `path-extensions`, `runner-assert-helpers`); `config-file-source` (r5) and
+  `usage-error-hints` (r6) have the in-run results (lint clean, nop 0.0, oracle 1.0 with the judges' commands, offline
+  pass, test lists from three base and three reference runs, mutation testing) and the fresh-clone replay of their
+  round, which runs nop and oracle again.
+* **Variation.** Five feature areas (option behaviour, error reporting, parameter types, testing support, file and
+  environment handling) and five change kinds (new decorator, behaviour change, parsing rule, testing support,
+  integration); three tasks extend three different existing classes
+  (`Path`, `Result`, `Command`), as recorded in `extension_point` of `evidence/run-summary.json`
+  (`click.types.Path`, `click.testing.Result`, `click.core.Command.main`); `mutually-exclusive-group` records `new` (a
+  new decorator); `config-file-source` records `click.core.Context` because its result feeds `Context.default_map`,
+  but what it adds is a stand-alone function in `utils.py`, so in the code it is new public API like the decorator.
+  Two hard, one medium, two easy (model-assigned, not measured); 69 to 129 source lines, one task spanning three
+  modules. Main source modules: four distinct ones for five tasks, because `mutually-exclusive-group` and
+  `usage-error-hints` both have `core.py` as their main module (`core.py`, `types.py`, `testing.py`, `utils.py`; the
+  first of the two also changes `decorators.py`). Largest source-file overlap 0.4 (`mutually-exclusive-group` and `usage-error-hints`, which both change `core.py`), largest interface-vocabulary similarity 0.11. The pairwise mechanic check judged all ten pairs different
+  (`diversity.pairs` in `run-summary.json`). The gate's decisions in this run: 13 structural rejections, 6 operator exclusions, 0 rejections by the novelty or the mechanic check, 13 candidates admitted to synthesis (5 built, 8 failed). The behaviour-level novelty check
+  answered "no" for all five tasks. The mining name filter dropped 1 candidate (`did-you-mean-params`) and 1 reply was malformed.
+* **Mutation testing.** 355 of 382 mutants killed (93 percent; r5: 299 of 306); no task reached the 150 cap. The
+  drop comes from `usage-error-hints` alone (89 of 109). Strengthening (which runs before the fairness review) raised
+  the kill count in two of the kept tasks (`synthesis.json`, `strengthening`: 87 to 90, 69 to 70);
+  `runner-assert-helpers` stayed at 67 and `config-file-source` ended at 40 of 41. For `usage-error-hints`,
+  strengthening was accepted against 97 of 109 killed before it; the issue-style review then had assertions in eleven tests loosened (two
+  review rounds, no test removed), and the final score is 89 of 109. Strengthening was not re-run after the review's loosening
+  (`docs/MANUAL_FIXES.md`). The 27 survivors, classified by the triage model call (not proven):
+  * `usage-error-hints`: 20, all classified as real gaps: 11 change the text of the four validation `TypeError`
+    messages (the description states the error type only, so no test may check the wording); 5 are in the
+    bookkeeping that tracks the innermost command across nested groups (restoring it after a subcommand returns
+    cleanly); 4 are in the EPIPE path (`_PacifyFlushWrapper` lines that the patch moves, which need a broken pipe to
+    observe).
   * `config-file-source`: the string argument of `t.cast("dict[str, t.Any]", ...)` replaced by `''`: equivalent
     (`t.cast` ignores it at run time).
   * `mutually-exclusive-group`: deleting `del f.__click_exclusive__` leaves the declaration on the function, so a
@@ -301,7 +362,7 @@ after that change.)
 * **Discarded candidates** (replaced automatically; trace in `evidence/<candidate>/failure.txt`): `byte-size-type`,
   `duration-type`, `option-envvar-file`, `group-aliases` (the fairness review still found unpinned assertions after
   three revisions), `completion-cache-help` (the description still prescribed a regular expression), `runner-input-script`
-  and `choice-prefix-match` (the reference solution did not converge in five rounds), and in round 5 `spinner-status`
+  and `choice-prefix-match` (the reference solution did not converge in five rounds), and since round 5 `spinner-status`
   (a step-driven spinner status line; novelty "no"). `spinner-status` was rejected by the deterministic exception-type
   check after the fairness review: it reported `raises exc` in `test_any_exception_fails` as an exception type the
   description never names. `exc` is most likely a variable passed to `pytest.raises`, not a type name, so this looks
@@ -309,15 +370,20 @@ after that change.)
   not fixed: the synthesis stage was kept unchanged in round 5 so that the four kept tasks rebuild exactly. The queue
   ran out once and the pipeline mined 16 more candidates.
 * **Solver evidence** (section 1; `evidence/agent-runs/`). Claude Code with Claude Sonnet 5.5, one attempt per task:
-  reward 1.0 for all five, no feature or regression test failed. `mutually-exclusive-group` and `path-extensions` were
-  run on the r4 tests (0.25 and 0.15 USD); `help-sections` and `runner-assert-helpers` were run on r3, whose task folders
-  are byte-identical (0.14 each); `config-file-source` on r5 (0.12 USD, 0.6 USD cap). Claude Code with the smaller
-  Claude Haiku 5.5 (round 5, 0.25 USD cap): reward 1.0 for all five as well (0.02 to 0.04 USD each). The tasks do not
-  separate the two models. `mutually-exclusive-group` needed Harbor's
-  `--agent-setup-timeout-multiplier 3` (installing Claude Code in the container had exceeded the 360-second setup limit
-  three times on the r3 set, with no model call). On the r2 set the agent scored 0.971 on that task, failing exactly the
-  assertion that the review had asked to drop and that r4 no longer ships.
-* **Model usage.** This run (r5): 28 live calls and 161 recorded answers reused, 0 replay fallbacks, 1.01 USD (0.74
+  reward 1.0 for all five current tasks, no feature or regression test failed. `mutually-exclusive-group` and
+  `path-extensions` were run on the r4 tests (0.25 and 0.15 USD); `runner-assert-helpers` on r3, whose task folder is
+  byte-identical (0.14); `config-file-source` on r5 (0.12 USD, 0.6 USD cap); `usage-error-hints` on r6 (0.37 USD,
+  0.6 USD cap, 41 of 41 feature tests from the short issue-style description). Claude Code with the smaller Claude
+  Haiku 5.5 (round 5 only, 0.25 USD cap): reward 1.0 for the four kept tasks (0.02 to 0.04 USD each) and for the
+  replaced `help-sections`; it was not scored on `usage-error-hints` (a run was stopped before verification, see
+  `docs/MANUAL_FIXES.md`). Where both models were run, the tasks do not separate them. `mutually-exclusive-group`
+  needed Harbor's `--agent-setup-timeout-multiplier 3` (installing Claude Code in the container had exceeded the
+  360-second setup limit three times on the r3 set, with no model call). On the r2 set the agent scored 0.971 on that
+  task, failing exactly the assertion that the review had asked to drop and that r4 no longer ships.
+* **Model usage.** This run (r6): 8 live calls (gate checks) and 186 recorded answers reused, 0 replay fallbacks, 0.08 USD, 0.03 M input and 0.003 M output tokens. Before it, in the same clone, the three `tfactory build` attempts at
+  `usage-error-hints` made 37 live calls for 2.19 USD (1.37 and 0.55 for the two rejected attempts, 0.27 for
+  the one that passed), and the solver runs of round 6 cost 0.40 USD (0.37 Sonnet, 0.03 for the stopped Haiku run).
+  Round 6 in all: 2.67 USD; both ledgers together now hold 39.67 USD. The r5 run: 28 live calls and 161 recorded answers reused, 0 replay fallbacks, 1.01 USD (0.74
   for the failed `spinner-status`, 0.27 for `config-file-source`), 0.28 M input and 0.05 M output tokens. The r4 run:
   1 live call and 179 recorded answers, 0.02 USD. Up to the end of round 4, the whole development (all rounds, trials, stopped attempts, see
   `docs/MANUAL_FIXES.md`): 529 calls, 10.05 M input and 1.35 M output tokens, 33.62 USD
@@ -327,25 +393,27 @@ after that change.)
   was raised on 2026-12-05.
 * **Earlier task sets.** The previous sets (tags `tasks-click-8.5.1`, commit `bda51b3`; `tasks-click-8.5.1-r2`,
   commit `1a26093`; `tasks-click-8.5.1-r3`, commit `8f0f1ce`; `tasks-click-8.5.1-r4`, commit `5eda65e`, which still
-  holds `prompt-choice-menu` and its evidence) stay in git history with their evidence. The first one
+  holds `prompt-choice-menu` and its evidence; `tasks-click-8.5.1-r5`, commit `efe01d4`, which still holds
+  `help-sections` and its evidence) stay in git history with their evidence. The first one
   had two tasks with the same mechanic (help-output grouping), which the current gate rejects. r2 and r3 shipped tests
   with assertions the fairness review had dropped.
 
 ### Repeatability checks
 
-**Current set (r5).** One strict fresh-clone check at commit `efe01d4` (the r5 tasks, recorded answers, generator
-and docs; the commit tagged `tasks-click-8.5.1-r5`): `scripts/verify-fresh-clone.ps1 -Docker` (the pipeline in its
-container, `scripts/docker-run.ps1 all --exclude prompt-choice-menu`, the option read from the committed run summary) on
-the same Windows 11 machine, no API key: PASS in 40.2 minutes. Five tasks built, nop 0.0 and oracle 1.0 for each,
-0 live calls, 0 replay fallbacks, task folders byte-identical, the same 189 model requests in the same order as the
-recorded run (189 exact cache hits), and no test list, offline or mutation result different from the committed ones
-(`evidence/replay-check/verify-container-windows.json`, written without a byte-order mark since this round). It was run
-once, in container mode only; the native and Git Bash modes were not repeated for r5.
+**Current set (r6).** The strict fresh-clone check in the container (`scripts/verify-fresh-clone.ps1 -Docker`, which repeats the committed run options) is run at the commit tagged `tasks-click-8.5.1-r6`; its result is recorded in `evidence/replay-check/README.md` and `verify-container-windows.json`.
 
-Live repeatability: the r5 run itself (above) was a live `auto` run in a fresh clone with a key: it reused the recorded
-answers where the requests were unchanged, called the model for the new candidates (28 calls, 1.01 USD) and finished
-5 of 5 in 65 minutes. A complete from-scratch live run (empty cache, every request live) was not done in round 5:
-its cost, estimated from the recorded r4 requests at 9.5 USD, was above the round's spending limit.
+**Previous set (r5).** One strict fresh-clone check at commit `efe01d4` (the commit tagged `tasks-click-8.5.1-r5`):
+`scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all --exclude prompt-choice-menu`) on the same
+Windows 11 machine, no API key: PASS in 40.2 minutes, 189 of 189 requests replayed exactly, task folders
+byte-identical (`evidence/replay-check/verify-container-windows-r5.json`, relabelled in round 6).
+
+Live repeatability: the r5 and r6 runs were `auto` runs with a key in a clone outside the working repository: they
+reused the recorded answers where the requests were unchanged and called the model where they were new (r5: 28 calls,
+1.01 USD, 65 minutes natively; r6: 8 calls, 0.08 USD, 46 minutes in the container, after the new task's
+own calls had been made by `tfactory build`). A complete from-scratch live run (empty cache, every request live) has
+never been done: its cost, estimated from the recorded requests at 9.5 to 9.8 USD, was above the spending limit in
+round 5, and in round 6 there was no time for it (about 1 hour 45 minutes plus the replay). So what is shown is exact
+replay plus partial live runs, not an independent second generation. Of the candidates the gate admitted, 5 were built and 8 failed in every round since r4 (the same 8 in r5 and r6; 5 of them in the fairness loop).
 
 A workflow for a Linux host is prepared but has not run: `.github/workflows/verify-fresh-clone.yml` (ubuntu-latest, no
 secrets, native mode of `scripts/verify-fresh-clone.sh`, click's `origin/main` pinned to `08b803cf`, uploads the JSON

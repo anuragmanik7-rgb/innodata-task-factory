@@ -1,0 +1,1165 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/core.py",
+   "line": 516,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._innermost = parent._innermost if parent is not None else [None]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 517,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._entered_from = []",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 562,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._entered_from.append(self._innermost[0])",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 563,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self._innermost[0] = self",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 577,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "previous = self._entered_from.pop()",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1103,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.error_handlers: dict[type[BaseException], tuple[int, str | None]] = {}",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1147,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "parent = ctx.parent",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1633,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "ctx: Context | None = None",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1725,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "matches = [key for key in handlers if isinstance(exc, key)]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1730,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "mro = type(exc).__mro__",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1731,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "key = min(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1734,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "code, message = handlers[key]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1735,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "text = str(exc) if message is None else message.replace(\"{exc}\", str(exc))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 579,
+   "operator": "delete stmt",
+   "status": "survived",
+   "source": "self._innermost[0] = previous",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 578,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if exc_value is None:",
+   "mutated": "not exc_value is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1115,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "code, message = value",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1129,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "self.error_handlers[key] = value",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1144,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if self.error_handlers:",
+   "mutated": "not self.error_handlers"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1153,
+   "operator": "delete stmt",
+   "status": "timeout",
+   "source": "parent = parent.parent",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1155,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return {}",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1720,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "handlers = dict(self.error_handlers)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1722,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "failing = ctx._innermost[0] or ctx",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1723,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "handlers = failing.command.error_handlers_for(failing)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1719,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if ctx is None:",
+   "mutated": "not ctx is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1727,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not matches:",
+   "mutated": "not not matches"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1738,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "echo(f\"Error: {text}\", err=True)",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1740,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return report, code",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 578,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if exc_value is None:",
+   "mutated": "exc_value is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1107,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(f\"error_map keys must be exception classes, got {key!r}.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1106,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(key, type) or not issubclass(key, BaseException):",
+   "mutated": "not (not isinstance(key, type) or not issubclass(key, BaseException))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1110,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "not (not isinstance(value, tuple) or len(value) != 2)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1118,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1117,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(code, int) or isinstance(code, bool):",
+   "mutated": "not (not isinstance(code, int) or isinstance(code, bool))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1124,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise TypeError(",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1123,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if message is not None and not isinstance(message, str):",
+   "mutated": "not (message is not None and (not isinstance(message, str)))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1145,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return dict(self.error_handlers)",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1149,
+   "operator": "compare",
+   "status": "killed",
+   "source": "while parent is not None:",
+   "mutated": "parent is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1150,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if parent.command.error_handlers:",
+   "mutated": "not parent.command.error_handlers"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1719,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if ctx is None:",
+   "mutated": "ctx is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1727,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not matches:",
+   "mutated": "not not matches"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1731,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "key = min(",
+   "mutated": "min(matches)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 516,
+   "operator": "compare",
+   "status": "killed",
+   "source": "self._innermost = parent._innermost if parent is not None else [None]",
+   "mutated": "parent is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 563,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "self._innermost[0] = self",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 563,
+   "operator": "int -1",
+   "status": "survived",
+   "source": "self._innermost[0] = self",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1106,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not isinstance(key, type) or not issubclass(key, BaseException):",
+   "mutated": "not isinstance(key, type) and (not issubclass(key, BaseException))"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "not isinstance(value, tuple) and len(value) != 2"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1117,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if not isinstance(code, int) or isinstance(code, bool):",
+   "mutated": "not isinstance(code, int) and isinstance(code, bool)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1123,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "if message is not None and not isinstance(message, str):",
+   "mutated": "message is not None or not isinstance(message, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1151,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return dict(parent.command.error_handlers)",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1692,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "mapped = self._map_error(ctx, e) if standalone_mode else None",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1697,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "report, exit_code = mapped",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1722,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "failing = ctx._innermost[0] or ctx",
+   "mutated": "ctx._innermost[0] and ctx"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1735,
+   "operator": "compare",
+   "status": "killed",
+   "source": "text = str(exc) if message is None else message.replace(\"{exc}\", str(exc))",
+   "mutated": "message is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1735,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "text = str(exc) if message is None else message.replace(\"{exc}\", str(exc))",
+   "mutated": "message.replace('{exc}')"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1738,
+   "operator": "drop keyword",
+   "status": "killed",
+   "source": "echo(f\"Error: {text}\", err=True)",
+   "mutated": "echo(f'Error: {text}')"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 562,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "self._entered_from.append(self._innermost[0])",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 562,
+   "operator": "int -1",
+   "status": "survived",
+   "source": "self._entered_from.append(self._innermost[0])",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 579,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "self._innermost[0] = previous",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 579,
+   "operator": "int -1",
+   "status": "survived",
+   "source": "self._innermost[0] = previous",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1105,
+   "operator": "and/or",
+   "status": "killed",
+   "source": "for key, value in (error_map or {}).items():",
+   "mutated": "error_map and {}"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1106,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(key, type) or not issubclass(key, BaseException):",
+   "mutated": "not not isinstance(key, type)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1106,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(key, type) or not issubclass(key, BaseException):",
+   "mutated": "not not issubclass(key, BaseException)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "not not isinstance(value, tuple)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "len(value) == 2"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1117,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(code, int) or isinstance(code, bool):",
+   "mutated": "not not isinstance(code, int)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1117,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(code, int) or isinstance(code, bool):",
+   "mutated": "isinstance(code)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1123,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if message is not None and not isinstance(message, str):",
+   "mutated": "message is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1123,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if message is not None and not isinstance(message, str):",
+   "mutated": "not not isinstance(message, str)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1682,
+   "operator": "delete stmt",
+   "status": "survived",
+   "source": "sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1683,
+   "operator": "delete stmt",
+   "status": "survived",
+   "source": "sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1685,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "mapped = self._map_error(ctx, e) if standalone_mode else None",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1690,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "report, exit_code = mapped",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1681,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if e.errno == errno.EPIPE:",
+   "mutated": "not e.errno == errno.EPIPE"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1694,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if mapped is None:",
+   "mutated": "not mapped is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1725,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "matches = [key for key in handlers if isinstance(exc, key)]",
+   "mutated": "isinstance(exc)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1735,
+   "operator": "string",
+   "status": "killed",
+   "source": "text = str(exc) if message is None else message.replace(\"{exc}\", str(exc))",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1106,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(key, type) or not issubclass(key, BaseException):",
+   "mutated": "isinstance(key)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1106,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(key, type) or not issubclass(key, BaseException):",
+   "mutated": "issubclass(key)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "isinstance(value)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "3"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1109,
+   "operator": "int -1",
+   "status": "killed",
+   "source": "if not isinstance(value, tuple) or len(value) != 2:",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1117,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(code, int) or isinstance(code, bool):",
+   "mutated": "isinstance(code)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1123,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if message is not None and not isinstance(message, str):",
+   "mutated": "isinstance(message)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1681,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if e.errno == errno.EPIPE:",
+   "mutated": "e.errno != errno.EPIPE"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1688,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1687,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if mapped is None:",
+   "mutated": "not mapped is None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1694,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if mapped is None:",
+   "mutated": "mapped is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1722,
+   "operator": "int +1",
+   "status": "killed",
+   "source": "failing = ctx._innermost[0] or ctx",
+   "mutated": "1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1722,
+   "operator": "int -1",
+   "status": "survived",
+   "source": "failing = ctx._innermost[0] or ctx",
+   "mutated": "-1"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1738,
+   "operator": "string",
+   "status": "killed",
+   "source": "echo(f\"Error: {text}\", err=True)",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1738,
+   "operator": "bool",
+   "status": "killed",
+   "source": "echo(f\"Error: {text}\", err=True)",
+   "mutated": "False"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1107,
+   "operator": "string",
+   "status": "survived",
+   "source": "raise TypeError(f\"error_map keys must be exception classes, got {key!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1107,
+   "operator": "string",
+   "status": "survived",
+   "source": "raise TypeError(f\"error_map keys must be exception classes, got {key!r}.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1111,
+   "operator": "string",
+   "status": "survived",
+   "source": "\"error_map values must be (exit_code, message) tuples,\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1112,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\" got {value!r} for {key.__name__}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1112,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\" got {value!r} for {key.__name__}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1119,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\"error_map exit code for {key.__name__} must be an int,\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1119,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\"error_map exit code for {key.__name__} must be an int,\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1120,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\" got {code!r}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1125,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\"error_map message for {key.__name__} must be a str or None,\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1125,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\"error_map message for {key.__name__} must be a str or None,\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1126,
+   "operator": "string",
+   "status": "survived",
+   "source": "f\" got {message!r}.\"",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1682,
+   "operator": "drop arg",
+   "status": "survived",
+   "source": "sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))",
+   "mutated": "t.cast(t.TextIO)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1683,
+   "operator": "drop arg",
+   "status": "survived",
+   "source": "sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))",
+   "mutated": "t.cast(t.TextIO)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1687,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if mapped is None:",
+   "mutated": "mapped is not None"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1692,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "mapped = self._map_error(ctx, e) if standalone_mode else None",
+   "mutated": "self._map_error(ctx)"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1732,
+   "operator": "compare",
+   "status": "killed",
+   "source": "matches, key=lambda k: mro.index(k) if k in mro else len(mro)",
+   "mutated": "k not in mro"
+  },
+  {
+   "file": "src/click/core.py",
+   "line": 1685,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "mapped = self._map_error(ctx, e) if standalone_mode else None",
+   "mutated": "self._map_error(ctx)"
+  }
+ ],
+ "total": 109,
+ "killed": 89,
+ "score": 0.817,
+ "eligible": 109,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "and/or": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "bool": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "compare": {
+   "eligible": 11,
+   "sampled": 11,
+   "killed": 11,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 32,
+   "sampled": 32,
+   "killed": 29,
+   "survived": 3
+  },
+  "drop arg": {
+   "eligible": 12,
+   "sampled": 12,
+   "killed": 10,
+   "survived": 2
+  },
+  "drop keyword": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "int +1": {
+   "eligible": 5,
+   "sampled": 5,
+   "killed": 5,
+   "survived": 0
+  },
+  "int -1": {
+   "eligible": 5,
+   "sampled": 5,
+   "killed": 1,
+   "survived": 4
+  },
+  "negate if": {
+   "eligible": 12,
+   "sampled": 12,
+   "killed": 12,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 4,
+   "sampled": 4,
+   "killed": 4,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 13,
+   "sampled": 13,
+   "killed": 2,
+   "survived": 11
+  }
+ },
+ "survivor_triage": {
+  "method": "model judgement (claude-sonnet-5-5) from the contract and the patch; not a proof",
+  "survivors": [
+   {
+    "mutant": 13,
+    "file": "src/click/core.py",
+    "line": 579,
+    "operator": "delete stmt",
+    "source": "self._innermost[0] = previous",
+    "mutated": "pass",
+    "class": "real-gap",
+    "reason": "Without restoring _innermost after a subcommand exits cleanly, an error in the group's result callback uses the subcommand's registry; a test with a group map, a different subcommand map and a raising result callback exposes it."
+   },
+   {
+    "mutant": 44,
+    "file": "src/click/core.py",
+    "line": 563,
+    "operator": "int -1",
+    "source": "self._innermost[0] = self",
+    "mutated": "-1",
+    "class": "real-gap",
+    "reason": "Setting _innermost to -1 makes `failing.command` fail with AttributeError, so any mapped exception in standalone mode breaks instead of exiting with its mapped code."
+   },
+   {
+    "mutant": 57,
+    "file": "src/click/core.py",
+    "line": 562,
+    "operator": "int -1",
+    "source": "self._entered_from.append(self._innermost[0])",
+    "mutated": "-1",
+    "class": "real-gap",
+    "reason": "Pushing -1 as the saved previous value makes _innermost -1 after a subcommand succeeds, so a later error in the group result callback hits AttributeError instead of the group's mapping."
+   },
+   {
+    "mutant": 59,
+    "file": "src/click/core.py",
+    "line": 579,
+    "operator": "int -1",
+    "source": "self._innermost[0] = previous",
+    "mutated": "-1",
+    "class": "real-gap",
+    "reason": "Restoring _innermost to -1 after a clean subcommand exit breaks a later mapped error in the group's result callback or a chained subcommand."
+   },
+   {
+    "mutant": 69,
+    "file": "src/click/core.py",
+    "line": 1682,
+    "operator": "delete stmt",
+    "source": "sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))",
+    "mutated": "pass",
+    "class": "real-gap",
+    "reason": "Callback raising OSError(EPIPE): sys.stdout should be a _PacifyFlushWrapper afterwards; a test can check that or use a stdout whose flush raises."
+   },
+   {
+    "mutant": 70,
+    "file": "src/click/core.py",
+    "line": 1683,
+    "operator": "delete stmt",
+    "source": "sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))",
+    "mutated": "pass",
+    "class": "real-gap",
+    "reason": "Callback raising OSError(EPIPE): sys.stderr should be wrapped in _PacifyFlushWrapper afterwards; a test can check that or use a stderr whose flush raises."
+   },
+   {
+    "mutant": 89,
+    "file": "src/click/core.py",
+    "line": 1722,
+    "operator": "int -1",
+    "source": "failing = ctx._innermost[0] or ctx",
+    "mutated": "-1",
+    "class": "real-gap",
+    "reason": "Using -1 as the failing context raises AttributeError for any mapped exception in standalone mode instead of the mapped exit."
+   },
+   {
+    "mutant": 92,
+    "file": "src/click/core.py",
+    "line": 1107,
+    "operator": "string",
+    "source": "raise TypeError(f\"error_map keys must be exception classes, got {key!r}.\")",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "Passing a non-class key such as {'x': (1, None)} must raise TypeError with the exact message 'error_map keys must be exception classes, got 'x'.'."
+   },
+   {
+    "mutant": 93,
+    "file": "src/click/core.py",
+    "line": 1107,
+    "operator": "string",
+    "source": "raise TypeError(f\"error_map keys must be exception classes, got {key!r}.\")",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "Passing a non-exception class key such as {int: (1, None)} must raise TypeError with the exact key message; an empty message differs."
+   },
+   {
+    "mutant": 94,
+    "file": "src/click/core.py",
+    "line": 1111,
+    "operator": "string",
+    "source": "\"error_map values must be (exit_code, message) tuples,\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A malformed value such as {ValueError: 3} must raise TypeError with the full message, whose first half is dropped by the mutant."
+   },
+   {
+    "mutant": 95,
+    "file": "src/click/core.py",
+    "line": 1112,
+    "operator": "string",
+    "source": "f\" got {value!r} for {key.__name__}.\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A malformed value must raise TypeError ending in 'got 3 for ValueError.'; the mutant drops that suffix."
+   },
+   {
+    "mutant": 96,
+    "file": "src/click/core.py",
+    "line": 1112,
+    "operator": "string",
+    "source": "f\" got {value!r} for {key.__name__}.\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A tuple of length 3 must raise TypeError with the exact 'got ... for ValueError.' suffix, which the mutant omits."
+   },
+   {
+    "mutant": 97,
+    "file": "src/click/core.py",
+    "line": 1119,
+    "operator": "string",
+    "source": "f\"error_map exit code for {key.__name__} must be an int,\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A non-int exit code such as {ValueError: ('a', None)} must give the exact message beginning 'error_map exit code for ValueError must be an int,'."
+   },
+   {
+    "mutant": 98,
+    "file": "src/click/core.py",
+    "line": 1119,
+    "operator": "string",
+    "source": "f\"error_map exit code for {key.__name__} must be an int,\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A bool exit code such as {ValueError: (True, None)} must give the exact exit-code message prefix."
+   },
+   {
+    "mutant": 99,
+    "file": "src/click/core.py",
+    "line": 1120,
+    "operator": "string",
+    "source": "f\" got {code!r}.\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A bad exit code must give a message ending in 'got 'a'.'; the mutant drops that part."
+   },
+   {
+    "mutant": 100,
+    "file": "src/click/core.py",
+    "line": 1125,
+    "operator": "string",
+    "source": "f\"error_map message for {key.__name__} must be a str or None,\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A non-str message such as {ValueError: (1, 5)} must give the exact message beginning 'error_map message for ValueError must be a str or None,'."
+   },
+   {
+    "mutant": 101,
+    "file": "src/click/core.py",
+    "line": 1125,
+    "operator": "string",
+    "source": "f\"error_map message for {key.__name__} must be a str or None,\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A bytes message such as {ValueError: (1, b'x')} must give the exact message prefix, which the mutant drops."
+   },
+   {
+    "mutant": 102,
+    "file": "src/click/core.py",
+    "line": 1126,
+    "operator": "string",
+    "source": "f\" got {message!r}.\"",
+    "mutated": "''",
+    "class": "real-gap",
+    "reason": "A bad message must give a message ending in 'got 5.'; the mutant drops that suffix."
+   },
+   {
+    "mutant": 103,
+    "file": "src/click/core.py",
+    "line": 1682,
+    "operator": "drop arg",
+    "source": "sys.stdout = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stdout))",
+    "mutated": "t.cast(t.TextIO)",
+    "class": "real-gap",
+    "reason": "The mutant replaces the line with a one-argument t.cast call, which raises TypeError when a callback raises OSError(EPIPE) instead of silencing the flush errors."
+   },
+   {
+    "mutant": 104,
+    "file": "src/click/core.py",
+    "line": 1683,
+    "operator": "drop arg",
+    "source": "sys.stderr = t.cast(t.TextIO, _PacifyFlushWrapper(sys.stderr))",
+    "mutated": "t.cast(t.TextIO)",
+    "class": "real-gap",
+    "reason": "The mutant replaces the line with a one-argument t.cast call, which raises TypeError when a callback raises OSError(EPIPE) instead of wrapping stderr."
+   }
+  ],
+  "counts": {
+   "real-gap": 20
+  }
+ }
+}

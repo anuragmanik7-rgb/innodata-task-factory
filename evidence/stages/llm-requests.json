@@ -505,69 +505,14 @@
   "source": "cache"
  },
  {
-  "purpose": "novelty-help-sections",
-  "request": "1f541268cb28ea2594868f651bb64b35",
-  "source": "cache"
- },
- {
-  "purpose": "mechanic-help-sections-vs-mutually-exclusive-group",
-  "request": "be8a5a000a451afabe0322f4538cf45c",
-  "source": "cache"
- },
- {
-  "purpose": "spec-help-sections-0",
-  "request": "b5855faa0818ac999c7b58f12e189ee6",
-  "source": "cache"
- },
- {
-  "purpose": "tests-help-sections-da39a3ee",
-  "request": "09c9125dcd611f3cd58dcf5bd3ca7e54",
-  "source": "cache"
- },
- {
-  "purpose": "solve-help-sections-r1",
-  "request": "21df924609fcd2daaec6ae1f3cfa353b",
-  "source": "cache"
- },
- {
-  "purpose": "patch-review-help-sections-1",
-  "request": "f5f7268c4561b64f981cbe1d5117ec72",
-  "source": "cache"
- },
- {
-  "purpose": "solve-help-sections-r2",
-  "request": "3b0ed02fdc0f4d34c18fe4e38b643502",
-  "source": "cache"
- },
- {
-  "purpose": "patch-review-help-sections-2",
-  "request": "59d2f55eb0232e3944843d44fba92ae1",
-  "source": "cache"
- },
- {
-  "purpose": "instruction-help-sections-da39a3ee",
-  "request": "0946c41002670d11cc95223b1ae022cf",
-  "source": "cache"
- },
- {
-  "purpose": "instruction-help-sections-74048cd2",
-  "request": "08ef3f1f3c00a1e70e30e7a2fb3aa757",
-  "source": "cache"
- },
- {
-  "purpose": "review-help-sections-1",
-  "request": "96d39dcef98e7d4a7d35af05132c1dd1",
-  "source": "cache"
- },
- {
   "purpose": "novelty-choice-prefix-match",
   "request": "f469885df058d7f8a051edcfa55103ce",
   "source": "cache"
  },
  {
-  "purpose": "mechanic-choice-prefix-match-vs-mutually-exclusive-group+help-sections",
-  "request": "ef1542d29d449a4f36dfb26d0ecc1f51",
-  "source": "cache"
+  "purpose": "mechanic-choice-prefix-match-vs-mutually-exclusive-group",
+  "request": "4589399b3a2d90c182e21e2189d56316",
+  "source": "live"
  },
  {
   "purpose": "spec-choice-prefix-match-0",
@@ -605,14 +550,94 @@
   "source": "cache"
  },
  {
+  "purpose": "novelty-usage-error-hints",
+  "request": "7d42558a1d9d8a8bd8dca403dbeb73f2",
+  "source": "live"
+ },
+ {
+  "purpose": "mechanic-usage-error-hints-vs-mutually-exclusive-group",
+  "request": "de494589a67c45a4a6261206c3976d43",
+  "source": "live"
+ },
+ {
+  "purpose": "spec-usage-error-hints-0",
+  "request": "5f4b64d63c73e30a4321e84259856c16",
+  "source": "cache"
+ },
+ {
+  "purpose": "tests-usage-error-hints-da39a3ee",
+  "request": "d29dc9c1a851b79f86d40b03d2e4309e",
+  "source": "cache"
+ },
+ {
+  "purpose": "solve-usage-error-hints-r1",
+  "request": "68d9fb3931657dbf859d3b50a77901ef",
+  "source": "cache"
+ },
+ {
+  "purpose": "patch-review-usage-error-hints-1",
+  "request": "4a08a82c43763080047bafe73db9f310",
+  "source": "cache"
+ },
+ {
+  "purpose": "solve-usage-error-hints-r2",
+  "request": "7fa00b147b3f4175b25170f2895c4063",
+  "source": "cache"
+ },
+ {
+  "purpose": "patch-review-usage-error-hints-2",
+  "request": "5337f65def82614b8c286b327acd851d",
+  "source": "cache"
+ },
+ {
+  "purpose": "tests-usage-error-hints-da680cb4",
+  "request": "ee6382fc6980abf52fb0a7f7dca036d0",
+  "source": "cache"
+ },
+ {
+  "purpose": "instruction-issue-usage-error-hints-da39a3ee",
+  "request": "84d0def98a3a2f9953be8d9bce23c128",
+  "source": "cache"
+ },
+ {
+  "purpose": "review-issue-usage-error-hints-0",
+  "request": "d8e90332cbf00855201815415104dd25",
+  "source": "cache"
+ },
+ {
+  "purpose": "tests-loosen-usage-error-hints-24ebe6da",
+  "request": "dda645b4d6ef407c74cfef2d8d7a42d8",
+  "source": "cache"
+ },
+ {
+  "purpose": "review-issue-usage-error-hints-1",
+  "request": "017b7c003748e4e70ed20dadba36f6fb",
+  "source": "cache"
+ },
+ {
+  "purpose": "tests-loosen-usage-error-hints-2359814b",
+  "request": "dcdb9e11058cef8240a9b4d28df3e997",
+  "source": "cache"
+ },
+ {
+  "purpose": "review-issue-usage-error-hints-2",
+  "request": "513eea359b45f87e39748a45cf024d4d",
+  "source": "cache"
+ },
+ {
+  "purpose": "mutant-triage-usage-error-hints",
+  "request": "4cf14c3b5c4b348d4823ce23fa19cafb",
+  "source": "cache"
+ },
+ {
   "purpose": "novelty-completion-cache-help",
   "request": "3d91a6d3065d555cf0940069cb7d10aa",
   "source": "cache"
  },
  {
-  "purpose": "mechanic-completion-cache-help-vs-mutually-exclusive-group+help-sections",
-  "request": "a6ef85373f8a3c1b65e89545744ecddb",
-  "source": "cache"
+  "purpose": "mechanic-completion-cache-help-vs-mutually-exclusive-group+usage-error-hints",
+  "request": "8e0907b9669a0c99de7888bf181cfa7f",
+  "source": "live"
  },
  {
   "purpose": "spec-completion-cache-help-0",
@@ -685,9 +710,9 @@
   "source": "cache"
  },
  {
-  "purpose": "mechanic-path-extensions-vs-mutually-exclusive-group+help-sections",
-  "request": "de433531fb289bf5666c68f09e8ab813",
-  "source": "cache"
+  "purpose": "mechanic-path-extensions-vs-mutually-exclusive-group+usage-error-hints",
+  "request": "191cd2d1877e6bd15c6910b73a3b321c",
+  "source": "live"
  },
  {
   "purpose": "spec-path-extensions-0",
@@ -760,9 +785,9 @@
   "source": "cache"
  },
  {
-  "purpose": "mechanic-runner-assert-helpers-vs-mutually-exclusive-group+help-sections+path-extensions",
-  "request": "1c93fa5a7b9eb288843f596e5c1ac520",
-  "source": "cache"
+  "purpose": "mechanic-runner-assert-helpers-vs-mutually-exclusive-group+usage-error-hints+path-extensions",
+  "request": "9cedfb0efb29fd8a974f27bee7148aef",
+  "source": "live"
  },
  {
   "purpose": "spec-runner-assert-helpers-0",
@@ -807,141 +832,141 @@
  {
   "purpose": "novelty-spinner-status",
   "request": "de632087b38f2725d9a8ef3ad1eedb6c",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-spinner-status-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
-  "request": "3145cf5af63ab2af704ba6b4b65b24e4",
+  "purpose": "mechanic-spinner-status-vs-mutually-exclusive-group+usage-error-hints+path-extensions+runner-assert-helpers",
+  "request": "f86ec22e8c0e4c1a9fc603b2f56a95ec",
   "source": "live"
  },
  {
   "purpose": "spec-spinner-status-0",
   "request": "814d7701d8fc0d7b183baf74748a2094",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-spinner-status-da39a3ee",
   "request": "53298c8b7a850328f87f2c1963a05ffe",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-spinner-status-r1",
   "request": "3034fb712f77f9b130077c957afe1dfc",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-spinner-status-1",
   "request": "63d046edc8633d9a80b3446d80a6d571",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-spinner-status-r2",
   "request": "c3af016a1e4f338e394319198f0d7610",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-spinner-status-2",
   "request": "14ef39d24e385e897201c9143b8a8455",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-spinner-status-e91ff9da",
   "request": "3f46e72be9c669382da3de402d416ab5",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-spinner-status-da39a3ee",
   "request": "337016328bdd9f80006c41b043cf7996",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-spinner-status-dddcda62",
   "request": "ba0c5113a06a6c6df6002a727ad21109",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-spinner-status-1",
   "request": "0b899dd5cdb7554a6036cc0e4bf46620",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-spinner-status-4167136e",
   "request": "6f5beba1a5eb54e50e308a15aaa5f7bf",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-spinner-status-8c5c2982",
   "request": "b3ce5cc3c966621c240c7a67d9dc263c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-spinner-status-2",
   "request": "310a2a13835821d955e97dd1c4fbd8b4",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-spinner-status-f5622126",
   "request": "4eca9a688f534798286a96826924d7b7",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-spinner-status-19e98ace",
   "request": "451baefeb8252f5de193ca5e1018e2b1",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-spinner-status-3",
   "request": "71a60366f934ebebbc321b93d96c2bb5",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-config-file-source",
   "request": "12c44fcb1bf7e4a88f0763177b90d517",
-  "source": "live"
+  "source": "cache"
  },
  {
-  "purpose": "mechanic-config-file-source-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
-  "request": "75204deb3a135f002cbee7cb6511aafa",
+  "purpose": "mechanic-config-file-source-vs-mutually-exclusive-group+usage-error-hints+path-extensions+runner-assert-helpers",
+  "request": "7ee49a424d377bad417ba0864a97b31a",
   "source": "live"
  },
  {
   "purpose": "spec-config-file-source-0",
   "request": "50037cb8d64876e1bf7b36608c19bc9e",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-config-file-source-da39a3ee",
   "request": "4a9c00623074c6b4976eafac9c77b0d9",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "solve-config-file-source-r1",
   "request": "82b7377516193140a8732db7db06595c",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "patch-review-config-file-source-1",
   "request": "3422d8077f875aac457fc3c45fd79506",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "tests-config-file-source-e53ff8e7",
   "request": "5a35a4784a5b2d933a4911bb6d13fffa",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "instruction-config-file-source-da39a3ee",
   "request": "07c0ea6903a4b905396a54469510bada",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "review-config-file-source-0",
   "request": "1de95759fd8a0f5b72b8ed431c144374",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "mutant-triage-config-file-source",
   "request": "159c5f8c82a6e8c4c704902934c2f251",
-  "source": "live"
+  "source": "cache"
  }
 ]

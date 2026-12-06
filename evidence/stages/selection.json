@@ -303,77 +303,37 @@
   "chosen_so_far": [
    "mutually-exclusive-group"
   ],
-  "structural_conflicts": [],
-  "novelty": {
-   "exists": "no",
-   "evidence": "",
-   "reason": "Click's Command.format_options renders all options under a single 'Options' section, and Option has no help_section or grouping parameter; the only workaround is overriding format_options by hand, which is not a built-in feature.",
-   "passages": [
-    "src/click/termui.py #70 (5 shared words)",
-    "src/click/core.py #397 (4 shared words)",
-    "docs/options.md #153 (3 shared words)",
-    "src/click/core.py #168 (3 shared words)",
-    "src/click/core.py #519 (3 shared words)"
-   ],
-   "exists_already": false
-  },
-  "mechanic": {
-   "comparisons": [
-    {
-     "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that, among a set of inputs, at most one or exactly one may be provided, and reject invocations that violate this.",
-     "same_core_mechanic": false,
-     "same_user_visible_behaviour": false,
-     "reason": "The candidate changes how help text is grouped and displayed, while the chosen task enforces validation constraints on which inputs may be supplied together."
-    }
-   ],
-   "conflict": false
-  },
-  "decision": "build",
-  "outcome": "built"
+  "decision": "skipped (excluded by the operator: --exclude)"
  },
  {
   "id": "prompt-retries",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
+   "mutually-exclusive-group"
   ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
-  ],
-  "decision": "skipped (structural gate)"
+  "decision": "skipped (excluded by the operator: --exclude)"
  },
  {
   "id": "group-command-prefix",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
+   "mutually-exclusive-group"
   ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
-  ],
-  "decision": "skipped (structural gate)"
+  "decision": "skipped (excluded by the operator: --exclude)"
  },
  {
   "id": "progress-bar-rate",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
+   "mutually-exclusive-group"
   ],
-  "structural_conflicts": [
-   "same change kind as help-sections (rendering)"
-  ],
-  "decision": "skipped (structural gate)"
+  "decision": "skipped (excluded by the operator: --exclude)"
  },
  {
   "id": "choice-prefix-match",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
+   "mutually-exclusive-group"
   ],
   "structural_conflicts": [],
   "novelty": {
@@ -419,17 +379,10 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare constraints among a set of inputs so that at most one, or exactly one, of them may be supplied.",
+     "chosen_abstract": "Declare that among a set of inputs only one (or at least one) may be supplied together.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One resolves abbreviated values to a full choice during conversion, the other enforces cross-parameter exclusivity constraints after parsing."
-    },
-    {
-     "chosen": "help-sections",
-     "chosen_abstract": "Organize inputs under custom headings in generated help output.",
-     "same_core_mechanic": false,
-     "same_user_visible_behaviour": false,
-     "reason": "Prefix resolution changes value parsing, while help sections only change help text rendering."
+     "reason": "One resolves abbreviated values to a unique full candidate, the other validates cross-parameter supply constraints, so the capabilities are unrelated."
     }
    ],
    "conflict": false
@@ -441,27 +394,60 @@
   "id": "usage-error-hints",
   "pass": "strict",
   "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
+   "mutually-exclusive-group"
   ],
-  "structural_conflicts": [
-   "extends the same class or function as help-sections (Command)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
-  ],
-  "decision": "skipped (structural gate)"
+  "structural_conflicts": [],
+  "novelty": {
+   "exists": "no",
+   "evidence": "docs/exceptions.md #8: \"It raised any other exception | Propagate it | Propagate it\"",
+   "reason": "Click propagates non-Click exceptions unchanged and has no Command parameter or registry mapping exception types to exit codes and messages; users must wrap main() in their own try/except.",
+   "passages": [
+    "docs/exceptions.md #8 (9 shared words)",
+    "src/click/core.py #168 (6 shared words)",
+    "docs/commands.md #67 (5 shared words)",
+    "docs/complex.md #53 (5 shared words)",
+    "docs/documentation.md #91 (5 shared words)",
+    "docs/exceptions.md #18 (5 shared words)",
+    "src/click/__init__.py #2 (5 shared words)",
+    "src/click/core.py #38 (5 shared words)",
+    "src/click/core.py #179 (5 shared words)",
+    "src/click/core.py #261 (5 shared words)",
+    "CHANGES.md #46 (4 shared words)",
+    "CHANGES.md #617 (4 shared words)",
+    "docs/exceptions.md #20 (4 shared words)",
+    "docs/faqs.md #13 (4 shared words)",
+    "docs/testing.md #7 (4 shared words)",
+    "src/click/core.py #268 (4 shared words)",
+    "src/click/core.py #269 (4 shared words)"
+   ],
+   "exists_already": false
+  },
+  "mechanic": {
+   "comparisons": [
+    {
+     "chosen": "mutually-exclusive-group",
+     "chosen_abstract": "Declare that among a set of inputs only one (or at most one) may be supplied, and reject invocations that violate this.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "One maps runtime exceptions to exit codes and messages, while the other validates combinations of supplied inputs at parse time, so the capabilities and effects are unrelated."
+    }
+   ],
+   "conflict": false
+  },
+  "decision": "build",
+  "instruction_style": "issue (operator option --issue-style)",
+  "outcome": "built"
  },
  {
   "id": "help-examples",
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [
-   "same feature area as help-sections (help-rendering)",
-   "extends the same class or function as help-sections (Command)",
-   "file overlap 1.0 with help-sections > 0.67",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "extends the same class or function as usage-error-hints (Command)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -470,7 +456,7 @@
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [],
   "novelty": {
@@ -505,17 +491,17 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare constraints among several inputs so that only one of a set may be supplied, validated after parsing.",
+     "chosen_abstract": "Declare constraints among inputs so that only certain combinations of them may be supplied, rejecting invalid combinations with a usage error.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One builds shell completion suggestions from a mapping, the other enforces parse-time exclusivity validation among parameters."
+     "reason": "One builds shell completion suggestions from a mapping, the other validates combinations of supplied parameters, so the capabilities are unrelated."
     },
     {
-     "chosen": "help-sections",
-     "chosen_abstract": "Organize inputs into named groups with separate headings in generated usage documentation.",
+     "chosen": "usage-error-hints",
+     "chosen_abstract": "Register a mapping from exception types to exit codes and messages so that failures are reported cleanly instead of as tracebacks.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One produces completion items with help text, the other changes how help output is grouped and rendered, so the capabilities and visible effects differ."
+     "reason": "Although both take a mapping, one produces completion suggestions and the other handles runtime exceptions, giving entirely different capabilities and outputs."
     }
    ],
    "conflict": false
@@ -528,11 +514,12 @@
   "pass": "strict",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)",
+   "already 2 chosen tasks of difficulty hard"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -541,11 +528,11 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -554,35 +541,11 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "prompt-retries",
-  "pass": "strict, after mining more",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
-  ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "group-command-prefix",
-  "pass": "strict, after mining more",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections"
-  ],
-  "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -591,11 +554,14 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [
-   "extends the same class or function as help-sections (Command)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "same feature area as usage-error-hints (error-reporting)",
+   "extends the same class or function as usage-error-hints (Command)",
+   "file overlap 1.0 with usage-error-hints > 0.67",
+   "interface vocabulary similarity 0.4 with usage-error-hints > 0.35",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -604,7 +570,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections"
+   "usage-error-hints"
   ],
   "structural_conflicts": [],
   "novelty": {
@@ -634,17 +600,17 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that a set of inputs cannot be supplied together, or that exactly one of them must be supplied.",
+     "chosen_abstract": "Declare that among a set of inputs at most one (or exactly one) may be supplied, otherwise fail with a usage error.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One validates a single path value against allowed suffixes, the other enforces cross-parameter exclusivity constraints."
+     "reason": "One validates a path value's filename ending, the other validates which combination of inputs was supplied."
     },
     {
-     "chosen": "help-sections",
-     "chosen_abstract": "Organize inputs under custom headings in the generated help text.",
+     "chosen": "usage-error-hints",
+     "chosen_abstract": "Register a mapping from exception types to exit codes and messages so that failures are reported cleanly instead of with tracebacks.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One is a value validation rule with error messages, the other is a help rendering layout feature."
+     "reason": "One filters path values by suffix at parse time, the other translates runtime exceptions into exit codes and messages."
     }
    ],
    "conflict": false
@@ -657,7 +623,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions"
   ],
   "structural_conflicts": [],
@@ -704,24 +670,24 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that among a set of inputs at most one (or exactly one) may be supplied, with validation failing otherwise.",
+     "chosen_abstract": "Declare that among a set of inputs at most one (or exactly one) may be supplied.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One is input-validation of parameter combinations in commands, the other is test-result assertion helpers."
+     "reason": "One is a test-result assertion helper, the other is a parameter validation rule for command-line input."
     },
     {
-     "chosen": "help-sections",
-     "chosen_abstract": "Group items in generated help output under custom headings.",
+     "chosen": "usage-error-hints",
+     "chosen_abstract": "Register a mapping from exception types to exit codes and messages that is consulted when a command fails.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Help rendering grouping is unrelated to assertion helpers on test results."
+     "reason": "Candidate asserts on results in tests, while the chosen task changes how failures are reported and exited at runtime."
     },
     {
      "chosen": "path-extensions",
-     "chosen_abstract": "Restrict accepted file inputs by their name ending, with optional case normalisation.",
+     "chosen_abstract": "Restrict accepted file paths to a set of allowed name endings with optional case normalisation.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Path suffix validation during parsing differs entirely from testing-support assertions."
+     "reason": "Path suffix validation is unrelated to test-result assertion helpers."
     }
    ],
    "conflict": false
@@ -734,7 +700,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -748,27 +714,14 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
   "structural_conflicts": [
    "same feature area as mutually-exclusive-group (option-behavior)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "progress-bar-rate",
-  "pass": "strict, after mining more",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections",
-   "path-extensions",
-   "runner-assert-helpers"
-  ],
-  "structural_conflicts": [
-   "same change kind as help-sections (rendering)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)",
+   "already 2 chosen tasks of difficulty hard"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -777,7 +730,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -788,7 +741,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -803,15 +756,13 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
   "structural_conflicts": [
-   "same feature area as help-sections (help-rendering)",
-   "extends the same class or function as help-sections (Command)",
-   "file overlap 1.0 with help-sections > 0.67",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)",
+   "extends the same class or function as usage-error-hints (Command)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)",
    "already 2 chosen tasks of difficulty easy"
   ],
   "decision": "skipped (structural gate)"
@@ -821,29 +772,24 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
-  "structural_conflicts": [
-   "same feature area as help-sections (help-rendering)"
-  ],
-  "decision": "skipped (structural gate)"
+  "decision": "skipped (excluded by the operator: --exclude)"
  },
  {
   "id": "option-hidden-unless",
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
   "structural_conflicts": [
    "file overlap 0.8 with mutually-exclusive-group > 0.67",
-   "same feature area as help-sections (help-rendering)",
-   "same change kind as help-sections (rendering)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -852,13 +798,14 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
   "structural_conflicts": [
    "same change kind as mutually-exclusive-group (new-decorator)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)",
+   "already 2 chosen tasks of difficulty hard"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -867,28 +814,14 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
   "structural_conflicts": [
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)",
+   "same change kind as usage-error-hints (behaviour-change)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, usage-error-hints)",
    "already 2 chosen tasks of difficulty easy"
-  ],
-  "decision": "skipped (structural gate)"
- },
- {
-  "id": "usage-error-hints",
-  "pass": "strict, after mining more",
-  "chosen_so_far": [
-   "mutually-exclusive-group",
-   "help-sections",
-   "path-extensions",
-   "runner-assert-helpers"
-  ],
-  "structural_conflicts": [
-   "extends the same class or function as help-sections (Command)",
-   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
   ],
   "decision": "skipped (structural gate)"
  },
@@ -897,7 +830,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -927,31 +860,31 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "declare that among a set of inputs at most one (or exactly one) may be provided, with validation at parse time",
+     "chosen_abstract": "Declare that a set of inputs cannot be supplied together, optionally requiring exactly one of them.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Parse-time input exclusivity validation is unrelated to a runtime activity indicator with a final status line."
+     "reason": "One is a progress/status display; the other is validation of parameter combinations."
     },
     {
-     "chosen": "help-sections",
-     "chosen_abstract": "organize generated help output into separate headed groups based on a per-item label",
+     "chosen": "usage-error-hints",
+     "chosen_abstract": "Register a mapping from exception types to exit codes and messages so that failures are reported cleanly instead of with tracebacks.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Grouping help text under headings is a different capability from animated status feedback during work."
+     "reason": "The candidate's auto-fail on exception only marks a status line and re-raises, whereas the chosen task maps exceptions to exit codes and messages."
     },
     {
      "chosen": "path-extensions",
-     "chosen_abstract": "restrict accepted file path values to those ending with allowed suffixes, with optional case normalisation",
+     "chosen_abstract": "Restrict accepted file paths by their name ending, with optional case normalisation.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Validating path suffixes is input validation and shares nothing with a progress indicator."
+     "reason": "Path suffix validation is unrelated to a terminal activity indicator."
     },
     {
      "chosen": "runner-assert-helpers",
-     "chosen_abstract": "provide chainable assertion methods on captured test results that produce diagnostic failure messages",
+     "chosen_abstract": "Offer chainable assertion methods on captured test results that report diagnostics when they fail.",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Testing assertion helpers differ from a user-facing terminal status indicator."
+     "reason": "Test-result assertions are a testing aid, not a user-facing progress display."
     }
    ],
    "conflict": false
@@ -964,7 +897,7 @@
   "pass": "strict, after mining more",
   "chosen_so_far": [
    "mutually-exclusive-group",
-   "help-sections",
+   "usage-error-hints",
    "path-extensions",
    "runner-assert-helpers"
   ],
@@ -1006,28 +939,28 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "Declare that a set of inputs may not be supplied together, or that exactly one of them must be given.",
+     "chosen_abstract": "declare that a set of inputs cannot be supplied together, or that exactly one of them must be given",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Loading defaults from a config file is unrelated to validating mutual exclusion between inputs."
+     "reason": "One sources defaults from a file while the other validates combinations of supplied inputs."
     },
     {
-     "chosen": "help-sections",
-     "chosen_abstract": "Group inputs under custom headings in the generated usage documentation.",
+     "chosen": "usage-error-hints",
+     "chosen_abstract": "register a mapping from exception types to exit codes and messages that is consulted when a command fails",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One sources default values from a file, the other changes how help text is organised."
+     "reason": "Config loading provides default values, whereas the other customizes failure handling and exit codes."
     },
     {
      "chosen": "path-extensions",
-     "chosen_abstract": "Restrict accepted file inputs by their name ending, with optional case normalisation.",
+     "chosen_abstract": "restrict accepted file paths to those whose names end with allowed suffixes",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Suffix validation of path values differs from reading defaults from a config file."
+     "reason": "File suffix validation of a parameter differs from reading a config file to supply defaults."
     },
     {
      "chosen": "runner-assert-helpers",
-     "chosen_abstract": "Provide chainable assertion methods on captured execution results that produce diagnostic failure messages.",
+     "chosen_abstract": "provide assertion methods on captured test results that raise readable diagnostics on failure",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
      "reason": "Test assertion helpers are unrelated to loading configuration defaults."

@@ -1,0 +1,21 @@
+{
+  "task": "usage-error-hints",
+  "harbor": "0.25.0",
+  "lint": {
+    "ok": true,
+    "output": ""
+  },
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "seconds": 57.0,
+    "exit_code": 0
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "seconds": 58.8,
+    "exit_code": 0
+  },
+  "passed": true
+}

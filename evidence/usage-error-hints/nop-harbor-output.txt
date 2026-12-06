@@ -1,0 +1,25 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:44 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 45s
+Results written to 
+/c/Users/AnuragManik7/tf-r6-live/out/usage-error-hints/nop/2026-12-06__12-50-56/
+result.json
+Inspect results by running `harbor view 
+/c/Users/AnuragManik7/tf-r6-live/out/usage-error-hints/nop`
+Share results by running `harbor upload 
+/c/Users/AnuragManik7/tf-r6-live/out/usage-error-hints/nop/2026-12-06__12-50-56`
+
+

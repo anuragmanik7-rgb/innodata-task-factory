@@ -4,7 +4,15 @@
  "options": {
   "count": 5,
   "exclude": [
-   "prompt-choice-menu"
+   "prompt-choice-menu",
+   "help-sections",
+   "prompt-retries",
+   "group-command-prefix",
+   "progress-bar-rate",
+   "formatter-table"
+  ],
+  "issue_style": [
+   "usage-error-hints"
   ]
  },
  "built": [
@@ -53,47 +61,50 @@
    "instruction_chars": 5811,
    "solver_rounds": 3,
    "llm_cost_usd": 0.0,
-   "seconds": 579
+   "seconds": 388
   },
   {
-   "id": "help-sections",
-   "axis": "help-rendering",
-   "change_kind": "rendering",
-   "difficulty": "medium",
-   "extension_point": "click.core.Command.format_options",
-   "task_dir": "tasks/click-cf19179/help-sections",
+   "id": "usage-error-hints",
+   "axis": "error-reporting",
+   "change_kind": "behaviour-change",
+   "difficulty": "hard",
+   "extension_point": "click.core.Command.main",
+   "task_dir": "tasks/click-cf19179/usage-error-hints",
    "lists": {
-    "task": "help-sections",
-    "fail_to_pass": 21,
-    "pass_to_pass": 2437,
+    "task": "usage-error-hints",
+    "fail_to_pass": 41,
+    "pass_to_pass": 2441,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
    "mutation": {
-    "total": 33,
-    "killed": 33,
-    "score": 1.0,
-    "eligible": 33,
+    "total": 109,
+    "killed": 89,
+    "score": 0.817,
+    "eligible": 109,
     "capped": false
    },
-   "mutation_survivor_classes": {},
+   "mutation_survivor_classes": {
+    "real-gap": 20
+   },
    "patch": {
     "files": [
      "CHANGES.md",
-     "docs/documentation.md",
+     "docs/exceptions.md",
      "src/click/core.py"
     ],
-    "changed_lines": 57,
+    "changed_lines": 168,
     "source_files": [
      "src/click/core.py"
     ],
-    "source_changed_lines": 34
+    "source_changed_lines": 129
    },
-   "instruction_chars": 3971,
+   "instruction_chars": 3053,
    "solver_rounds": 2,
    "llm_cost_usd": 0.0,
-   "seconds": 478
+   "seconds": 647,
+   "instruction_style": "issue"
   },
   {
    "id": "path-extensions",
@@ -136,7 +147,7 @@
    "instruction_chars": 4079,
    "solver_rounds": 1,
    "llm_cost_usd": 0.0,
-   "seconds": 511
+   "seconds": 346
   },
   {
    "id": "runner-assert-helpers",
@@ -178,7 +189,7 @@
    "instruction_chars": 4256,
    "solver_rounds": 1,
    "llm_cost_usd": 0.0,
-   "seconds": 485
+   "seconds": 328
   },
   {
    "id": "config-file-source",
@@ -221,8 +232,8 @@
    },
    "instruction_chars": 4868,
    "solver_rounds": 1,
-   "llm_cost_usd": 0.27,
-   "seconds": 553
+   "llm_cost_usd": 0.0,
+   "seconds": 281
   }
  ],
  "log": [
@@ -235,7 +246,7 @@
    "id": "mutually-exclusive-group",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 579,
+   "seconds": 388,
    "mutation_score": 0.989
   },
   {
@@ -260,15 +271,35 @@
   },
   {
    "id": "help-sections",
-   "status": "built",
-   "llm_cost_usd": 0.0,
-   "seconds": 478,
-   "mutation_score": 1.0
+   "status": "skipped",
+   "reason": "excluded by the operator (--exclude)"
+  },
+  {
+   "id": "prompt-retries",
+   "status": "skipped",
+   "reason": "excluded by the operator (--exclude)"
+  },
+  {
+   "id": "group-command-prefix",
+   "status": "skipped",
+   "reason": "excluded by the operator (--exclude)"
+  },
+  {
+   "id": "progress-bar-rate",
+   "status": "skipped",
+   "reason": "excluded by the operator (--exclude)"
   },
   {
    "id": "choice-prefix-match",
    "status": "failed",
    "reason": "Rejected: reference solution did not converge: {\"round\": 5, \"disputes\": [\"tests/test_info_dict.py::test_parameter[Choice ParamType] asserts exact equality of a default Choice's info dict without an \\\"allow_prefix\\\" key, while the contract's reference tests (test_info_dict_default) require info[\\\"allow_prefix\\\"] is False for a default Choice. Both cannot pass faithfully; I followed the contract (the key is always present).\"], \"patch_lines\": 142"
+  },
+  {
+   "id": "usage-error-hints",
+   "status": "built",
+   "llm_cost_usd": 0.0,
+   "seconds": 647,
+   "mutation_score": 0.817
   },
   {
    "id": "completion-cache-help",
@@ -279,18 +310,23 @@
    "id": "path-extensions",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 511,
+   "seconds": 346,
    "mutation_score": 0.959
   },
   {
    "id": "runner-assert-helpers",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 485,
+   "seconds": 328,
    "mutation_score": 0.971
   },
   {
    "id": "prompt-choice-menu",
+   "status": "skipped",
+   "reason": "excluded by the operator (--exclude)"
+  },
+  {
+   "id": "formatter-table",
    "status": "skipped",
    "reason": "excluded by the operator (--exclude)"
   },
@@ -302,8 +338,8 @@
   {
    "id": "config-file-source",
    "status": "built",
-   "llm_cost_usd": 0.27,
-   "seconds": 553,
+   "llm_cost_usd": 0.0,
+   "seconds": 281,
    "mutation_score": 0.976
   }
  ],
@@ -323,14 +359,14 @@
     ]
    },
    {
-    "id": "help-sections",
-    "axis": "help-rendering",
-    "change_kind": "rendering",
-    "extension_point": "click.core.Command.format_options",
-    "difficulty": "medium",
+    "id": "usage-error-hints",
+    "axis": "error-reporting",
+    "change_kind": "behaviour-change",
+    "extension_point": "click.core.Command.main",
+    "difficulty": "hard",
     "files": [
      "src/click/core.py",
-     "docs/documentation.md",
+     "docs/exceptions.md",
      "CHANGES.md"
     ]
    },
@@ -377,8 +413,8 @@
   "distinct_extension_points": 5,
   "difficulties": {
    "easy": 2,
-   "medium": 2,
-   "hard": 1
+   "medium": 1,
+   "hard": 2
   },
   "source_file_use": {
    "src/click/decorators.py": [
@@ -386,7 +422,7 @@
    ],
    "src/click/core.py": [
     "mutually-exclusive-group",
-    "help-sections"
+    "usage-error-hints"
    ],
    "src/click/types.py": [
     "path-extensions"
@@ -404,15 +440,15 @@
   "pairs": [
    {
     "a": "mutually-exclusive-group",
-    "b": "help-sections",
+    "b": "usage-error-hints",
     "file_overlap": 0.4,
-    "interface_word_similarity": 0.04,
+    "interface_word_similarity": 0.05,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "The candidate changes how help text is grouped and displayed, while the chosen task enforces validation constraints on which inputs may be supplied together."
+    "model_reason": "One maps runtime exceptions to exit codes and messages, while the other validates combinations of supplied inputs at parse time, so the capabilities and effects are unrelated."
    },
    {
     "a": "mutually-exclusive-group",
@@ -424,7 +460,7 @@
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "One validates a single path value against allowed suffixes, the other enforces cross-parameter exclusivity constraints."
+    "model_reason": "One validates a path value's filename ending, the other validates which combination of inputs was supplied."
    },
    {
     "a": "mutually-exclusive-group",
@@ -436,7 +472,7 @@
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "One is input-validation of parameter combinations in commands, the other is test-result assertion helpers."
+    "model_reason": "One is a test-result assertion helper, the other is a parameter validation rule for command-line input."
    },
    {
     "a": "mutually-exclusive-group",
@@ -448,10 +484,10 @@
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Loading defaults from a config file is unrelated to validating mutual exclusion between inputs."
+    "model_reason": "One sources defaults from a file while the other validates combinations of supplied inputs."
    },
    {
-    "a": "help-sections",
+    "a": "usage-error-hints",
     "b": "path-extensions",
     "file_overlap": 0.2,
     "interface_word_similarity": 0.05,
@@ -460,31 +496,31 @@
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "One is a value validation rule with error messages, the other is a help rendering layout feature."
+    "model_reason": "One filters path values by suffix at parse time, the other translates runtime exceptions into exit codes and messages."
    },
    {
-    "a": "help-sections",
+    "a": "usage-error-hints",
     "b": "runner-assert-helpers",
     "file_overlap": 0.2,
-    "interface_word_similarity": 0.06,
+    "interface_word_similarity": 0.08,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Help rendering grouping is unrelated to assertion helpers on test results."
+    "model_reason": "Candidate asserts on results in tests, while the chosen task changes how failures are reported and exited at runtime."
    },
    {
-    "a": "help-sections",
+    "a": "usage-error-hints",
     "b": "config-file-source",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.05,
+    "interface_word_similarity": 0.07,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "One sources default values from a file, the other changes how help text is organised."
+    "model_reason": "Config loading provides default values, whereas the other customizes failure handling and exit codes."
    },
    {
     "a": "path-extensions",
@@ -496,7 +532,7 @@
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Path suffix validation during parsing differs entirely from testing-support assertions."
+    "model_reason": "Path suffix validation is unrelated to test-result assertion helpers."
    },
    {
     "a": "path-extensions",
@@ -508,7 +544,7 @@
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Suffix validation of path values differs from reading defaults from a config file."
+    "model_reason": "File suffix validation of a parameter differs from reading a config file to supply defaults."
    },
    {
     "a": "runner-assert-helpers",
@@ -526,17 +562,17 @@
  },
  "llm_this_run": {
   "mode": "auto",
-  "live_calls": 28,
-  "exact_cache_hits": 161,
+  "live_calls": 8,
+  "exact_cache_hits": 186,
   "replay_fallbacks": 0,
   "fallback_steps": [],
-  "ledger_lines": 28,
-  "cost_usd": 1.0148,
-  "input_tokens": 280573,
-  "output_tokens": 45368,
-  "first_call": "2026-12-06T04:53:57",
-  "last_call": "2026-12-06T05:08:30"
+  "ledger_lines": 8,
+  "cost_usd": 0.0832,
+  "input_tokens": 28340,
+  "output_tokens": 2655,
+  "first_call": "2026-12-06T12:43:57",
+  "last_call": "2026-12-06T13:10:32"
  },
- "llm_spent_usd_all_time": 34.634522,
- "seconds": 3840
+ "llm_spent_usd_all_time": 36.905812,
+ "seconds": 2783
 }

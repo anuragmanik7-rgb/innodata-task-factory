@@ -1,0 +1,1 @@
+{"purpose": "patch-review-usage-error-hints-2", "model": "claude-sonnet-5-5", "text": "{\"verdict\": \"ok\", \"issues\": []}", "input_tokens": 8719, "output_tokens": 1522}

@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:46 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 47s
+Results written to 
+/c/Users/AnuragManik7/tf-r6-live/out/usage-error-hints/oracle/2026-12-06__12-51-
+53/result.json
+Inspect results by running `harbor view 
+/c/Users/AnuragManik7/tf-r6-live/out/usage-error-hints/oracle`
+Share results by running `harbor upload 
+/c/Users/AnuragManik7/tf-r6-live/out/usage-error-hints/oracle/2026-12-06__12-51-
+53`
+
+
