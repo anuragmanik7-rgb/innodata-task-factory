@@ -1,0 +1,349 @@
+﻿[verify] repository: C:\Users\AnuragManik7\innodata-task-factory (HEAD 94c4ac871a89a904b3507998c60695d4ee79b84d)
+[verify] fresh clone: C:\Users\AnuragManik7\replay-check\r4-docker\tf; click clone linked at C:\Users\AnuragManik7\replay-check\r4-docker\click-src -> C:\Users\AnuragManik7\click-src
+[verify] running scripts\docker-run.ps1 all (prepare + run --count 5 + report in the tfactory container)
+[tfactory   0:02] prepare: click at cf19179e8e2fd54c601378cec9e0d21bb12b6fb1 (tag 8.5.1), clean working tree
+[tfactory   0:02] build verifier image: tfactory-click-cf19179:verifier ...
+[tfactory   0:09] build verifier image done in 6s
+[tfactory   0:09] baseline: existing test suite, 3 runs ...
+[tfactory   0:50] baseline done in 41s
+{
+  "repo_name": "click",
+  "repo_url": "https://github.com/pallets/click.git",
+  "repo_web": "https://github.com/pallets/click",
+  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "tag": "8.5.1",
+  "license": "BSD-3-Clause",
+  "committed": "2026-11-05T22:25:43-08:00",
+  "image": "tfactory-click-cf19179:verifier"
+}
+baseline: {"runs": 3, "stable_passing": 2434, "skipped": 25}
+[tfactory   0:00] mine: propose 16 candidate features, drop names that exist upstream ...
+[tfactory   0:40] mine done in 40s
+[tfactory   0:40]   16 candidates accepted, 1 dropped as not novel, 1 malformed
+[tfactory   0:40] select: rank candidates on quality ...
+[tfactory   0:40] select done in 0s
+[tfactory   0:41] gate: behaviour-level novelty: byte-size-type ...
+[tfactory   0:48] gate: behaviour-level novelty done in 7s
+[tfactory   0:48] gate: mechanic check: byte-size-type vs 0 chosen ...
+[tfactory   0:48] gate: mechanic check done in 0s
+[tfactory   0:48] [1/5] building byte-size-type (parameter-types, new-type, medium)
+[tfactory   0:48] contract ...
+[tfactory   0:49] contract done in 1s
+[tfactory   0:49] tests: written from the contract only, behavioural lint ...
+[tfactory   0:49] tests done in 0s
+[tfactory   0:49] reference solution: repair loop, up to 5 rounds ...
+[tfactory   0:49]   solve round 1
+[tfactory   0:51]   solve round 2
+[tfactory   1:06] reference solution done in 18s
+[tfactory   1:06] mutation-guided test strengthening ...
+[tfactory   2:34]   111 mutants (111 eligible), 108 killed, 3 survived
+[tfactory   2:38]   stronger tests accepted (attempt 2)
+[tfactory   2:38] mutation-guided test strengthening done in 91s
+[tfactory   2:38] instruction + fairness review: up to 3 revisions ...
+[tfactory   2:43] instruction + fairness review stopped after 6s (Rejected)
+[tfactory   2:44]     failed: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_invalid_text", "asserts": "The text \"1 K B\" is invalid, and \"1 K\" and \"1KBB\" are rejected 
+[tfactory   2:44] gate: behaviour-level novelty: mutually-exclusive-group ...
+[tfactory   2:44] gate: behaviour-level novelty done in 0s
+[tfactory   2:44] gate: mechanic check: mutually-exclusive-group vs 0 chosen ...
+[tfactory   2:44] gate: mechanic check done in 0s
+[tfactory   2:44] [1/5] building mutually-exclusive-group (option-behavior, new-decorator, hard)
+[tfactory   2:44] contract ...
+[tfactory   2:44] contract done in 0s
+[tfactory   2:44] tests: written from the contract only, behavioural lint ...
+[tfactory   2:45] tests done in 0s
+[tfactory   2:45] reference solution: repair loop, up to 5 rounds ...
+[tfactory   2:45]   solve round 1
+[tfactory   2:47]   solve round 2
+[tfactory   2:49]   solve round 3
+[tfactory   3:05] reference solution done in 20s
+[tfactory   3:05] mutation-guided test strengthening ...
+[tfactory   4:21]   90 mutants (90 eligible), 87 killed, 3 survived
+[tfactory   4:23]   stronger tests accepted (attempt 1)
+[tfactory   4:23] mutation-guided test strengthening done in 78s
+[tfactory   4:23] instruction + fairness review: up to 3 revisions ...
+[tfactory   4:25] instruction + fairness review done in 2s
+[tfactory   4:25] package: Harbor task folder + test lists from 3 base and 3 reference runs ...
+[tfactory   5:49] package done in 84s
+[tfactory   5:49] validate: harbor lint, then the judges' nop and oracle runs ...
+[tfactory   8:13] validate done in 144s
+[tfactory   8:13]   nop reward 0.0 (want 0.0), oracle reward 1.0 (want 1.0), lint clean
+[tfactory   8:13] offline check: feature tests with Docker networking disabled ...
+[tfactory   8:15] offline check done in 2s
+[tfactory   8:15] mutation testing: up to 150 mutants of the reference solution ...
+[tfactory   9:33] mutation testing done in 78s
+[tfactory   9:33]   mutants killed 89/90 (90 eligible); survivors by class: {'real-gap': 1}
+[tfactory   9:33]     built: f2p=35 p2p=2435 mutants killed 89/90 cost=$0.0
+[tfactory   9:33] gate: behaviour-level novelty: group-aliases ...
+[tfactory   9:33] gate: behaviour-level novelty done in 0s
+[tfactory   9:33] gate: mechanic check: group-aliases vs 1 chosen ...
+[tfactory   9:33] gate: mechanic check done in 0s
+[tfactory   9:33] [2/5] building group-aliases (command-groups, new-keyword, hard)
+[tfactory   9:33] contract ...
+[tfactory   9:33] contract done in 0s
+[tfactory   9:33] tests: written from the contract only, behavioural lint ...
+[tfactory   9:39] tests done in 5s
+[tfactory   9:39] reference solution: repair loop, up to 5 rounds ...
+[tfactory   9:39]   solve round 1
+[tfactory   9:54]   solve round 2
+[tfactory  10:09] reference solution done in 31s
+[tfactory  10:09] mutation-guided test strengthening ...
+[tfactory  11:45]   97 mutants (97 eligible), 88 killed, 9 survived
+[tfactory  11:47]   stronger tests accepted (attempt 1)
+[tfactory  11:47] mutation-guided test strengthening done in 98s
+[tfactory  11:47] instruction + fairness review: up to 3 revisions ...
+[tfactory  11:51] instruction + fairness review stopped after 4s (Rejected)
+[tfactory  11:52]     failed: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_help_listing", "asserts": "Exact column alignment `  add               Plain.` (padding to width
+[tfactory  11:52] gate: behaviour-level novelty: duration-type ...
+[tfactory  11:52] gate: behaviour-level novelty done in 0s
+[tfactory  11:52] gate: mechanic check: duration-type vs 1 chosen ...
+[tfactory  11:52] gate: mechanic check done in 0s
+[tfactory  11:52] [2/5] building duration-type (parameter-types, new-type, medium)
+[tfactory  11:52] contract ...
+[tfactory  11:52] contract done in 0s
+[tfactory  11:52] tests: written from the contract only, behavioural lint ...
+[tfactory  11:52] tests done in 0s
+[tfactory  11:52] reference solution: repair loop, up to 5 rounds ...
+[tfactory  11:52]   solve round 1
+[tfactory  11:55]   solve round 2
+[tfactory  11:57]   solve round 3
+[tfactory  11:59]   solve round 4
+[tfactory  12:14] reference solution done in 21s
+[tfactory  12:14] mutation-guided test strengthening ...
+[tfactory  13:30]   100 mutants (100 eligible), 94 killed, 6 survived
+[tfactory  13:31]   stronger tests accepted (attempt 1)
+[tfactory  13:31] mutation-guided test strengthening done in 78s
+[tfactory  13:31] instruction + fairness review: up to 3 revisions ...
+[tfactory  13:35] instruction + fairness review stopped after 4s (Rejected)
+[tfactory  13:35]     failed: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_no_inference_from_timedelta_default", "asserts": "The type inferred from a timedelta default is 
+[tfactory  13:35] gate: behaviour-level novelty: runner-input-script ...
+[tfactory  13:36] gate: behaviour-level novelty done in 0s
+[tfactory  13:36] gate: mechanic check: runner-input-script vs 1 chosen ...
+[tfactory  13:36] gate: mechanic check done in 0s
+[tfactory  13:36] [2/5] building runner-input-script (testing-applications, testing-support, hard)
+[tfactory  13:36] contract ...
+[tfactory  13:36] contract done in 0s
+[tfactory  13:36] tests: written from the contract only, behavioural lint ...
+[tfactory  13:36] tests done in 0s
+[tfactory  13:36] reference solution: repair loop, up to 5 rounds ...
+[tfactory  13:36]   solve round 1
+[tfactory  13:38]   solve round 2
+[tfactory  13:41]   solve round 3
+[tfactory  13:57]   solve round 4
+[tfactory  14:12]   solve round 5
+[tfactory  14:12] reference solution stopped after 36s (Rejected)
+[tfactory  14:12]     failed: reference solution did not converge: {"round": 5, "disputes": [], "error": "EDIT of src/click/testing.py, hunk 7: OLD text not found (starts with: 'traceback type).'). Copy it exactly from the file an
+[tfactory  14:12] gate: behaviour-level novelty: option-envvar-file ...
+[tfactory  14:13] gate: behaviour-level novelty done in 0s
+[tfactory  14:13] gate: mechanic check: option-envvar-file vs 1 chosen ...
+[tfactory  14:13] gate: mechanic check done in 0s
+[tfactory  14:13] [2/5] building option-envvar-file (file-and-environment-handling, integration, medium)
+[tfactory  14:13] contract ...
+[tfactory  14:13] contract done in 0s
+[tfactory  14:13] tests: written from the contract only, behavioural lint ...
+[tfactory  14:19] tests done in 6s
+[tfactory  14:19] reference solution: repair loop, up to 5 rounds ...
+[tfactory  14:19]   solve round 1
+[tfactory  14:21]   solve round 2
+[tfactory  14:24]   solve round 3
+[tfactory  14:39] reference solution done in 20s
+[tfactory  14:39] mutation-guided test strengthening ...
+[tfactory  15:21]   42 mutants (42 eligible), 37 killed, 5 survived
+[tfactory  15:23]   stronger tests accepted (attempt 1)
+[tfactory  15:23] mutation-guided test strengthening done in 43s
+[tfactory  15:23] instruction + fairness review: up to 3 revisions ...
+[tfactory  15:29] instruction + fairness review stopped after 6s (Rejected)
+[tfactory  15:29]     failed: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_resilient_parsing_ignores_file", "asserts": "With resilient_parsing=True via make_context, ctx.p
+[tfactory  15:29] gate: behaviour-level novelty: help-sections ...
+[tfactory  15:29] gate: behaviour-level novelty done in 0s
+[tfactory  15:29] gate: mechanic check: help-sections vs 1 chosen ...
+[tfactory  15:29] gate: mechanic check done in 0s
+[tfactory  15:29] [2/5] building help-sections (help-rendering, rendering, medium)
+[tfactory  15:29] contract ...
+[tfactory  15:30] contract done in 0s
+[tfactory  15:30] tests: written from the contract only, behavioural lint ...
+[tfactory  15:35] tests done in 5s
+[tfactory  15:35] reference solution: repair loop, up to 5 rounds ...
+[tfactory  15:35]   solve round 1
+[tfactory  15:50]   solve round 2
+[tfactory  16:05] reference solution done in 30s
+[tfactory  16:05] mutation-guided test strengthening ...
+[tfactory  16:34]   33 mutants (33 eligible), 33 killed, 0 survived
+[tfactory  16:34] mutation-guided test strengthening done in 30s
+[tfactory  16:34] instruction + fairness review: up to 3 revisions ...
+[tfactory  16:35] instruction + fairness review done in 0s
+[tfactory  16:35] package: Harbor task folder + test lists from 3 base and 3 reference runs ...
+[tfactory  17:59] package done in 85s
+[tfactory  17:59] validate: harbor lint, then the judges' nop and oracle runs ...
+[tfactory  20:11] validate done in 132s
+[tfactory  20:11]   nop reward 0.0 (want 0.0), oracle reward 1.0 (want 1.0), lint clean
+[tfactory  20:11] offline check: feature tests with Docker networking disabled ...
+[tfactory  20:12] offline check done in 2s
+[tfactory  20:12] mutation testing: up to 150 mutants of the reference solution ...
+[tfactory  20:44] mutation testing done in 32s
+[tfactory  20:44]   mutants killed 33/33 (33 eligible); survivors by class: {}
+[tfactory  20:44]     built: f2p=21 p2p=2437 mutants killed 33/33 cost=$0.0
+[tfactory  20:44] gate: behaviour-level novelty: choice-prefix-match ...
+[tfactory  20:44] gate: behaviour-level novelty done in 0s
+[tfactory  20:44] gate: mechanic check: choice-prefix-match vs 2 chosen ...
+[tfactory  20:44] gate: mechanic check done in 0s
+[tfactory  20:44] [3/5] building choice-prefix-match (parameter-types, new-keyword, easy)
+[tfactory  20:44] contract ...
+[tfactory  20:45] contract done in 0s
+[tfactory  20:45] tests: written from the contract only, behavioural lint ...
+[tfactory  20:45] tests done in 0s
+[tfactory  20:45] reference solution: repair loop, up to 5 rounds ...
+[tfactory  20:45]   solve round 1
+[tfactory  21:00]   solve round 2
+[tfactory  21:15]   solve round 3
+[tfactory  21:30]   solve round 4
+[tfactory  21:46]   solve round 5
+[tfactory  22:01] reference solution stopped after 76s (Rejected)
+[tfactory  22:01]     failed: reference solution did not converge: {"round": 5, "disputes": ["tests/test_info_dict.py::test_parameter[Choice ParamType] asserts exact equality of a default Choice's info dict without an \"allow_pref
+[tfactory  22:01] gate: behaviour-level novelty: completion-cache-help ...
+[tfactory  22:01] gate: behaviour-level novelty done in 0s
+[tfactory  22:01] gate: mechanic check: completion-cache-help vs 2 chosen ...
+[tfactory  22:01] gate: mechanic check done in 0s
+[tfactory  22:01] [3/5] building completion-cache-help (shell-completion, new-function, easy)
+[tfactory  22:01] contract ...
+[tfactory  22:02] contract done in 0s
+[tfactory  22:02] tests: written from the contract only, behavioural lint ...
+[tfactory  22:02] tests done in 0s
+[tfactory  22:02] reference solution: repair loop, up to 5 rounds ...
+[tfactory  22:02]   solve round 1
+[tfactory  22:04]   solve round 2
+[tfactory  22:06]   solve round 3
+[tfactory  22:21] reference solution done in 19s
+[tfactory  22:21] mutation-guided test strengthening ...
+[tfactory  22:37]   21 mutants (21 eligible), 21 killed, 0 survived
+[tfactory  22:37] mutation-guided test strengthening done in 16s
+[tfactory  22:37] instruction + fairness review: up to 3 revisions ...
+[tfactory  22:37] instruction + fairness review stopped after 0s (Rejected)
+[tfactory  22:37]     failed: instruction still leaves test assertions unpinned or reads like a spec after revisions: the description reads like an implementation spec or a test list in these places:
+- prescribes a regular express
+[tfactory  22:37] mine: more candidates (the queue ran out) ...
+[tfactory  23:20] mine done in 43s
+[tfactory  23:20] gate: behaviour-level novelty: path-extensions ...
+[tfactory  23:20] gate: behaviour-level novelty done in 0s
+[tfactory  23:20] gate: mechanic check: path-extensions vs 2 chosen ...
+[tfactory  23:20] gate: mechanic check done in 0s
+[tfactory  23:20] [3/5] building path-extensions (parameter-types, parsing-rule, easy)
+[tfactory  23:21] contract ...
+[tfactory  23:21] contract done in 0s
+[tfactory  23:21] tests: written from the contract only, behavioural lint ...
+[tfactory  23:21] tests done in 0s
+[tfactory  23:21] reference solution: repair loop, up to 5 rounds ...
+[tfactory  23:21]   solve round 1
+[tfactory  23:36] reference solution done in 15s
+[tfactory  23:36] mutation-guided test strengthening ...
+[tfactory  24:34]   73 mutants (73 eligible), 69 killed, 4 survived
+[tfactory  24:36]   stronger tests accepted (attempt 1)
+[tfactory  24:36] mutation-guided test strengthening done in 60s
+[tfactory  24:36] instruction + fairness review: up to 3 revisions ...
+[tfactory  24:40] instruction + fairness review done in 4s
+[tfactory  24:40] package: Harbor task folder + test lists from 3 base and 3 reference runs ...
+[tfactory  26:03] package done in 83s
+[tfactory  26:03] validate: harbor lint, then the judges' nop and oracle runs ...
+[tfactory  28:09] validate done in 126s
+[tfactory  28:09]   nop reward 0.0 (want 0.0), oracle reward 1.0 (want 1.0), lint clean
+[tfactory  28:09] offline check: feature tests with Docker networking disabled ...
+[tfactory  28:11] offline check done in 2s
+[tfactory  28:11] mutation testing: up to 150 mutants of the reference solution ...
+[tfactory  29:10] mutation testing done in 59s
+[tfactory  29:10]   mutants killed 70/73 (73 eligible); survivors by class: {'equivalent': 2, 'real-gap': 1}
+[tfactory  29:10]     built: f2p=43 p2p=2435 mutants killed 70/73 cost=$0.0
+[tfactory  29:10] gate: behaviour-level novelty: runner-assert-helpers ...
+[tfactory  29:10] gate: behaviour-level novelty done in 0s
+[tfactory  29:10] gate: mechanic check: runner-assert-helpers vs 3 chosen ...
+[tfactory  29:10] gate: mechanic check done in 0s
+[tfactory  29:10] [4/5] building runner-assert-helpers (testing-applications, testing-support, easy)
+[tfactory  29:11] contract ...
+[tfactory  29:11] contract done in 0s
+[tfactory  29:11] tests: written from the contract only, behavioural lint ...
+[tfactory  29:11] tests done in 0s
+[tfactory  29:11] reference solution: repair loop, up to 5 rounds ...
+[tfactory  29:11]   solve round 1
+[tfactory  29:27] reference solution done in 15s
+[tfactory  29:27] mutation-guided test strengthening ...
+[tfactory  30:15]   69 mutants (69 eligible), 67 killed, 2 survived
+[tfactory  30:16]   stronger tests accepted (attempt 1)
+[tfactory  30:16] mutation-guided test strengthening done in 50s
+[tfactory  30:16] instruction + fairness review: up to 3 revisions ...
+[tfactory  30:17] instruction + fairness review done in 0s
+[tfactory  30:17] package: Harbor task folder + test lists from 3 base and 3 reference runs ...
+[tfactory  31:39] package done in 82s
+[tfactory  31:39] validate: harbor lint, then the judges' nop and oracle runs ...
+[tfactory  33:44] validate done in 125s
+[tfactory  33:44]   nop reward 0.0 (want 0.0), oracle reward 1.0 (want 1.0), lint clean
+[tfactory  33:44] offline check: feature tests with Docker networking disabled ...
+[tfactory  33:45] offline check done in 2s
+[tfactory  33:45] mutation testing: up to 150 mutants of the reference solution ...
+[tfactory  34:35] mutation testing done in 50s
+[tfactory  34:35]   mutants killed 67/69 (69 eligible); survivors by class: {'real-gap': 2}
+[tfactory  34:35]     built: f2p=36 p2p=2435 mutants killed 67/69 cost=$0.0
+[tfactory  34:35] gate: behaviour-level novelty: prompt-choice-menu ...
+[tfactory  34:35] gate: behaviour-level novelty done in 0s
+[tfactory  34:35] gate: mechanic check: prompt-choice-menu vs 4 chosen ...
+[tfactory  34:35] gate: mechanic check done in 0s
+[tfactory  34:35] [5/5] building prompt-choice-menu (interactive-prompts, new-function, medium)
+[tfactory  34:36] contract ...
+[tfactory  34:36] contract done in 0s
+[tfactory  34:36] tests: written from the contract only, behavioural lint ...
+[tfactory  34:36] tests done in 0s
+[tfactory  34:36] reference solution: repair loop, up to 5 rounds ...
+[tfactory  34:36]   solve round 1
+[tfactory  34:38]   solve round 2
+[tfactory  34:40]   solve round 3
+[tfactory  34:55]   solve round 4
+[tfactory  35:11]   solve round 5
+[tfactory  35:26] reference solution done in 49s
+[tfactory  35:26] mutation-guided test strengthening ...
+[tfactory  36:10]   64 mutants (64 eligible), 63 killed, 1 survived
+[tfactory  36:12]   stronger tests accepted (attempt 1)
+[tfactory  36:12] mutation-guided test strengthening done in 46s
+[tfactory  36:12] instruction + fairness review: up to 3 revisions ...
+[tfactory  36:14] instruction + fairness review done in 2s
+[tfactory  36:14] package: Harbor task folder + test lists from 3 base and 3 reference runs ...
+[tfactory  37:35] package done in 81s
+[tfactory  37:35] validate: harbor lint, then the judges' nop and oracle runs ...
+[tfactory  39:39] validate done in 125s
+[tfactory  39:39]   nop reward 0.0 (want 0.0), oracle reward 1.0 (want 1.0), lint clean
+[tfactory  39:39] offline check: feature tests with Docker networking disabled ...
+[tfactory  39:41] offline check done in 2s
+[tfactory  39:41] mutation testing: up to 150 mutants of the reference solution ...
+[tfactory  40:27] mutation testing done in 46s
+[tfactory  40:27]   mutants killed 64/64 (64 eligible); survivors by class: {}
+[tfactory  40:27]     built: f2p=33 p2p=2435 mutants killed 64/64 cost=$0.0
+[tfactory  40:27] run finished: 5/5 tasks built; model calls: 0 live, 180 exact cache hits, 0 replay fallbacks; $0 spent in this run
+{
+ "built": [
+  "mutually-exclusive-group",
+  "help-sections",
+  "path-extensions",
+  "runner-assert-helpers",
+  "prompt-choice-menu"
+ ],
+ "llm_this_run": {
+  "mode": "replay",
+  "live_calls": 0,
+  "exact_cache_hits": 180,
+  "replay_fallbacks": 0,
+  "fallback_steps": [],
+  "ledger_lines": 0,
+  "cost_usd": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "first_call": null,
+  "last_call": null
+ }
+}
+/c/Users/AnuragManik7/replay-check/r4-docker/tf/report/index.html
+[verify] pipeline exit code: 0
+[verify] five tasks built                                   yes
+[verify] nop 0.0 and oracle 1.0 for every task              yes
+[verify] no live model call                                 yes
+[verify] zero replay fallbacks                              yes
+[verify] tasks/ byte-identical to the committed folders     yes
+[verify] same model request sequence as the recorded run    yes
+[verify] test lists, offline and mutation results that differ from the committed ones: none
+[verify] model requests: 180 recorded, 180 replayed, 180 exact cache hits
+[verify] PASS in 41.9 minutes (details: C:\Users\AnuragManik7\replay-check\r4-docker\verify-result.json)

@@ -333,10 +333,29 @@ after that change.)
 
 ### Repeatability checks
 
-Three fresh-clone checks of the current task set (r4), one after another on the Windows 11 machine that produced the
+**Current set (r5).** One strict fresh-clone check at commit `efe01d4` (the r5 tasks, recorded answers, generator
+and docs; the commit tagged `tasks-click-8.5.1-r5`): `scripts/verify-fresh-clone.ps1 -Docker` (the pipeline in its
+container, `scripts/docker-run.ps1 all --exclude prompt-choice-menu`, the option read from the committed run summary) on
+the same Windows 11 machine, no API key: PASS in 40.2 minutes. Five tasks built, nop 0.0 and oracle 1.0 for each,
+0 live calls, 0 replay fallbacks, task folders byte-identical, the same 189 model requests in the same order as the
+recorded run (189 exact cache hits), and no test list, offline or mutation result different from the committed ones
+(`evidence/replay-check/verify-container-windows.json`, written without a byte-order mark since this round). It was run
+once, in container mode only; the native and Git Bash modes were not repeated for r5.
+
+Live repeatability: the r5 run itself (above) was a live `auto` run in a fresh clone with a key: it reused the recorded
+answers where the requests were unchanged, called the model for the new candidates (28 calls, 1.01 USD) and finished
+5 of 5 in 65 minutes. A complete from-scratch live run (empty cache, every request live) was not done in round 5:
+its cost, estimated from the recorded r4 requests at 9.5 USD, was above the round's spending limit.
+
+A workflow for a Linux host is prepared but has not run: `.github/workflows/verify-fresh-clone.yml` (ubuntu-latest, no
+secrets, native mode of `scripts/verify-fresh-clone.sh`, click's `origin/main` pinned to `08b803cf`, uploads the JSON
+result). It runs only once the repository is pushed to GitHub.
+
+**Previous set (r4).** Three fresh-clone checks of the r4 set, one after another on the Windows 11 machine that produced the
 tasks (Docker Desktop, WSL2), each a new clone of commit `94c4ac8` (the r4 tasks, recorded answers and generator of the
 tagged commit `5eda65e`, plus the r4 solver and validation evidence), in strict replay with no API key
-(`evidence/replay-check/`, files without a set label; `verify-*.json` and logs are written by the scripts):
+(`evidence/replay-check/`, files labelled `-r4`, relabelled in round 5; `verify-*.json` and logs are written by the
+scripts; the two `-windows-r4` files written by PowerShell start with a byte-order mark):
 
 | Script and mode | Clone of | Result | Minutes |
 |---|---|---|---|

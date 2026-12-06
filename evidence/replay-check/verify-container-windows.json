@@ -1,9 +1,9 @@
-﻿{
+{
     "result":  "PASS",
     "mode":  "container (scripts/docker-run.ps1 all)",
-    "repository_head":  "94c4ac871a89a904b3507998c60695d4ee79b84d",
+    "repository_head":  "efe01d4bf0d2e4494149ba2152d75f08a72f3274",
     "pipeline_exit_code":  0,
-    "minutes":  41.9,
+    "minutes":  40.2,
     "checks":  {
                    "five tasks built":  true,
                    "nop 0.0 and oracle 1.0 for every task":  true,
@@ -18,7 +18,7 @@
     "changed_evidence_results":  [
 
                                  ],
-    "exact_cache_hits":  180,
+    "exact_cache_hits":  189,
     "replay_fallbacks":  0,
     "host":  "Microsoft Windows NT 10.0.26300.0, PowerShell 5.1.26100.9818, linux/amd64 Docker 29.10.1"
 }

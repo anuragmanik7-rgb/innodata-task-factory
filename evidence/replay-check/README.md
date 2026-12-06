@@ -3,13 +3,27 @@
 All runs: the Windows 11 machine that produced the tasks, Docker Desktop (WSL2), a new clone of the committed HEAD,
 strict replay (`TFACTORY_LLM_MODE=replay`, no fallback), no API key. Run one after another, never in parallel.
 
-## Current task set (tag `tasks-click-8.5.1-r4`): files without a set label
+## Current task set (tag `tasks-click-8.5.1-r5`): files without a set label
 
 | Files | Check | Clone of | Result |
 |---|---|---|---|
-| `verify-native-windows.json`, `.log` | `scripts/verify-fresh-clone.ps1` (native venv) | `94c4ac8` | PASS, 62.8 minutes |
-| `verify-container-windows.json`, `.log` | `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all`) | `94c4ac8` | PASS, 41.9 minutes |
-| `verify-docker-mingw64.json`, `.log` | `scripts/verify-fresh-clone.sh --docker` (`scripts/docker-run.sh all`) under Git Bash on the Windows host | `94c4ac8` | PASS, 42.0 minutes |
+| `verify-container-windows.json`, `.log` | `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all --exclude prompt-choice-menu`) | `efe01d4` | PASS, 40.2 minutes |
+
+Five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task folders byte-identical, the same 189
+model requests in the same order (189 exact cache hits), no changed test lists, offline or mutation results. The
+`--exclude` option was read by the script from the committed `evidence/run-summary.json`. Both files are written
+without a byte-order mark (fixed in the script in round 5), so `json.load` reads the result. Only the container mode
+was run for r5; the native and Git Bash modes were not repeated.
+
+## Previous task set (tag `tasks-click-8.5.1-r4`): files labelled `-r4` (they had no label until round 5)
+
+The two `verify-*-windows-r4` files start with a UTF-8 byte-order mark, as the script wrote them then; they are kept as written.
+
+| Files | Check | Clone of | Result |
+|---|---|---|---|
+| `verify-native-windows-r4.json`, `.log` | `scripts/verify-fresh-clone.ps1` (native venv) | `94c4ac8` | PASS, 62.8 minutes |
+| `verify-container-windows-r4.json`, `.log` | `scripts/verify-fresh-clone.ps1 -Docker` (`scripts/docker-run.ps1 all`) | `94c4ac8` | PASS, 41.9 minutes |
+| `verify-docker-mingw64-r4.json`, `.log` | `scripts/verify-fresh-clone.sh --docker` (`scripts/docker-run.sh all`) under Git Bash on the Windows host | `94c4ac8` | PASS, 42.0 minutes |
 
 `94c4ac8` holds the r4 tasks, recorded answers and generator of the tagged commit `5eda65e`, plus the r4 solver and
 validation evidence. In all three: five tasks built, nop 0.0 and oracle 1.0, 0 live calls, 0 replay fallbacks, task

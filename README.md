@@ -57,9 +57,11 @@ scripts/verify-fresh-clone.sh                       # native venv;  --docker: th
 ```
 
 It takes 40 to 65 minutes (mostly Docker test runs) and prints PASS or FAIL. Give Docker Desktop enough memory and
-close other heavy programs. Our runs for this task set, on the Windows machine that produced it: PASS natively
-(`verify-fresh-clone.ps1`), PASS in the container (`-Docker`), and PASS with `verify-fresh-clone.sh --docker` under Git
-Bash on the same Windows host; no native Linux or macOS host was tried (`docs/TECHNICAL.md`, section 9;
+close other heavy programs. The scripts repeat the committed run's own options (here `--exclude prompt-choice-menu`,
+read from `evidence/run-summary.json`). Our run for this task set (r5), on the Windows machine that produced it: PASS in
+the container (`-Docker`, 40.2 minutes, at the tagged commit). The previous set (r4) also passed natively and with
+`verify-fresh-clone.sh --docker` under Git Bash. No native Linux or macOS host was tried; a GitHub Actions workflow for
+Linux is prepared (`.github/workflows/verify-fresh-clone.yml`) but has not run (`docs/TECHNICAL.md`, section 9;
 `evidence/replay-check/`).
 
 ## Run
