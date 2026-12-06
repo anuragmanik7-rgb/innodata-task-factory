@@ -781,35 +781,145 @@
    "path-extensions",
    "runner-assert-helpers"
   ],
+  "decision": "skipped (excluded by the operator: --exclude)"
+ },
+ {
+  "id": "option-deprecated-value",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "same feature area as path-extensions (parameter-types)",
+   "file overlap 1.0 with path-extensions > 0.67"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "help-examples",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "same feature area as help-sections (help-rendering)",
+   "extends the same class or function as help-sections (Command)",
+   "file overlap 1.0 with help-sections > 0.67",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)",
+   "already 2 chosen tasks of difficulty easy"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "formatter-table",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "same feature area as help-sections (help-rendering)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "option-hidden-unless",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "file overlap 0.8 with mutually-exclusive-group > 0.67",
+   "same feature area as help-sections (help-rendering)",
+   "same change kind as help-sections (rendering)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "context-lifecycle-hooks",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "same change kind as mutually-exclusive-group (new-decorator)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "command-suggest-did-you-mean",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)",
+   "already 2 chosen tasks of difficulty easy"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "usage-error-hints",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [
+   "extends the same class or function as help-sections (Command)",
+   "src/click/core.py is already changed by 2 chosen tasks (mutually-exclusive-group, help-sections)"
+  ],
+  "decision": "skipped (structural gate)"
+ },
+ {
+  "id": "spinner-status",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
   "structural_conflicts": [],
   "novelty": {
-   "exists": "partly",
-   "evidence": "src/click/termui.py prompt(..., type=Choice, show_choices=True) and docs/contrib.md: \"If you need fancy features like completion of arbitrary values, selection menus or fuzzy search you need to replace click.prompt\"",
-   "reason": "click.prompt with a Choice type already accepts an item name (optionally case-insensitive) and re-prompts on invalid input, but it has no numbered menu, number selection, or prompt_menu function, so the core proposed behaviour is new.",
+   "exists": "no",
+   "evidence": "",
+   "reason": "Click only offers a determinate progressbar (termui.progressbar / ProgressBar) and no spinner, tick/succeed/fail status context manager, or check/cross final line, so the proposed behaviour is not available today.",
    "passages": [
-    "src/click/core.py #397 (8 shared words)",
+    "src/click/core.py #397 (9 shared words)",
+    "src/click/termui.py #70 (9 shared words)",
+    "src/click/termui.py #60 (8 shared words)",
+    "src/click/core.py #38 (6 shared words)",
     "src/click/core.py #519 (6 shared words)",
-    "docs/documentation.md #86 (5 shared words)",
-    "docs/utils.md #49 (5 shared words)",
-    "docs/wincmd.md #11 (5 shared words)",
-    "src/click/termui.py #22 (5 shared words)",
-    "src/click/termui.py #24 (5 shared words)",
-    "src/click/termui.py #41 (5 shared words)",
-    "src/click/termui.py #45 (5 shared words)",
-    "src/click/termui.py #70 (5 shared words)",
-    "CHANGES.md #32 (4 shared words)",
-    "CHANGES.md #617 (4 shared words)",
-    "docs/contrib.md #10 (4 shared words)",
-    "docs/documentation.md #7 (4 shared words)",
-    "docs/faqs.md #69 (4 shared words)",
-    "docs/index.md #9 (4 shared words)",
-    "docs/options.md #180 (4 shared words)",
-    "src/click/core.py #38 (4 shared words)",
-    "src/click/termui.py #39 (4 shared words)",
-    "src/click/testing.py #71 (4 shared words)",
-    "CHANGES.md #21 (3 shared words)",
-    "CHANGES.md #143 (3 shared words)",
-    "CHANGES.md #353 (3 shared words)"
+    "docs/advanced.md #15 (5 shared words)",
+    "docs/commands.md #67 (5 shared words)",
+    "docs/why.md #18 (5 shared words)",
+    "src/click/_termui_impl.py #6 (5 shared words)",
+    "src/click/_termui_impl.py #102 (5 shared words)",
+    "src/click/core.py #168 (5 shared words)",
+    "src/click/termui.py #58 (5 shared words)",
+    "src/click/termui.py #59 (5 shared words)"
    ],
    "exists_already": false
   },
@@ -817,31 +927,110 @@
    "comparisons": [
     {
      "chosen": "mutually-exclusive-group",
-     "chosen_abstract": "declare that at most one or exactly one of a set of inputs may be supplied, with validation error otherwise",
+     "chosen_abstract": "declare that among a set of inputs at most one (or exactly one) may be provided, with validation at parse time",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "One is parse-time validation of parameter combinations, the other is an interactive selection prompt."
+     "reason": "Parse-time input exclusivity validation is unrelated to a runtime activity indicator with a final status line."
     },
     {
      "chosen": "help-sections",
-     "chosen_abstract": "group inputs under custom headings in generated help output",
+     "chosen_abstract": "organize generated help output into separate headed groups based on a per-item label",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Help rendering grouping is unrelated to an interactive numbered selection prompt."
+     "reason": "Grouping help text under headings is a different capability from animated status feedback during work."
     },
     {
      "chosen": "path-extensions",
-     "chosen_abstract": "restrict accepted file paths by their filename suffix with optional case normalisation",
+     "chosen_abstract": "restrict accepted file path values to those ending with allowed suffixes, with optional case normalisation",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Suffix validation of path values differs from presenting a menu and reading a choice interactively."
+     "reason": "Validating path suffixes is input validation and shares nothing with a progress indicator."
     },
     {
      "chosen": "runner-assert-helpers",
-     "chosen_abstract": "provide chainable assertion methods on captured test results with diagnostic failure messages",
+     "chosen_abstract": "provide chainable assertion methods on captured test results that produce diagnostic failure messages",
      "same_core_mechanic": false,
      "same_user_visible_behaviour": false,
-     "reason": "Test-result assertion helpers have nothing in common with an interactive menu prompt."
+     "reason": "Testing assertion helpers differ from a user-facing terminal status indicator."
+    }
+   ],
+   "conflict": false
+  },
+  "decision": "build",
+  "outcome": "failed"
+ },
+ {
+  "id": "config-file-source",
+  "pass": "strict, after mining more",
+  "chosen_so_far": [
+   "mutually-exclusive-group",
+   "help-sections",
+   "path-extensions",
+   "runner-assert-helpers"
+  ],
+  "structural_conflicts": [],
+  "novelty": {
+   "exists": "no",
+   "evidence": "",
+   "reason": "Click only offers default_map and context_settings for supplying defaults, plus get_app_dir for locating config directories, but nothing reads a TOML file, searches paths, or loads a default_map from a file.",
+   "passages": [
+    "src/click/core.py #397 (6 shared words)",
+    "docs/commands.md #67 (5 shared words)",
+    "docs/testing.md #33 (5 shared words)",
+    "src/click/termui.py #123 (5 shared words)",
+    "docs/documentation.md #31 (4 shared words)",
+    "docs/options.md #164 (4 shared words)",
+    "docs/shell-completion.md #8 (4 shared words)",
+    "docs/why.md #3 (4 shared words)",
+    "docs/why.md #18 (4 shared words)",
+    "src/click/core.py #38 (4 shared words)",
+    "src/click/core.py #168 (4 shared words)",
+    "src/click/core.py #363 (4 shared words)",
+    "src/click/types.py #198 (4 shared words)",
+    "CHANGES.md #574 (3 shared words)",
+    "CHANGES.md #617 (3 shared words)",
+    "CHANGES.md #803 (3 shared words)",
+    "docs/arguments.md #37 (3 shared words)",
+    "docs/commands-and-groups.md #43 (3 shared words)",
+    "docs/commands-and-groups.md #57 (3 shared words)",
+    "docs/commands-and-groups.md #106 (3 shared words)",
+    "docs/commands-and-groups.md #107 (3 shared words)",
+    "docs/commands.md #94 (3 shared words)",
+    "docs/complex.md #51 (3 shared words)",
+    "docs/complex.md #58 (3 shared words)",
+    "docs/exceptions.md #7 (3 shared words)"
+   ],
+   "exists_already": false
+  },
+  "mechanic": {
+   "comparisons": [
+    {
+     "chosen": "mutually-exclusive-group",
+     "chosen_abstract": "Declare that a set of inputs may not be supplied together, or that exactly one of them must be given.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "Loading defaults from a config file is unrelated to validating mutual exclusion between inputs."
+    },
+    {
+     "chosen": "help-sections",
+     "chosen_abstract": "Group inputs under custom headings in the generated usage documentation.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "One sources default values from a file, the other changes how help text is organised."
+    },
+    {
+     "chosen": "path-extensions",
+     "chosen_abstract": "Restrict accepted file inputs by their name ending, with optional case normalisation.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "Suffix validation of path values differs from reading defaults from a config file."
+    },
+    {
+     "chosen": "runner-assert-helpers",
+     "chosen_abstract": "Provide chainable assertion methods on captured execution results that produce diagnostic failure messages.",
+     "same_core_mechanic": false,
+     "same_user_visible_behaviour": false,
+     "reason": "Test assertion helpers are unrelated to loading configuration defaults."
     }
    ],
    "conflict": false

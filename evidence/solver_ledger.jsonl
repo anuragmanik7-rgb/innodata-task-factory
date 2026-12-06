@@ -3,3 +3,5 @@
 {"ts": "2026-12-06T03:44:27", "purpose": "agent run claude-code (anthropic/claude-haiku-5-5) on runner-assert-helpers [claude-code-claude-haiku-5-5]", "cost_usd": 0.019889}
 {"ts": "2026-12-06T03:53:10", "purpose": "agent run claude-code (anthropic/claude-haiku-5-5) on path-extensions [claude-code-claude-haiku-5-5]", "cost_usd": 0.024525}
 {"ts": "2026-12-06T04:02:37", "purpose": "agent run claude-code (anthropic/claude-haiku-5-5) on mutually-exclusive-group [claude-code-claude-haiku-5-5]", "cost_usd": 0.04349}
+{"ts": "2026-12-06T05:17:38", "purpose": "agent run claude-code (anthropic/claude-sonnet-5-5) on config-file-source [claude-code-claude-sonnet-5-5]", "cost_usd": 0.116224}
+{"ts": "2026-12-06T05:26:05", "purpose": "agent run claude-code (anthropic/claude-haiku-5-5) on config-file-source [claude-code-claude-haiku-5-5]", "cost_usd": 0.028066}

@@ -1,6 +1,0 @@
-{
- "task": "prompt-choice-menu",
- "fail_to_pass": 33,
- "pass_to_pass": 2435,
- "runs_each": 3
-}

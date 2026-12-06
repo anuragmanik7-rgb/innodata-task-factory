@@ -1,0 +1,54 @@
+{
+ "candidate": "config-file-source",
+ "rounds": [
+  {
+   "round": 1,
+   "disputes": [],
+   "patch_lines": 136,
+   "feature_tests": {
+    "total": 29,
+    "failed": 0
+   },
+   "regressions": 0,
+   "patch_review": {
+    "verdict": "ok",
+    "issues": []
+   },
+   "ok": true
+  }
+ ],
+ "strengthening": [
+  {
+   "round": 1,
+   "mutants": 41,
+   "eligible": 41,
+   "killed": 40,
+   "survivors": 1,
+   "accepted": true,
+   "attempts": 1
+  }
+ ],
+ "assertions_dropped_as_unpinned": [],
+ "instruction_lint": [
+  {
+   "round": 0,
+   "issues": [],
+   "chars": 4868
+  }
+ ],
+ "instruction_chars": 4868,
+ "patch": {
+  "files": [
+   "CHANGES.md",
+   "docs/advanced.md",
+   "src/click/__init__.py",
+   "src/click/utils.py"
+  ],
+  "changed_lines": 95,
+  "source_files": [
+   "src/click/__init__.py",
+   "src/click/utils.py"
+  ],
+  "source_changed_lines": 69
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "task": "config-file-source",
+ "fail_to_pass": 31,
+ "pass_to_pass": 2435,
+ "runs_each": 3
+}

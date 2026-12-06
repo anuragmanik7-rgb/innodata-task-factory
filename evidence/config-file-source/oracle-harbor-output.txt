@@ -1,0 +1,26 @@
+  1/1 Mean: 1.000 ---------------------------------------- 0:01:57 0:00:00
+adhoc • oracle
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 58s
+Results written to 
+C:\Users\AnuragManik7\tf-r5-live\out\config-file-source\oracle\2026-12-06__05-0
+5-33\result.json
+Inspect results by running `harbor view 
+C:\Users\AnuragManik7\tf-r5-live\out\config-file-source\oracle`
+Share results by running `harbor upload 
+C:\Users\AnuragManik7\tf-r5-live\out\config-file-source\oracle\2026-12-06__05-0
+5-33`
+
+

@@ -1,0 +1,102 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 3021415..b8f4785 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,6 +14,9 @@ classifiers = [
+     "Typing :: Typed",
+ ]
+ requires-python = ">=3.10"
++dependencies = [
++    "tomli; python_version < '3.11'",
++]
+ 
+ [project.urls]
+ Donate = "https://palletsprojects.com/donate"
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..aee06d3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -70,6 +70,7 @@ from .types import UUID as UUID
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
++from .utils import load_default_map as load_default_map
+ from .utils import open_file as open_file
+ 
+ 
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..77001ee 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -674,3 +674,71 @@ def __getattr__(name: str) -> object:
+         return globals()[f"_{name}"]
+ 
+     raise AttributeError(name)
++
++
++def _hyphens_to_underscores(value: t.Any) -> t.Any:
++    if isinstance(value, dict):
++        return {
++            (k.replace("-", "_") if isinstance(k, str) else k): _hyphens_to_underscores(v)
++            for k, v in value.items()
++        }
++
++    if isinstance(value, list):
++        return [_hyphens_to_underscores(v) for v in value]
++
++    return value
++
++
++def load_default_map(
++    paths: cabc.Iterable[str | os.PathLike[str]], section: str | None = None
++) -> dict[str, t.Any]:
++    """Load a ``default_map`` from the first existing TOML file in ``paths``.
++
++    Only the first candidate that is an existing regular file is read. If
++    ``section`` is given, it is a dotted path to a table in the document.
++    Hyphens in keys are converted to underscores. Returns ``{}`` if no file
++    or section is found.
++
++    :param paths: Candidate config file paths, checked in order.
++    :param section: Optional dotted table path, such as ``"tool.myapp"``.
++    """
++    from .exceptions import ClickException
++
++    try:
++        import tomllib
++    except ModuleNotFoundError:  # Python < 3.11
++        import tomli as tomllib  # type: ignore[no-redef]
++
++    chosen = None
++
++    for path in paths:
++        if os.path.isfile(path):
++            chosen = path
++            break
++
++    if chosen is None:
++        return {}
++
++    with open(chosen, "rb") as f:
++        raw = f.read()
++
++    try:
++        data: t.Any = tomllib.loads(raw.decode("utf-8"))
++    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
++        raise ClickException(f"Invalid config file '{chosen}': {e}") from e
++
++    if section:
++        for part in section.split("."):
++            if not isinstance(data, dict):
++                raise ClickException(f"Config section '{section}' is not a table.")
++
++            if part not in data:
++                return {}
++
++            data = data[part]
++
++        if not isinstance(data, dict):
++            raise ClickException(f"Config section '{section}' is not a table.")
++
++    result: dict[str, t.Any] = _hyphens_to_underscores(data)
++    return result

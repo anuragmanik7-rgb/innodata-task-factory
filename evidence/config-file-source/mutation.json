@@ -1,0 +1,401 @@
+{
+ "mutants": [
+  {
+   "file": "src/click/utils.py",
+   "line": 526,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(value, dict):",
+   "mutated": "not isinstance(value, dict)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 529,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if isinstance(value, list):",
+   "mutated": "not isinstance(value, list)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 532,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return value",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 573,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if section:",
+   "mutated": "not section"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 586,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return t.cast(\"dict[str, t.Any]\", _hyphens_to_underscores(data))",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 526,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if isinstance(value, dict):",
+   "mutated": "isinstance(value)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 527,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return {k.replace(\"-\", \"_\"): _hyphens_to_underscores(v) for k, v in value.items()}",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 529,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if isinstance(value, list):",
+   "mutated": "isinstance(value)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 530,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return [_hyphens_to_underscores(v) for v in value]",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 563,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "break",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 562,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if os.path.isfile(path):",
+   "mutated": "not os.path.isfile(path)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 565,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return {}",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 569,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "data: t.Any = tomllib.loads(f.read().decode(\"utf-8\"))",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 571,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ClickException(f\"Invalid config file '{path}': {e}\") from e",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 581,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "data = data[key]",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 584,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ClickException(f\"Config section '{section}' is not a table.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 583,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(data, dict):",
+   "mutated": "not not isinstance(data, dict)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 586,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "return t.cast(\"dict[str, t.Any]\", _hyphens_to_underscores(data))",
+   "mutated": "t.cast('dict[str, t.Any]')"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 576,
+   "operator": "delete stmt",
+   "status": "killed",
+   "source": "raise ClickException(f\"Config section '{section}' is not a table.\")",
+   "mutated": "pass"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 575,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if not isinstance(data, dict):",
+   "mutated": "not not isinstance(data, dict)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 578,
+   "operator": "negate if",
+   "status": "killed",
+   "source": "if key not in data:",
+   "mutated": "not key not in data"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 583,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(data, dict):",
+   "mutated": "not not isinstance(data, dict)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 586,
+   "operator": "string",
+   "status": "survived",
+   "source": "return t.cast(\"dict[str, t.Any]\", _hyphens_to_underscores(data))",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 527,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "return {k.replace(\"-\", \"_\"): _hyphens_to_underscores(v) for k, v in value.items()}",
+   "mutated": "k.replace('-')"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 568,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "with open(path, \"rb\") as f:",
+   "mutated": "open(path)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 574,
+   "operator": "string",
+   "status": "killed",
+   "source": "for key in section.split(\".\"):",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 575,
+   "operator": "drop not",
+   "status": "killed",
+   "source": "if not isinstance(data, dict):",
+   "mutated": "not not isinstance(data, dict)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 578,
+   "operator": "compare",
+   "status": "killed",
+   "source": "if key not in data:",
+   "mutated": "key in data"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 579,
+   "operator": "return None",
+   "status": "killed",
+   "source": "return {}",
+   "mutated": "return None"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 583,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(data, dict):",
+   "mutated": "isinstance(data)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 527,
+   "operator": "string",
+   "status": "killed",
+   "source": "return {k.replace(\"-\", \"_\"): _hyphens_to_underscores(v) for k, v in value.items()}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 527,
+   "operator": "string",
+   "status": "killed",
+   "source": "return {k.replace(\"-\", \"_\"): _hyphens_to_underscores(v) for k, v in value.items()}",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 568,
+   "operator": "string",
+   "status": "killed",
+   "source": "with open(path, \"rb\") as f:",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 575,
+   "operator": "drop arg",
+   "status": "killed",
+   "source": "if not isinstance(data, dict):",
+   "mutated": "isinstance(data)"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 569,
+   "operator": "string",
+   "status": "killed",
+   "source": "data: t.Any = tomllib.loads(f.read().decode(\"utf-8\"))",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 571,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ClickException(f\"Invalid config file '{path}': {e}\") from e",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 571,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ClickException(f\"Invalid config file '{path}': {e}\") from e",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 584,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ClickException(f\"Config section '{section}' is not a table.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 584,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ClickException(f\"Config section '{section}' is not a table.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 576,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ClickException(f\"Config section '{section}' is not a table.\")",
+   "mutated": "''"
+  },
+  {
+   "file": "src/click/utils.py",
+   "line": 576,
+   "operator": "string",
+   "status": "killed",
+   "source": "raise ClickException(f\"Config section '{section}' is not a table.\")",
+   "mutated": "''"
+  }
+ ],
+ "total": 41,
+ "killed": 40,
+ "score": 0.976,
+ "eligible": 41,
+ "max_mutants": 150,
+ "capped": false,
+ "sampling": "all eligible sites",
+ "operators": {
+  "compare": {
+   "eligible": 1,
+   "sampled": 1,
+   "killed": 1,
+   "survived": 0
+  },
+  "delete stmt": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "drop arg": {
+   "eligible": 7,
+   "sampled": 7,
+   "killed": 7,
+   "survived": 0
+  },
+  "drop not": {
+   "eligible": 2,
+   "sampled": 2,
+   "killed": 2,
+   "survived": 0
+  },
+  "negate if": {
+   "eligible": 7,
+   "sampled": 7,
+   "killed": 7,
+   "survived": 0
+  },
+  "return None": {
+   "eligible": 6,
+   "sampled": 6,
+   "killed": 6,
+   "survived": 0
+  },
+  "string": {
+   "eligible": 12,
+   "sampled": 12,
+   "killed": 11,
+   "survived": 1
+  }
+ },
+ "survivor_triage": {
+  "method": "model judgement (claude-sonnet-5-5) from the contract and the patch; not a proof",
+  "survivors": [
+   {
+    "mutant": 22,
+    "file": "src/click/utils.py",
+    "line": 586,
+    "operator": "string",
+    "source": "return t.cast(\"dict[str, t.Any]\", _hyphens_to_underscores(data))",
+    "mutated": "''",
+    "class": "equivalent",
+    "reason": "The mutated string is the type argument to t.cast, which ignores it at runtime and returns the value unchanged, so only static typing is affected."
+   }
+  ],
+  "counts": {
+   "equivalent": 1
+  }
+ }
+}

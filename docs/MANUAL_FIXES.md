@@ -36,6 +36,34 @@ written by hand and say so in their first line: `evidence/agent-runs/README.md` 
   was run with `--agent-setup-timeout-multiplier 3` (a `harbor run` option, added to `tfactory agent-run` in commit `f608adc`).
   The r3 solver and replay evidence was renamed with an `r3` label and kept.
 
+## Round 5: one task replaced by an operator exclusion (no generated file edited)
+
+An independent review of the r4 set called `prompt-choice-menu` a thin extension of `click.prompt` with `Choice` (the
+pipeline's own novelty check had answered "partly" for it). The generator, its prompts and the synthesis, validation
+and mutation stages were not changed, so that the other four tasks rebuild exactly. Instead:
+
+* `tfactory run` got an opt-in option `--exclude ID` (commit `28fffdb`): the candidate is skipped before the gate and
+  the skip is recorded in `evidence/stages/selection.json`, the run summary's `log` and its `options`. Without the option
+  a run is unchanged. `scripts/docker-run.* all` pass extra options to `tfactory run`, and `scripts/verify-fresh-clone.*`
+  read the committed run's `options` so a replay repeats the same command.
+* The operator ran `tfactory prepare` and `tfactory run --count 5 --exclude prompt-choice-menu` (auto mode, the
+  committed recorded answers, a key for new calls) in a fresh clone of branch `round5` at `f76252f`, outside the working
+  repository. The run repeated the r4 run with recorded answers up to the excluded candidate, rebuilt the four kept task
+  folders byte-identically, then tried `spinner-status` (failed, see `docs/TECHNICAL.md` section 9) and built
+  `config-file-source`. 28 live calls, 1.01 USD, 65 minutes.
+* What was copied from that clone into the repository, unedited: `tasks/click-cf19179/config-file-source/`,
+  `specs/generated/config-file-source.json`, `evidence/config-file-source/`, `evidence/spinner-status/`,
+  `evidence/agent-runs/config-file-source/`, `evidence/stages/llm-requests.json` and `selection.json`,
+  `evidence/run-summary.json`, both ledgers and the 28 new `llm_cache/` files; `tasks/.../prompt-choice-menu/`, its
+  spec and its evidence were removed (they stay at tag `tasks-click-8.5.1-r4`). `report/index.html` was then rebuilt
+  with `tfactory report`. The clone's re-written evidence of the four kept tasks and of the seven earlier failure cases
+  was not copied: those task folders, specs, test lists and results are the same as the committed r4 ones (the files
+  differ only in timings, logs and line endings), so the committed r4 evidence was kept.
+* Solver runs on the new task (Sonnet 5.5 and Haiku 5.5) and Haiku 5.5 runs on the four kept tasks were started by hand
+  with `tfactory agent-run`.
+* A probable defect was found and not fixed: `lint.unpinned_exception_types` treats any name passed to `pytest.raises`
+  as an exception type, so a variable (`exc` in `spinner-status`) counts as an unnamed type and rejects the candidate.
+
 ## Change to the generator in round 4, and why
 
 **The package now contains the tests the fairness review accepted** (`tfactory/stages/synthesize.py`, commit

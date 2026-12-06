@@ -1,0 +1,144 @@
+diff --git a/CHANGES.md b/CHANGES.md
+index 9fdc700..862b2f2 100644
+--- a/CHANGES.md
++++ b/CHANGES.md
+@@ -1,3 +1,13 @@
++## Version 8.6.0
++
++Unreleased
++
++- Add {func}`load_default_map`, which loads command defaults from the first existing
++  TOML file in a list of paths, optionally from a dotted table section. Hyphens in keys
++  become underscores, so the result can be passed directly as
++  `context_settings={"default_map": ...}`. It is also available as
++  `click.utils.load_default_map`. On Python 3.10, this adds a dependency on `tomli`.
++
+ ## Version 8.5.1
+ 
+ Released 2026-11-09
+diff --git a/docs/api.md b/docs/api.md
+index df62cf5..91a68d0 100644
+--- a/docs/api.md
++++ b/docs/api.md
+@@ -138,6 +138,8 @@ classes and functions.
+ 
+ ```{eval-rst}
+ .. autofunction:: get_app_dir
++
++.. autofunction:: load_default_map
+ ```
+ 
+ ```{eval-rst}
+diff --git a/pyproject.toml b/pyproject.toml
+index 3021415..b8f4785 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -14,6 +14,9 @@ classifiers = [
+     "Typing :: Typed",
+ ]
+ requires-python = ">=3.10"
++dependencies = [
++    "tomli; python_version < '3.11'",
++]
+ 
+ [project.urls]
+ Donate = "https://palletsprojects.com/donate"
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..aee06d3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -70,6 +70,7 @@ from .types import UUID as UUID
+ from .utils import echo as echo
+ from .utils import format_filename as format_filename
+ from .utils import get_app_dir as get_app_dir
++from .utils import load_default_map as load_default_map
+ from .utils import open_file as open_file
+ 
+ 
+diff --git a/src/click/utils.py b/src/click/utils.py
+index 617ff5e..94f9973 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -469,6 +469,82 @@ def format_filename(
+     return filename
+ 
+ 
++def _convert_config_keys(value: t.Any) -> t.Any:
++    """Replace hyphens with underscores in every table key, recursively.
++
++    Tables inside lists (arrays of tables, lists of inline tables) are
++    converted too. Other values are returned unchanged.
++
++    :meta private:
++    """
++    if isinstance(value, dict):
++        return {k.replace("-", "_"): _convert_config_keys(v) for k, v in value.items()}
++
++    if isinstance(value, list):
++        return [_convert_config_keys(v) for v in value]
++
++    return value
++
++
++def load_default_map(
++    paths: t.Iterable[str | os.PathLike[str]],
++    section: str | None = None,
++) -> dict[str, t.Any]:
++    """Load command defaults from the first existing TOML file in ``paths``.
++
++    The result is a plain dict suitable for
++    ``context_settings={"default_map": ...}``. Hyphens in keys are converted
++    to underscores at every level, so ``log-level = "debug"`` becomes
++    ``{"log_level": "debug"}``.
++
++    :param paths: Candidate file paths, checked in order. Only the first
++        existing regular file is read. Missing paths and directories are
++        skipped.
++    :param section: Dotted path to a table in the file, such as
++        ``"tool.myapp"``. If ``None`` or empty, the whole document is used.
++        Parts are matched against the original keys in the file.
++    :return: A new dict. It is empty if no file exists or the section is
++        missing or an empty table.
++    :raises ClickException: If the file is not valid UTF-8 TOML, or if
++        ``section`` points at a value that is not a table.
++    """
++    if sys.version_info >= (3, 11):
++        import tomllib
++    else:
++        import tomli as tomllib
++
++    from .exceptions import ClickException
++
++    for candidate in paths:
++        if os.path.isfile(candidate):
++            break
++    else:
++        return {}
++
++    try:
++        with open(candidate, "rb") as f:
++            text = f.read().decode("utf-8")
++
++        document = tomllib.loads(text)
++    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
++        raise ClickException(f"Invalid config file '{candidate}': {e}") from e
++
++    table: t.Any = document
++
++    if section:
++        for part in section.split("."):
++            if part not in table:
++                return {}
++
++            table = table[part]
++
++            if not isinstance(table, dict):
++                raise ClickException(f"Config section '{section}' is not a table.")
++
++    result: dict[str, t.Any] = _convert_config_keys(table)
++    return result
++
++
+ def get_app_dir(app_name: str, roaming: bool = True, force_posix: bool = False) -> str:
+     r"""Returns the config folder for the application.  The default behavior
+     is to return whatever is most appropriate for the operating system.

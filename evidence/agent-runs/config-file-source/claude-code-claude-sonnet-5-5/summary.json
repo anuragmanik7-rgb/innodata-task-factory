@@ -1,0 +1,26 @@
+{
+ "task": "config-file-source",
+ "agent": "claude-code",
+ "model": "anthropic/claude-sonnet-5-5",
+ "attempts": 1,
+ "max_budget_usd_per_attempt": 0.6,
+ "agent_setup_timeout_multiplier": 3.0,
+ "harbor_exit_code": 0,
+ "seconds": 502,
+ "trials": [
+  {
+   "attempt": 1,
+   "reward": 1.0,
+   "usage": {
+    "n_input_tokens": 163366,
+    "n_cache_tokens": 142718,
+    "n_output_tokens": 5034,
+    "cost_usd": 0.11622380000000002
+   },
+   "fail_to_pass_total": 31,
+   "fail_to_pass_failed": [],
+   "patch_lines": 102
+  }
+ ],
+ "command": "harbor run -p tasks\\click-cf19179\\config-file-source -a claude-code -m anthropic/claude-sonnet-5-5 -k 1 -o out\\agent-runs\\config-file-source\\claude-code-claude-sonnet-5-5 -y --ak max_budget_usd=0.6 --agent-setup-timeout-multiplier 3.0"
+}

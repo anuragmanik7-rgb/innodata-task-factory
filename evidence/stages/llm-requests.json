@@ -162,7 +162,7 @@
  {
   "purpose": "mutant-triage-mutually-exclusive-group",
   "request": "37b71b4e25c5b6361e0d4a69c8d2bf19",
-  "source": "live"
+  "source": "cache"
  },
  {
   "purpose": "novelty-group-aliases",
@@ -805,98 +805,143 @@
   "source": "cache"
  },
  {
-  "purpose": "novelty-prompt-choice-menu",
-  "request": "2dcd8909168f64ef782f0b9f2da2e822",
-  "source": "cache"
+  "purpose": "novelty-spinner-status",
+  "request": "de632087b38f2725d9a8ef3ad1eedb6c",
+  "source": "live"
  },
  {
-  "purpose": "mechanic-prompt-choice-menu-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
-  "request": "fb70ed843eb71219c07108387573b984",
-  "source": "cache"
+  "purpose": "mechanic-spinner-status-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
+  "request": "3145cf5af63ab2af704ba6b4b65b24e4",
+  "source": "live"
  },
  {
-  "purpose": "spec-prompt-choice-menu-0",
-  "request": "d39d7902e26dd488931c955242986da6",
-  "source": "cache"
+  "purpose": "spec-spinner-status-0",
+  "request": "814d7701d8fc0d7b183baf74748a2094",
+  "source": "live"
  },
  {
-  "purpose": "tests-prompt-choice-menu-da39a3ee",
-  "request": "ddbd62024a9d7d1792f71b28d138753c",
-  "source": "cache"
+  "purpose": "tests-spinner-status-da39a3ee",
+  "request": "53298c8b7a850328f87f2c1963a05ffe",
+  "source": "live"
  },
  {
-  "purpose": "tests-prompt-choice-menu-af5df625",
-  "request": "bd451039c9a192a289b8c8c3869dd456",
-  "source": "cache"
+  "purpose": "solve-spinner-status-r1",
+  "request": "3034fb712f77f9b130077c957afe1dfc",
+  "source": "live"
  },
  {
-  "purpose": "solve-prompt-choice-menu-r1",
-  "request": "b4e033ce58bd173d7c178d92ea6a1e14",
-  "source": "cache"
+  "purpose": "patch-review-spinner-status-1",
+  "request": "63d046edc8633d9a80b3446d80a6d571",
+  "source": "live"
  },
  {
-  "purpose": "solve-prompt-choice-menu-r2",
-  "request": "7337a97c2116c93d9578651a71000566",
-  "source": "cache"
+  "purpose": "solve-spinner-status-r2",
+  "request": "c3af016a1e4f338e394319198f0d7610",
+  "source": "live"
  },
  {
-  "purpose": "tests-prompt-choice-menu-ed1bf01a",
-  "request": "f519736096d2ce1f91bcbd75588eec5f",
-  "source": "cache"
+  "purpose": "patch-review-spinner-status-2",
+  "request": "14ef39d24e385e897201c9143b8a8455",
+  "source": "live"
  },
  {
-  "purpose": "solve-prompt-choice-menu-r3",
-  "request": "2a59d5e9277ca47af7ce96dffac0c6f8",
-  "source": "cache"
+  "purpose": "tests-spinner-status-e91ff9da",
+  "request": "3f46e72be9c669382da3de402d416ab5",
+  "source": "live"
  },
  {
-  "purpose": "patch-review-prompt-choice-menu-3",
-  "request": "7247d9652a04f79b5388cff251e7baaf",
-  "source": "cache"
+  "purpose": "instruction-spinner-status-da39a3ee",
+  "request": "337016328bdd9f80006c41b043cf7996",
+  "source": "live"
  },
  {
-  "purpose": "solve-prompt-choice-menu-r4",
-  "request": "437cc11d0b2ff2dba1c9ec15dd94f4c8",
-  "source": "cache"
+  "purpose": "instruction-spinner-status-dddcda62",
+  "request": "ba0c5113a06a6c6df6002a727ad21109",
+  "source": "live"
  },
  {
-  "purpose": "patch-review-prompt-choice-menu-4",
-  "request": "3de4a473c065370cb5b8440a7e6efa79",
-  "source": "cache"
+  "purpose": "review-spinner-status-1",
+  "request": "0b899dd5cdb7554a6036cc0e4bf46620",
+  "source": "live"
  },
  {
-  "purpose": "solve-prompt-choice-menu-r5",
-  "request": "abd5e5c814d09189c2f7681f937b9614",
-  "source": "cache"
+  "purpose": "tests-spinner-status-4167136e",
+  "request": "6f5beba1a5eb54e50e308a15aaa5f7bf",
+  "source": "live"
  },
  {
-  "purpose": "patch-review-prompt-choice-menu-5",
-  "request": "ba82dd440310ed0ac5da7a3b6e6eca63",
-  "source": "cache"
+  "purpose": "instruction-spinner-status-8c5c2982",
+  "request": "b3ce5cc3c966621c240c7a67d9dc263c",
+  "source": "live"
  },
  {
-  "purpose": "tests-prompt-choice-menu-f73c9c1a",
-  "request": "cbee6f9754ea4604ad2a85912071b386",
-  "source": "cache"
+  "purpose": "review-spinner-status-2",
+  "request": "310a2a13835821d955e97dd1c4fbd8b4",
+  "source": "live"
  },
  {
-  "purpose": "instruction-prompt-choice-menu-da39a3ee",
-  "request": "0f9019c06a443af0c4fea1e9c37e7b81",
-  "source": "cache"
+  "purpose": "tests-spinner-status-f5622126",
+  "request": "4eca9a688f534798286a96826924d7b7",
+  "source": "live"
  },
  {
-  "purpose": "review-prompt-choice-menu-0",
-  "request": "12d50e721082c6bccc32eee7be7e9f5d",
-  "source": "cache"
+  "purpose": "instruction-spinner-status-19e98ace",
+  "request": "451baefeb8252f5de193ca5e1018e2b1",
+  "source": "live"
  },
  {
-  "purpose": "tests-prompt-choice-menu-e4691260",
-  "request": "f2b2d15ee26600bd0e6149c7e9cf3516",
-  "source": "cache"
+  "purpose": "review-spinner-status-3",
+  "request": "71a60366f934ebebbc321b93d96c2bb5",
+  "source": "live"
  },
  {
-  "purpose": "review-prompt-choice-menu-1",
-  "request": "84bcc15fb4d459237c747fd9457c0f45",
-  "source": "cache"
+  "purpose": "novelty-config-file-source",
+  "request": "12c44fcb1bf7e4a88f0763177b90d517",
+  "source": "live"
+ },
+ {
+  "purpose": "mechanic-config-file-source-vs-mutually-exclusive-group+help-sections+path-extensions+runner-assert-helpers",
+  "request": "75204deb3a135f002cbee7cb6511aafa",
+  "source": "live"
+ },
+ {
+  "purpose": "spec-config-file-source-0",
+  "request": "50037cb8d64876e1bf7b36608c19bc9e",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-config-file-source-da39a3ee",
+  "request": "4a9c00623074c6b4976eafac9c77b0d9",
+  "source": "live"
+ },
+ {
+  "purpose": "solve-config-file-source-r1",
+  "request": "82b7377516193140a8732db7db06595c",
+  "source": "live"
+ },
+ {
+  "purpose": "patch-review-config-file-source-1",
+  "request": "3422d8077f875aac457fc3c45fd79506",
+  "source": "live"
+ },
+ {
+  "purpose": "tests-config-file-source-e53ff8e7",
+  "request": "5a35a4784a5b2d933a4911bb6d13fffa",
+  "source": "live"
+ },
+ {
+  "purpose": "instruction-config-file-source-da39a3ee",
+  "request": "07c0ea6903a4b905396a54469510bada",
+  "source": "live"
+ },
+ {
+  "purpose": "review-config-file-source-0",
+  "request": "1de95759fd8a0f5b72b8ed431c144374",
+  "source": "live"
+ },
+ {
+  "purpose": "mutant-triage-config-file-source",
+  "request": "159c5f8c82a6e8c4c704902934c2f251",
+  "source": "live"
  }
 ]

@@ -1,6 +1,12 @@
 {
  "commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
  "requested": 5,
+ "options": {
+  "count": 5,
+  "exclude": [
+   "prompt-choice-menu"
+  ]
+ },
  "built": [
   {
    "id": "mutually-exclusive-group",
@@ -46,8 +52,8 @@
    },
    "instruction_chars": 5811,
    "solver_rounds": 3,
-   "llm_cost_usd": 0.0214,
-   "seconds": 567
+   "llm_cost_usd": 0.0,
+   "seconds": 579
   },
   {
    "id": "help-sections",
@@ -87,7 +93,7 @@
    "instruction_chars": 3971,
    "solver_rounds": 2,
    "llm_cost_usd": 0.0,
-   "seconds": 470
+   "seconds": 478
   },
   {
    "id": "path-extensions",
@@ -130,7 +136,7 @@
    "instruction_chars": 4079,
    "solver_rounds": 1,
    "llm_cost_usd": 0.0,
-   "seconds": 532
+   "seconds": 511
   },
   {
    "id": "runner-assert-helpers",
@@ -172,49 +178,51 @@
    "instruction_chars": 4256,
    "solver_rounds": 1,
    "llm_cost_usd": 0.0,
-   "seconds": 503
+   "seconds": 485
   },
   {
-   "id": "prompt-choice-menu",
-   "axis": "interactive-prompts",
-   "change_kind": "new-function",
+   "id": "config-file-source",
+   "axis": "file-and-environment-handling",
+   "change_kind": "integration",
    "difficulty": "medium",
-   "extension_point": "new",
-   "task_dir": "tasks/click-cf19179/prompt-choice-menu",
+   "extension_point": "click.core.Context",
+   "task_dir": "tasks/click-cf19179/config-file-source",
    "lists": {
-    "task": "prompt-choice-menu",
-    "fail_to_pass": 33,
+    "task": "config-file-source",
+    "fail_to_pass": 31,
     "pass_to_pass": 2435,
     "runs_each": 3
    },
    "nop": 0.0,
    "oracle": 1.0,
    "mutation": {
-    "total": 64,
-    "killed": 64,
-    "score": 1.0,
-    "eligible": 64,
+    "total": 41,
+    "killed": 40,
+    "score": 0.976,
+    "eligible": 41,
     "capped": false
    },
-   "mutation_survivor_classes": {},
+   "mutation_survivor_classes": {
+    "equivalent": 1
+   },
    "patch": {
     "files": [
      "CHANGES.md",
-     "docs/prompts.md",
+     "docs/advanced.md",
      "src/click/__init__.py",
-     "src/click/termui.py"
+     "src/click/utils.py"
     ],
-    "changed_lines": 88,
+    "changed_lines": 95,
     "source_files": [
      "src/click/__init__.py",
-     "src/click/termui.py"
+     "src/click/utils.py"
     ],
-    "source_changed_lines": 71
+    "source_changed_lines": 69
    },
-   "instruction_chars": 4497,
-   "solver_rounds": 5,
-   "llm_cost_usd": 0.0,
-   "seconds": 546
+   "instruction_chars": 4868,
+   "solver_rounds": 1,
+   "llm_cost_usd": 0.27,
+   "seconds": 553
   }
  ],
  "log": [
@@ -226,8 +234,8 @@
   {
    "id": "mutually-exclusive-group",
    "status": "built",
-   "llm_cost_usd": 0.0214,
-   "seconds": 567,
+   "llm_cost_usd": 0.0,
+   "seconds": 579,
    "mutation_score": 0.989
   },
   {
@@ -254,7 +262,7 @@
    "id": "help-sections",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 470,
+   "seconds": 478,
    "mutation_score": 1.0
   },
   {
@@ -271,22 +279,32 @@
    "id": "path-extensions",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 532,
+   "seconds": 511,
    "mutation_score": 0.959
   },
   {
    "id": "runner-assert-helpers",
    "status": "built",
    "llm_cost_usd": 0.0,
-   "seconds": 503,
+   "seconds": 485,
    "mutation_score": 0.971
   },
   {
    "id": "prompt-choice-menu",
+   "status": "skipped",
+   "reason": "excluded by the operator (--exclude)"
+  },
+  {
+   "id": "spinner-status",
+   "status": "failed",
+   "reason": "Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{\"test\": \"test_any_exception_fails\", \"asserts\": \"raises exc\", \"missing_or_conflicting\": \"the description never names exc (deterministic check)\", \"resolution\": \"describe\", \"suggestion\": \"state when exc is raised\", \"source\": \"lint.unpinned_exception_types\"}]"
+  },
+  {
+   "id": "config-file-source",
    "status": "built",
-   "llm_cost_usd": 0.0,
-   "seconds": 546,
-   "mutation_score": 1.0
+   "llm_cost_usd": 0.27,
+   "seconds": 553,
+   "mutation_score": 0.976
   }
  ],
  "diversity": {
@@ -341,15 +359,15 @@
     ]
    },
    {
-    "id": "prompt-choice-menu",
-    "axis": "interactive-prompts",
-    "change_kind": "new-function",
-    "extension_point": "new",
+    "id": "config-file-source",
+    "axis": "file-and-environment-handling",
+    "change_kind": "integration",
+    "extension_point": "click.core.Context",
     "difficulty": "medium",
     "files": [
-     "src/click/termui.py",
+     "src/click/utils.py",
      "src/click/__init__.py",
-     "docs/prompts.md",
+     "docs/advanced.md",
      "CHANGES.md"
     ]
    }
@@ -363,12 +381,12 @@
    "hard": 1
   },
   "source_file_use": {
+   "src/click/decorators.py": [
+    "mutually-exclusive-group"
+   ],
    "src/click/core.py": [
     "mutually-exclusive-group",
     "help-sections"
-   ],
-   "src/click/decorators.py": [
-    "mutually-exclusive-group"
    ],
    "src/click/types.py": [
     "path-extensions"
@@ -376,8 +394,8 @@
    "src/click/testing.py": [
     "runner-assert-helpers"
    ],
-   "src/click/termui.py": [
-    "prompt-choice-menu"
+   "src/click/utils.py": [
+    "config-file-source"
    ]
   },
   "max_file_overlap": 0.4,
@@ -422,15 +440,15 @@
    },
    {
     "a": "mutually-exclusive-group",
-    "b": "prompt-choice-menu",
+    "b": "config-file-source",
     "file_overlap": 0.33,
-    "interface_word_similarity": 0.07,
+    "interface_word_similarity": 0.04,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "One is parse-time validation of parameter combinations, the other is an interactive selection prompt."
+    "model_reason": "Loading defaults from a config file is unrelated to validating mutual exclusion between inputs."
    },
    {
     "a": "help-sections",
@@ -458,15 +476,15 @@
    },
    {
     "a": "help-sections",
-    "b": "prompt-choice-menu",
+    "b": "config-file-source",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.04,
+    "interface_word_similarity": 0.05,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Help rendering grouping is unrelated to an interactive numbered selection prompt."
+    "model_reason": "One sources default values from a file, the other changes how help text is organised."
    },
    {
     "a": "path-extensions",
@@ -482,43 +500,43 @@
    },
    {
     "a": "path-extensions",
-    "b": "prompt-choice-menu",
+    "b": "config-file-source",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.09,
+    "interface_word_similarity": 0.03,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Suffix validation of path values differs from presenting a menu and reading a choice interactively."
+    "model_reason": "Suffix validation of path values differs from reading defaults from a config file."
    },
    {
     "a": "runner-assert-helpers",
-    "b": "prompt-choice-menu",
+    "b": "config-file-source",
     "file_overlap": 0.17,
-    "interface_word_similarity": 0.09,
+    "interface_word_similarity": 0.05,
     "same_axis": false,
     "same_change_kind": false,
     "same_extension_point": false,
     "model_same_core_mechanic": false,
     "model_same_user_visible_behaviour": false,
-    "model_reason": "Test-result assertion helpers have nothing in common with an interactive menu prompt."
+    "model_reason": "Test assertion helpers are unrelated to loading configuration defaults."
    }
   ]
  },
  "llm_this_run": {
   "mode": "auto",
-  "live_calls": 1,
-  "exact_cache_hits": 179,
+  "live_calls": 28,
+  "exact_cache_hits": 161,
   "replay_fallbacks": 0,
   "fallback_steps": [],
-  "ledger_lines": 1,
-  "cost_usd": 0.0214,
-  "input_tokens": 7674,
-  "output_tokens": 601,
-  "first_call": "2026-12-04T18:22:11",
-  "last_call": "2026-12-04T18:22:11"
+  "ledger_lines": 28,
+  "cost_usd": 1.0148,
+  "input_tokens": 280573,
+  "output_tokens": 45368,
+  "first_call": "2026-12-06T04:53:57",
+  "last_call": "2026-12-06T05:08:30"
  },
- "llm_spent_usd_all_time": 33.619696,
- "seconds": 3475
+ "llm_spent_usd_all_time": 34.634522,
+ "seconds": 3840
 }

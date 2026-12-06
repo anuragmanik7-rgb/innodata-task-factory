@@ -13,7 +13,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | A4 | New feature or behaviour change only; no bug fixes; never a modified repo | mining prompt restricts kinds to features; contract, fairness review and maintainer-style patch review; the base commit is read in a clean tree | done |
 | A5 | Start at real commit where build + all existing tests pass | `prepare` runs the existing suite three times in Docker and aborts on any failure | done |
 | A6 | 40-char hash in `task.toml` `base_commit` | package stage (under `[metadata]`, as Harbor 0.25.0 requires) | done |
-| A7 | Feature must not exist upstream | `mine` name filter (base tree, `origin/main`, `git log -S` over later commits) and a behaviour-level check in the gate (model call over retrieved docs, changelog and source paragraphs) | partly: no new public name of the five exists upstream (deterministic), but the behaviour-level check is model judgement and answered "partly" for one of the five, `prompt-choice-menu` (`click.prompt` with `Choice` already accepts a name, but there is no numbered menu); "partly" is admitted (it also answered "partly" for `group-aliases`, which was later rejected for another reason). Only the history in the local clone is searched |
+| A7 | Feature must not exist upstream | `mine` name filter (base tree, `origin/main`, `git log -S` over later commits) and a behaviour-level check in the gate (model call over retrieved docs, changelog and source paragraphs) | partly: no new public name of the five exists upstream (deterministic), and the behaviour-level check answered "no" for all five (r5; in r4 it had answered "partly" for `prompt-choice-menu`, which r5 replaced). That check is model judgement, "partly" would still be admitted, and only the history in the local clone (origin/main at `08b803cf`) is searched |
 | A8 | 5 distinct tasks (behaviour/rules/interactions differ) | selection gate (`docs/TECHNICAL.md` section 6): different feature area, change kind and extended class; file and vocabulary limits; a pairwise model check of the abstract mechanic, recorded in `evidence/stages/selection.json` | done for the committed five (pairwise verdicts in section 9); the mechanic check is model judgement |
 | A9 | Tasks run with repo's own language, deps, test runner (`pip install -e .`, `pytest`) | task Dockerfile + `tests/test.sh` | done |
 | A10 | Harbor 0.25.x; Docker; Git; keys in env vars | Harbor 0.25.0, Docker Desktop (WSL2), key only in `.env`/environment (`README.md`) | done |
@@ -30,7 +30,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 | # | Deliverable | Status |
 |---|---|---|
 | B1 | Runnable source with complete setup + execution instructions | done (`README.md`); one-command strict replay check from a fresh clone (`scripts/verify-fresh-clone.*`). It passed for the current task set (r4) natively, in the pipeline's container and via `docker-run.sh` under Git Bash, all on the Windows machine that produced the tasks; not tried on a Linux or macOS host (`docs/TECHNICAL.md` section 9, `evidence/replay-check/`) |
-| B2 | Sample task packages tagged to starting commit(s) | done: `tasks/click-cf19179/` (five tasks, `base_commit` in each `task.toml`); git tag `tasks-click-8.5.1-r4` (earlier sets keep the tags `tasks-click-8.5.1`, `tasks-click-8.5.1-r2` and `tasks-click-8.5.1-r3`) |
+| B2 | Sample task packages tagged to starting commit(s) | done: `tasks/click-cf19179/` (five tasks, `base_commit` in each `task.toml`); git tag `tasks-click-8.5.1-r5` on branch `round5` (earlier sets keep the tags `tasks-click-8.5.1`, `-r2`, `-r3` and `-r4`) |
 | B3 | Validation evidence: test logs, execution metrics, failure cases, documented manual fixes | done (`evidence/`, `report/index.html`, `docs/MANUAL_FIXES.md`); solver-agent runs in `evidence/agent-runs/` |
 | B4 | Mutation testing (strongly recommended): tests detect deliberately broken implementations | done: 14 operators, cap 150 with stratified sampling, every survivor classified by a model call (not a proof); per task figures in `docs/TECHNICAL.md` section 9 |
 | B5 | Technical explanation: design decisions, assumptions, reused components, model choices, variation strategy | done (`docs/TECHNICAL.md`) |
@@ -49,7 +49,9 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 - Repeat runs to check test stability.
 - Offline re-run of the feature tests (`--network none`) as evidence for A16.
 - `harbor lint` on every task (the guide's validation matrix names only the nop and oracle runs).
-- Solver evidence: a real agent (Claude Code with Claude Sonnet 5.5) run on the tasks through `harbor run` (`evidence/agent-runs/`).
+- Solver evidence: a real agent (Claude Code with Claude Sonnet 5.5, and with Claude Haiku 5.5) run on the tasks through `harbor run` (`evidence/agent-runs/`).
+- `tfactory run --exclude ID`: the operator can rule a candidate out before the gate; used once, in round 5, and recorded in `evidence/run-summary.json` (`options`).
+- A prepared CI workflow (`.github/workflows/verify-fresh-clone.yml`) that runs the strict replay check on a Linux host; it has not run yet (it runs only once pushed to GitHub).
 - Selection gate model checks (behaviour-level novelty, pairwise mechanic) and model triage of surviving mutants.
 - Strict replay with a fresh-clone check script.
 

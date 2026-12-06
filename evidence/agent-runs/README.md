@@ -1,6 +1,7 @@
 # Solver evidence (analysis written by hand; everything else in this folder is written by `tfactory agent-run`)
 
-A real coding agent was run on the committed tasks (tag `tasks-click-8.5.1-r4`) with the organizers' own command, a
+A real coding agent was run on the committed tasks (tags `tasks-click-8.5.1-r4` and, for `config-file-source`,
+`tasks-click-8.5.1-r5`) with the organizers' own command, a
 real agent in place of `nop` / `oracle`:
 
     tfactory agent-run --task tasks/click-cf19179/<task> --max-budget-usd 3
@@ -18,7 +19,8 @@ Current task set (r4), folder `claude-code-claude-sonnet-5-5` in each task folde
 | help-sections | r3 run; task files identical in r4 | 1.0 | 0 of 21 | 0.14 | 449 s | `src/click/core.py` |
 | path-extensions | r4 task files | 1.0 | 0 of 43 | 0.15 | 473 s | `src/click/types.py` |
 | runner-assert-helpers | r3 run; task files identical in r4 | 1.0 | 0 of 36 | 0.14 | 461 s | `src/click/testing.py` |
-| prompt-choice-menu | r4 task files | 1.0 | 0 of 33 | 0.12 | 471 s | `src/click/termui.py`, `__init__.py`, docs, changelog |
+| prompt-choice-menu (r4 only; replaced in r5) | r4 task files | 1.0 | 0 of 33 | 0.12 | 471 s | `src/click/termui.py`, `__init__.py`, docs, changelog |
+| config-file-source (r5) | r5 task files, `--max-budget-usd 0.6 --agent-setup-timeout-multiplier 3` | 1.0 | 0 of 31 | 0.12 | 502 s | 102 patch lines |
 
 No regression test failed in any run (the reward would be 0.0 otherwise). `help-sections` and `runner-assert-helpers`
 were not run again: their task folders are byte-identical between tags `-r3` and `-r4`. The three r4 runs cost 0.52 USD.
@@ -31,7 +33,8 @@ kept as `r3-setup-timeout-1` to `-3`.
 ## Weaker agent: Claude Code with Claude Haiku 5.5 (round 5, difficulty measurement)
 
 Same command with `--model anthropic/claude-haiku-5-5 --max-budget-usd 0.25 --agent-setup-timeout-multiplier 3`, one
-attempt per task, on the four r4 tasks that are kept unchanged (folder `claude-code-claude-haiku-5-5`):
+attempt per task, on the four r4 tasks that are kept unchanged and on the new r5 task (folder
+`claude-code-claude-haiku-5-5`):
 
 | Task | Reward | Feature tests failed | Cost (USD) | Wall clock | Patch lines |
 |---|---|---|---|---|---|
@@ -39,10 +42,12 @@ attempt per task, on the four r4 tasks that are kept unchanged (folder `claude-c
 | help-sections | 1.0 | 0 of 21 | 0.029 | 651 s | 124 |
 | path-extensions | 1.0 | 0 of 43 | 0.025 | 518 s | 145 |
 | runner-assert-helpers | 1.0 | 0 of 36 | 0.020 | 562 s | 144 |
+| config-file-source (r5) | 1.0 | 0 of 31 | 0.028 | 502 s | 144 |
 
-0.117 USD for the four runs. What this shows, plainly: the smaller model also solved all four on the first attempt with
+0.145 USD for the five runs. What this shows, plainly: the smaller model also solved all five on the first attempt with
 no failed feature or regression test, so these tasks do not separate Sonnet 5.5 from Haiku 5.5, and the model-assigned
-difficulty labels (one hard, one medium, two easy) are not borne out by solver results. The tasks are valid (nop 0.0,
+difficulty labels (one hard, two medium, two easy) are not borne out by solver results. The replacement task is more
+novel (novelty check "no" instead of "partly") but not harder. The tasks are valid (nop 0.0,
 oracle 1.0, hidden tests the agent never sees, mutation-tested) but on the easy side for current coding agents; one
 attempt per task is a small sample.
 

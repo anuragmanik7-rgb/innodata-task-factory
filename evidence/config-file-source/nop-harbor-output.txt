@@ -1,0 +1,26 @@
+  1/1 Mean: 0.000 ---------------------------------------- 0:01:43 0:00:00
+adhoc • nop
+┌────────┬────────────┬───────┐
+│ Trials │ Exceptions │  Mean │
+├────────┼────────────┼───────┤
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┌────────┬───────┐
+│ Reward │ Count │
+├────────┼───────┤
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 43s
+Results written to 
+C:\Users\AnuragManik7\tf-r5-live\out\config-file-source\nop\2026-12-06__05-03-3
+4\result.json
+Inspect results by running `harbor view 
+C:\Users\AnuragManik7\tf-r5-live\out\config-file-source\nop`
+Share results by running `harbor upload 
+C:\Users\AnuragManik7\tf-r5-live\out\config-file-source\nop\2026-12-06__05-03-3
+4`
+
+

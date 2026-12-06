@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "C:\Users\AnuragManik7\tf-r5-live\tfactory\stages\orchestrate.py", line 166, in attempt
+    result = build_one(cand, state, repo, run_dir, tasks_root)
+  File "C:\Users\AnuragManik7\tf-r5-live\tfactory\stages\orchestrate.py", line 40, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "C:\Users\AnuragManik7\tf-r5-live\tfactory\stages\synthesize.py", line 503, in synthesize
+    instruction, reviews, dropped, lint_log, tests = _instruction_loop(cand, contract, view, facts, state, tests, test_path, patch)
+                                                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\AnuragManik7\tf-r5-live\tfactory\stages\synthesize.py", line 570, in _instruction_loop
+    raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
+                   + (leak or json.dumps(verdict["gaps"])[:300]))
+tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_any_exception_fails", "asserts": "raises exc", "missing_or_conflicting": "the description never names exc (deterministic check)", "resolution": "describe", "suggestion": "state when exc is raised", "source": "lint.unpinned_exception_types"}]

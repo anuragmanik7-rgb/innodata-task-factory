@@ -1,0 +1,39 @@
+FAILED tests/test_config_file_source.py::test_no_caching_and_fresh_dict - Att...
+FAILED tests/test_config_file_source.py::test_default_map_integration_and_precedence
+FAILED tests/test_config_file_source.py::test_error_exit_code_in_command - as...
+FAILED tests/test_config_file_source.py::test_non_table_exit_code - assert "E...
+31 failed, 2435 passed, 24 skipped, 31000 deselected, 1 xfailed in 9.94s
+feature tests passed: 0/31
+regression tests failing: 0/2435
+  FEATURE-FAIL tests/test_config_file_source.py::test_basic_example -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_collision_later_wins -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_default_map_integration_and_precedence -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_directory_skipped -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_empty_first_file_stops_search -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_empty_paths_and_section_not_examined -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_empty_section_string_is_whole_doc -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_empty_table_section -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_error_exit_code_in_command -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_final_non_table[[[tool.x]]\na = 1\n] -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_final_non_table[tool = { x = "s" }\n] -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_final_non_table[tool = { x = 5 }\n] -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_final_non_table[tool = { x = [1, 2] }\n] -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_first_existing_wins_later_not_read -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_generator_and_tuple -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_hyphen_conversion_example -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_hyphen_in_arrays_of_tables -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_hyphen_section_nested_dicts_are_dicts -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_hyphen_whole_document -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_hyphen_with_empty_section_string -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_intermediate_non_table -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_invalid_toml_message -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_invalid_utf8 -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_missing_component_and_case_sensitive -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_no_caching_and_fresh_dict -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_non_table_exit_code -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_section_matches_original_keys -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_str_and_path_identical -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_symlink_to_file -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_top_level_reexport -> failed
+  FEATURE-FAIL tests/test_config_file_source.py::test_values_not_altered -> failed
+reward: 0.0
