@@ -121,15 +121,23 @@ The pipeline also runs inside a container (`Dockerfile`: Python 3.12 slim, the D
 dependencies). It starts the task and test containers on the host's Docker daemon through the mounted socket, so the
 repository and the click clone are mounted at the same absolute path inside and outside. The two scripts do this:
 
+The committed task set is made with six excluded candidates and one issue-style description (see "Run" above and
+`evidence/run-summary.json`, `options`). Pass the same options to `all`, otherwise it is a different run and the recorded
+model answers may not cover it. Reproduce the committed set from the recorded answers (no key):
+
 ```powershell
-$env:ANTHROPIC_API_KEY = "..."                     # or TFACTORY_LLM_MODE=replay (no key; recorded responses)
-scripts\docker-run.ps1 all                          # prepare + run --count 5 + report at the pinned click commit
-scripts\docker-run.ps1 build --repo <click clone> --id <candidate>     # any other tfactory command is passed through
+$env:TFACTORY_LLM_MODE = "replay"                   # strict: only recorded answers, the API is never called
+scripts\docker-run.ps1 all --exclude prompt-choice-menu --exclude help-sections --exclude prompt-retries --exclude group-command-prefix --exclude progress-bar-rate --exclude formatter-table --issue-style usage-error-hints
 ```
 
 ```bash
-scripts/docker-run.sh all                           # bash (Linux, macOS, WSL, Git Bash)
+export TFACTORY_LLM_MODE=replay                     # bash (Linux, macOS, WSL, Git Bash)
+scripts/docker-run.sh all --exclude prompt-choice-menu --exclude help-sections --exclude prompt-retries --exclude group-command-prefix --exclude progress-bar-rate --exclude formatter-table --issue-style usage-error-hints
 ```
+
+A new live run needs a key (see "API key" below), costs about 10 USD and will not give the same tasks, because model
+answers vary. Leave `TFACTORY_LLM_MODE` unset (or `auto`) and run `scripts\docker-run.ps1 all` (or `scripts/docker-run.sh all`);
+any other tfactory command is passed through, for example `scripts\docker-run.ps1 build --repo <click clone> --id <candidate>`.
 
 `CLICK_SRC` names the click clone (default `../click-src`). On Linux the container runs as root, so files it writes into
 the checkout are owned by root. What was actually tried, and on which host, is listed in `docs/TECHNICAL.md` (section 9, "Repeatability checks").
@@ -137,6 +145,23 @@ The image pins the Python base image by digest and the direct dependencies by ve
 `requirements-tested.txt` lists every package version of the environment the committed run used (FastAPI appears there
 only as a transitive dependency of Harbor; nothing in this repository uses it). The apt packages in the image and the
 transitive dependencies are not pinned.
+
+## API key
+
+Reproducing the committed run needs **no key** (replay mode above, or the verify scripts). Only a live model call needs one.
+The key is read from the environment variable `ANTHROPIC_API_KEY`, or from a gitignored `.env` file in this folder; this
+repository contains no key and nothing in it writes the key anywhere. Set it in your own shell before you run:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "<your key>"     # PowerShell, this window only
+```
+
+```bash
+export ANTHROPIC_API_KEY="<your key>"     # bash
+```
+
+`scripts/docker-run.*` pass the variable on to the container. Without a key, a request that has no recorded answer stops
+with "ANTHROPIC_API_KEY is not set".
 
 ## Cost control
 

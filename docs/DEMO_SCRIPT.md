@@ -42,7 +42,7 @@ and `-a oracle` on that task). The other steps print what the committed run left
 and pairwise verdicts (step 4), the mutation results (step 8), the five-task table (step 9), the solver runs (step 10),
 the failure cases (step 11) and the replay-check result (step 12), plus the README (step 1), the task's `instruction.md`
 (step 6) and the limits (step 13). No model call is made on screen at all (strict replay, no API key). The complete
-pipeline on all five tasks, from the committed record, is `scripts/docker-run.ps1 all` (or `scripts/docker-run.sh all`);
+pipeline on all five tasks, from the committed record, is `scripts/docker-run.ps1 all` (or `scripts/docker-run.sh all`) with the committed run's options in replay mode (the exact command is in `README.md`, "Running the pipeline in its container");
 the README section "Check that the committed run reproduces" lists the verify scripts, and `evidence/replay-check/`
 holds their results (container check on the current set: 48 minutes, 194 of 194 recorded requests matched).
 
