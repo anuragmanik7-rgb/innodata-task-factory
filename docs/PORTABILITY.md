@@ -1,9 +1,9 @@
 # Running the verification on Linux, macOS and Windows
 
 This page says how to run the repeatability check yourself, what each command proves and what it does not, and on
-which hosts it was actually run. Short version: **every run so far was on one Windows 11 machine with Docker Desktop
-(WSL2, x86_64, 7.9 GB RAM).** The Linux and macOS instructions below follow from how the scripts work; they have not
-been run on a Linux or macOS host.
+which hosts it was actually run. Short version: **every run on our own hardware was on one Windows 11 machine with Docker Desktop
+(WSL2, x86_64, 7.9 GB RAM); one run on GitHub's Linux runner (ubuntu-latest) also passed.** The macOS instructions below
+follow from how the scripts work; they have not been run on a macOS host.
 
 ## What was tested, and what was not
 
@@ -12,7 +12,7 @@ been run on a Linux or macOS host.
 | Windows 11, Docker Desktop (WSL2), PowerShell 5.1 | `scripts\verify-fresh-clone.ps1 -Docker` | PASS for the r5 task set (`evidence/replay-check/`) |
 | same host | `scripts\verify-fresh-clone.ps1` (native venv) | PASS for the r4 set; not repeated for r5 |
 | same host, Git Bash | `scripts/verify-fresh-clone.sh --docker` | PASS for the r4 set; not repeated for r5 |
-| Linux (any distribution) | `scripts/verify-fresh-clone.sh` | **never run**. `.github/workflows/verify-fresh-clone.yml` (ubuntu-latest) is prepared but has never run |
+| Linux (GitHub-hosted ubuntu-latest) | `scripts/verify-fresh-clone.sh`, native venv mode, started by `.github/workflows/verify-fresh-clone.yml` | **PASS, once**: run 47677496449 on commit `08224f8`, 23 minutes (the job concluded success; the script exits 0 only on PASS). Other distributions and the `--docker` mode on Linux were not tried |
 | macOS (Intel or Apple Silicon) | `scripts/verify-fresh-clone.sh` | **never run** |
 | arm64 Docker server (Apple Silicon, ARM Linux) | any | **never run** |
 
@@ -117,8 +117,10 @@ python scripts\preflight.py --mode docker                                       
   override exists for them; none was tried.
 * **Speed and memory.** On a smaller or slower host, test timeouts could be reached.
 
-## What a Linux host would still have to show
+## What the Linux run shows, and what is still open
 
-Running `.github/workflows/verify-fresh-clone.yml` (manual dispatch on GitHub, no secrets needed), or
-`bash scripts/verify-fresh-clone.sh` on any x86_64 Linux machine with Docker, would turn the "never run" rows above
-into a result. Until then, Linux and macOS support is a claim about the scripts, not a measured result.
+The workflow `.github/workflows/verify-fresh-clone.yml` ran once on GitHub's x86_64 `ubuntu-latest` runner (run 47677496449
+on commit `08224f8`, no secrets, native venv mode). The job concluded success in 23 minutes, and the script exits 0 only on
+PASS. That is one run on one runner. Still not tried: other Linux distributions, the `--docker` mode on Linux, macOS,
+arm64. On those, support remains a claim about the scripts, not a measured result. Another run: manual dispatch of the
+workflow on GitHub, or `bash scripts/verify-fresh-clone.sh` on any x86_64 Linux machine with Docker.

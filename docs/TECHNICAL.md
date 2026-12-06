@@ -246,14 +246,14 @@ regression test: the mechanic check rejects it from a recorded answer, while cle
   (details in `docs/MANUAL_FIXES.md`).
 * **Portability.** The verify scripts run a preflight (`scripts/preflight.py`) that checks Python 3.11+, the pinned
   click clone including origin/main, a reachable Docker daemon with Linux containers and compose, the socket, paths
-  and disk, and stops with a stated fix. Every recorded run used one Windows 11 host with Docker Desktop. Linux and
-  macOS steps are in `docs/PORTABILITY.md` but have not been run there.
+  and disk, and stops with a stated fix. Every recorded run on our own hardware used one Windows 11 host with Docker Desktop; one run on
+  GitHub's Linux runner also passed (section 9). The macOS steps in `docs/PORTABILITY.md` have not been run.
 * The behaviour-level novelty check and the fairness review are model judgements. The novelty check may answer
   "partly" (the library offers a related but not the same behaviour); "partly" is admitted, only "yes" rejects.
 * Everything was run on one Windows 11 machine with Docker Desktop (WSL2). The task, verifier and agent containers are
   Linux. The pipeline was run natively on Windows and, for the fresh-clone checks, in its own Linux container
-  (section 9). The bash scripts were run only under Git Bash on that Windows host; a native Linux or macOS host has
-  not been tried.
+  (section 9). The bash scripts were run under Git Bash on that Windows host and once natively on GitHub's Linux runner
+  (ubuntu-latest, section 9); a macOS host has not been tried.
 * Manual fixes: see `docs/MANUAL_FIXES.md`.
 
 ## 9. Results of the committed run
@@ -423,9 +423,13 @@ never been done: its cost, estimated from the recorded requests at 9.5 to 9.8 US
 round 5, and in round 6 there was no time for it (about 1 hour 45 minutes plus the replay). So what is shown is exact
 replay plus partial live runs, not an independent second generation. Of the candidates the gate admitted, 5 were built and 8 failed in every round since r4 (the same 8 in r5 and r6; 5 of them in the fairness loop).
 
-A workflow for a Linux host is prepared but has not run: `.github/workflows/verify-fresh-clone.yml` (ubuntu-latest, no
-secrets, native mode of `scripts/verify-fresh-clone.sh`, click's `origin/main` pinned to `08b803cf`, uploads the JSON
-result). It runs only once the repository is pushed to GitHub.
+**Linux check (GitHub Actions).** The workflow `.github/workflows/verify-fresh-clone.yml` (ubuntu-latest, no secrets, native
+mode of `scripts/verify-fresh-clone.sh`, click's `origin/main` pinned to `08b803cf`, uploads the JSON result) ran on the
+push of commit `08224f8` (run 47677496449, 6 December 2026, 23 minutes) and concluded success. The script exits 0 only
+when its result is PASS (five tasks built, nop 0.0 and oracle 1.0, zero live calls and zero replay fallbacks, byte-identical
+task folders, the same request sequence). The JSON result is attached to the run as the artifact
+`verify-fresh-clone-linux`; its figures were not copied into this repository, and GitHub keeps run artifacts for a limited
+time. This is one run on one runner: the `--docker` mode on Linux and macOS were not tried.
 
 **Previous set (r4).** Three fresh-clone checks of the r4 set, one after another on the Windows 11 machine that produced the
 tasks (Docker Desktop, WSL2), each a new clone of commit `94c4ac8` (the r4 tasks, recorded answers and generator of the
