@@ -94,6 +94,8 @@ async function viewHome() {
     ${mine ? `<a class="bigbtn" href="/job/${mine.id}" data-link>▶ Watch your task being made</a>`
       : liveOff ? `<button class="bigbtn" id="one-click-replay">▶ Watch the factory rebuild a task</button>`
       : `<button class="bigbtn" id="one-click">▶ Make a new task</button>`}
+    <p class="reportnote">📄 Upon completion of each ${liveOff ? "" : "live "}run, a comprehensive, downloadable report is
+    generated, documenting every stage of the pipeline, all validation checks performed and the results achieved.</p>
     <p class="small">${liveOff
       ? "Live AI is paused right now, so this rebuilds one of our tasks step by step from recorded answers (about 15 minutes, free)."
       : "About 20 minutes. Nothing to fill in, no sign-in. You can watch every step, and leave the page and come back."}

@@ -107,3 +107,4 @@ details.expert .grid{margin-top:1rem}
   border: 1px solid var(--line, #dfe3e8); border-radius: 12px; background: rgba(46, 160, 67, .06); }
 .report span { color: var(--muted, #57606a); font-size: .92rem; }
 .eta { font-weight: 600; }
+.reportnote { max-width: 620px; margin: .9rem auto .2rem; font-size: .95rem; font-weight: 600; color: var(--ink, #0f172a); }
