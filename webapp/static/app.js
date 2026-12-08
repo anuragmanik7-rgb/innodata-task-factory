@@ -131,7 +131,7 @@ async function viewHome() {
       <h3>1 · Generate a new task</h3>
       <p>The factory takes a feature idea it has <b>not built before</b>, writes the contract, tests, reference solution and
       description, then validates the result in Docker. You watch every step.</p>
-      <div class="meta"><span>⏱ about 15–30 min per task</span><span>💲 about $2 per task</span></div>
+      <div class="meta"><span>⏱ about 15–30 min per task</span></div>
       <label class="f" for="g-idea">Feature idea</label>
       <select id="g-idea"><option value="auto">Let the factory choose the next idea (recommended)</option>${ideaOptions}</select>
       <div class="row" id="g-count-row">
@@ -149,7 +149,7 @@ async function viewHome() {
       <h3>2 · Validate a task with Harbor</h3>
       <p>Runs <code>harbor lint</code>, then <code>harbor run -a nop</code> (nothing changed: must score 0.0) and
       <code>harbor run -a oracle</code> (reference solution: must score 1.0) in Docker.</p>
-      <div class="meta"><span>⏱ about 3–5 min</span><span>💲 free</span></div>
+      <div class="meta"><span>⏱ about 3–5 min</span></div>
       <label class="f" for="v-task">Task</label>
       <select id="v-task">${taskOptions}</select>
       <div class="row"><button id="v-go">Validate</button></div>
@@ -161,7 +161,7 @@ async function viewHome() {
       <h3>3 · Let an AI agent solve a task</h3>
       <p>Hands the task to <b>Claude Code</b> (Sonnet 5.5) through <code>harbor run -a claude-code</code>. The agent sees only
       <code>instruction.md</code>; the hidden tests decide the reward.</p>
-      <div class="meta"><span>⏱ about 8–15 min</span><span>💲 at most $0.60</span></div>
+      <div class="meta"><span>⏱ about 8–15 min</span></div>
       <label class="f" for="s-task">Task</label>
       <select id="s-task">${taskOptions}</select>
       <div class="row"><button id="s-go" ${liveOff ? "disabled" : ""}>Start the agent</button></div>
@@ -173,7 +173,7 @@ async function viewHome() {
       <h3>4 · Reproduce our submitted run</h3>
       <p>Re-runs the real pipeline from the <b>recorded model answers</b> (strict replay) and rebuilds the submitted tasks,
       with every Docker check run for real.</p>
-      <div class="meta"><span>⏱ one task 10–15 min · all five 30–50 min</span><span>💲 free</span></div>
+      <div class="meta"><span>⏱ one task 10–15 min · all five 30–50 min</span></div>
       <label class="f" for="r-scope">What to rebuild</label>
       <select id="r-scope">
         ${committed.map((t) => `<option value="one:${esc(t.id)}">One task: ${esc(t.id)}</option>`).join("")}
@@ -221,12 +221,11 @@ function bindStart(btnSel, errSel, body) {
 
 function jobsTable(jobs) {
   if (!jobs.length) return `<p class="empty">No jobs yet. Start one above.</p>`;
-  return `<table><thead><tr><th>Job</th><th>Status</th><th>Started</th><th>Time</th><th>Claude cost</th></tr></thead><tbody>
+  return `<table><thead><tr><th>Job</th><th>Status</th><th>Started</th><th>Time</th></tr></thead><tbody>
   ${jobs.map((j) => `<tr class="click" onclick="go('/job/${j.id}')">
     <td><a href="/job/${j.id}" data-link>${esc(j.title)}</a></td>
     <td><span class="status s-${j.status}">${statusText(j)}</span></td>
-    <td>${ago(j.created)}</td><td>${j.status === "running" ? left(j.eta_seconds) : j.started ? dur(j.started, j.finished) : "–"}</td>
-    <td>${j.live ? usd(j.cost_usd) : "free"}</td></tr>`).join("")}</tbody></table>`;
+    <td>${ago(j.created)}</td><td>${j.status === "running" ? left(j.eta_seconds) : j.started ? dur(j.started, j.finished) : "–"}</td></tr>`).join("")}</tbody></table>`;
 }
 function statusText(j) {
   if (j.status === "queued") return j.position ? `waiting (${j.position} ahead)` : "starting";
@@ -329,7 +328,6 @@ async function viewJob(id) {
         <span class="chip">${job.live ? "live · Claude Sonnet 5.5" : "no model calls / recorded answers"}</span>
         ${job.status === "running" && job.eta_seconds != null ? `<span class="chip">⏳ ${left(job.eta_seconds)}</span>`
           : job.started && job.finished ? `<span class="chip">⏱ took ${dur(job.started, job.finished)}</span>` : ""}
-        ${job.live ? `<span class="chip">Claude cost so far ${usd(job.cost_usd)}</span>` : ""}
       </div>
       ${job.status === "queued" ? `<div class="bignow"><span class="spin"></span> Waiting in line: ${job.position || 0} job(s) ahead of yours. It starts by itself; you can leave this page open.</div>` : ""}
       ${running && job.status === "running" && steps.length ? (() => {
@@ -379,7 +377,6 @@ function resultsHtml(job) {
       <div class="kv">
       <div><small>Reward (hidden tests)</small><b class="${t.reward === 1 ? "ok" : "bad"}">${reward(t.reward)}</b></div>
       <div><small>New tests failed</small><b>${t.f2p_failed ?? "–"} of ${t.f2p_total ?? "–"}</b></div>
-      <div><small>Agent cost</small><b>${usd(t.cost_usd)}</b></div>
       <div><small>Agent time</small><b>${t.seconds ? Math.round(t.seconds / 60) + " min" : "–"}</b></div></div>
       <p><a class="btn ghost" href="/task/${encodeURIComponent(t.ref)}" data-link>Open the task</a></p>`;
     return html;
