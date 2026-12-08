@@ -591,7 +591,7 @@ function viewAbout() {
     <li>Current coding agents can solve these tasks: Claude Code with Sonnet 5.5 scored 1.0 on all five submitted tasks, so we do not claim they are hard.</li>
     <li>The fairness review and the classification of surviving broken versions are model judgement.</li>
     <li>A live build can fail; failed ideas are shown with the reason and never patched by hand.</li>
-    <li>Live jobs are limited to ${STATUS?.live_per_day ?? 3} per visitor per day and by a hard spend cap; one heavy job runs at a time.</li>
+    <li>Live jobs are limited to ${STATUS?.live_per_day ?? 15} per visitor per day and by a hard spend cap; one heavy job runs at a time.</li>
   </ul></div>
   <h2>Run it yourself</h2>
   <div class="card"><p>Source, setup and the replay check (no API key needed):

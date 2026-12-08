@@ -33,7 +33,7 @@ Every job runs the unchanged `tfactory` command line in its own fresh clone of t
 `webapp/server.py` (Python standard library only, no web framework) with a plain HTML/JS page; `webapp/deploy/bootstrap.sh`
 sets up the machine (Docker, Caddy for HTTPS, the click clone pinned to 8.5.1). The API key is stored in Google Secret
 Manager and read by the machine's service account; it is not in this repository or on the page. Limits: a hard spend
-cap for live Claude calls, three live jobs per visitor per day, one build at a time (others wait in a queue).
+cap for live Claude calls, 15 live jobs per visitor per day, one build at a time (others wait in a queue).
 
 ## What you need
 
