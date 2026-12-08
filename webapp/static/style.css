@@ -100,3 +100,10 @@ details.expert .grid{margin-top:1rem}
 .win h2{margin:.2rem 0 .6rem}.win ul{list-style:none;padding:0;margin:0 0 .9rem}.win li{margin:.35rem 0;font-size:1.02rem}
 @media (max-width:860px){.how{grid-template-columns:1fr 1fr}.simple h1{font-size:1.8rem}.bigbtn{font-size:1.2rem;padding:.9rem 1.6rem}}
 @media (max-width:860px){.hero,.grid{grid-template-columns:1fr}h1{font-size:1.6rem}.top{flex-direction:column;align-items:flex-start}}
+
+/* repo line, report download, time left */
+.repo { margin: .2rem 0 .8rem; color: var(--muted, #57606a); font-size: .95rem; }
+.report { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; padding: .9rem 1rem;
+  border: 1px solid var(--line, #dfe3e8); border-radius: 12px; background: rgba(46, 160, 67, .06); }
+.report span { color: var(--muted, #57606a); font-size: .92rem; }
+.eta { font-weight: 600; }

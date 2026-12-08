@@ -21,6 +21,7 @@ const dur = (a, b) => {
   const s = Math.max(0, Math.round((b || Date.now() / 1000) - a));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+const left = (s) => (s == null ? "" : s < 60 ? "less than a minute left" : `about ${Math.ceil(s / 60)} min left`);
 const reward = (r) => (r == null ? "–" : Number(r).toFixed(1));
 const niceName = (id) => { const s = String(id || "").replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 
@@ -86,6 +87,7 @@ async function viewHome() {
   app.innerHTML = `
   <section class="simple">
     <h1>Make a coding test for AI, in one click</h1>
+    <p class="repo">Repository: <b>pallets/click</b> 8.5.1 (commit <code>${esc((STATUS?.repo_commit || "cf19179").slice(0, 7))}</code>) · one of the three starter repositories allowed by the organizers</p>
     <p class="big">Press the button. Our factory takes a real open-source project (<b>click</b>, a Python library used by
     millions of programs), invents a <b>new feature</b>, writes the <b>task</b>, the <b>hidden tests</b> and a
     <b>working answer</b>, and then <b>checks everything</b> automatically in Docker.</p>
@@ -223,7 +225,7 @@ function jobsTable(jobs) {
   ${jobs.map((j) => `<tr class="click" onclick="go('/job/${j.id}')">
     <td><a href="/job/${j.id}" data-link>${esc(j.title)}</a></td>
     <td><span class="status s-${j.status}">${statusText(j)}</span></td>
-    <td>${ago(j.created)}</td><td>${j.started ? dur(j.started, j.finished) : "–"}</td>
+    <td>${ago(j.created)}</td><td>${j.status === "running" ? left(j.eta_seconds) : j.started ? dur(j.started, j.finished) : "–"}</td>
     <td>${j.live ? usd(j.cost_usd) : "free"}</td></tr>`).join("")}</tbody></table>`;
 }
 function statusText(j) {
@@ -325,7 +327,8 @@ async function viewJob(id) {
       <div class="facts">
         <span class="status s-${job.status}">${statusText(job)}</span>
         <span class="chip">${job.live ? "live · Claude Sonnet 5.5" : "no model calls / recorded answers"}</span>
-        ${job.started ? `<span class="chip">⏱ ${dur(job.started, job.finished)}</span>` : ""}
+        ${job.status === "running" && job.eta_seconds != null ? `<span class="chip">⏳ ${left(job.eta_seconds)}</span>`
+          : job.started && job.finished ? `<span class="chip">⏱ took ${dur(job.started, job.finished)}</span>` : ""}
         ${job.live ? `<span class="chip">Claude cost so far ${usd(job.cost_usd)}</span>` : ""}
       </div>
       ${job.status === "queued" ? `<div class="bignow"><span class="spin"></span> Waiting in line: ${job.position || 0} job(s) ahead of yours. It starts by itself; you can leave this page open.</div>` : ""}
@@ -333,7 +336,7 @@ async function viewJob(id) {
         const done = steps.filter((s) => s.state === "done").length;
         const idx = prog.current ? steps.indexOf(prog.current) + 1 : done + 1;
         const pct = Math.max(4, Math.round((done / steps.length) * 100));
-        return `<div class="bignow"><span class="spin"></span> <span>Step ${Math.min(idx, steps.length)} of ${steps.length}: <b>${esc(prog.current ? prog.current.label : "Getting started")}</b>
+        return `<div class="bignow"><span class="spin"></span> <span>Step ${Math.min(idx, steps.length)} of ${steps.length}: <b>${esc(prog.current ? prog.current.label : "Getting started")}</b>${job.eta_seconds != null ? ` · <span class="eta">${left(job.eta_seconds)}</span>` : ""}
           <small>${esc(prog.current ? EXPLAIN[prog.current.k] || "" : "Preparing a fresh copy of the factory for your job.")}</small></span></div>
           <div class="bar"><i style="width:${pct}%"></i></div>`;
       })() : ""}
@@ -365,6 +368,8 @@ function resultsHtml(job) {
   const r = job.result || {};
   if (job.status === "running" || job.status === "queued") return "";
   let html = "";
+  if (job.kind !== "setup") html += `<div class="report"><a class="btn" href="/api/jobs/${job.id}/report" download>📄 Download the full report</a>
+    <span>Every step, every test we ran and every result of this job, in one page you can open in any browser.</span></div>`;
   if (job.error) html += `<div class="note" style="margin:1rem 0">${esc(job.error)}</div>`;
   const tasks = r.tasks || [];
   if (job.kind === "solve") {
