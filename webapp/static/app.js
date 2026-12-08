@@ -61,12 +61,10 @@ function route() {
 async function refreshStatus() {
   try {
     STATUS = await api("/api/status");
-    const b = STATUS.budget;
     const run = STATUS.running.map((j) => `<a href="/job/${j.id}" data-link>${esc(j.title)}</a>`).join(", ");
     $("#statusbar").innerHTML = `
       <span><span class="dot ${STATUS.docker ? "ok" : "bad"}"></span>Factory <b>${STATUS.docker ? (STATUS.ready ? "online" : "warming up") : "offline"}</b></span>
       <span><span class="dot ${STATUS.key ? "ok" : "warn"}"></span>AI <b>${STATUS.key ? "connected" : "paused"}</b></span>
-      <span><span class="dot ${b.left > 4 ? "ok" : "warn"}"></span><b>${usd(b.left)}</b> left for live AI</span>
       <span>${STATUS.running.length ? `Busy: ${run}` : "Free right now"}${STATUS.queued ? ` · ${STATUS.queued} waiting` : ""}</span>`;
   } catch (e) {
     $("#statusbar").innerHTML = `<span><span class="dot bad"></span>Server not reachable: ${esc(e.message)}</span>`;
@@ -141,7 +139,7 @@ async function viewHome() {
         <select id="g-count" style="width:auto"><option>1</option><option>2</option><option>3</option></select>
       </div>
       <label class="check"><input type="checkbox" id="g-issue"> Write the description as a GitHub-style issue</label>
-      ${liveOff ? `<div class="note">${STATUS?.key ? "The live budget is used up." : "The Claude API key is not connected yet."} Validation and replay still work.</div>` : ""}
+      ${liveOff ? `<div class="note">${STATUS?.key ? "Live AI runs are paused right now." : "The Claude API key is not connected yet."} Validation and replay still work.</div>` : ""}
       <div class="row"><button id="g-go" ${liveOff ? "disabled" : ""}>Generate task</button></div>
       <div class="err" id="g-err"></div>
     </div>
