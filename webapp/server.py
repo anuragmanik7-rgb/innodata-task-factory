@@ -242,6 +242,8 @@ def tidy(text: str) -> str:
     text = scrub(text)
     for a, b in LOG_TIDY:
         text = text.replace(a, b)
+    text = re.sub(r" ?cost=\$[0-9.]+", "", text)                      # per-task cost on the "built:" line
+    text = re.sub(r"; \$[0-9.]+ spent in this run", "", text)         # run total on the "run finished" line
     return text
 
 

@@ -265,6 +265,7 @@ def section_solve(n: int, d: dict) -> str:
     failed = tr.get("fail_to_pass_failed") or []
     total = tr.get("fail_to_pass_total")
     rew = tr.get("reward")
+    cost = (tr.get("usage") or {}).get("cost_usd") or 0
     return "".join([
         f'<h2><span class="num">{n}</span>The AI agent\'s attempt</h2>',
         wha("Handed the task to a real AI coding agent and scored its work.",
@@ -276,7 +277,7 @@ def section_solve(n: int, d: dict) -> str:
         f'<div class="kpi"><b>{h(rew)}</b><span>score out of 1.0</span></div>'
         f'<div class="kpi"><b>{(total or 0) - len(failed) if total is not None else "–"} / {h(total)}</b><span>feature tests passed</span></div>'
         f'<div class="kpi"><b>{mins(sm.get("seconds"))}</b><span>agent time</span></div>'
-        '</div>',
+        f'<div class="kpi"><b>${cost:.2f}</b><span>agent cost</span></div></div>',
         summary(f"The agent scored <b>{h(rew)}</b> out of 1.0."),
     ])
 
@@ -358,6 +359,7 @@ def build(ctx, job: dict) -> str:
     kind = job["kind"]
     lines = ctx.progress_lines(job["id"])
     dur = (job.get("finished") or ctx.now()) - (job.get("started") or ctx.now())
+    cost = job.get("cost_usd") or 0
     tasks = [task_data(ctx, job, t) for t in (r.get("tasks") or [])]
     failed = r.get("failed") or []
     mode = ("Live: Claude Sonnet 5.5 through the Claude API" if job.get("live")
@@ -372,7 +374,7 @@ def build(ctx, job: dict) -> str:
                  "task's Docker environment, and the hidden tests then scored its changes automatically. This is "
                  "exactly how the task is meant to be used: as an objective, repeatable measure of an AI's ability "
                  "to build a new feature.")
-        kpis = [(h(tr.get("reward")), "score out of 1.0"), (mins(dur), "total time")]
+        kpis = [(h(tr.get("reward")), "score out of 1.0"), (mins(dur), "total time"), (f"${cost:.2f}", "Claude cost")]
     elif tasks:
         good = [t for t in tasks if t["passed"]]
         t0 = tasks[0]
@@ -397,12 +399,14 @@ def build(ctx, job: dict) -> str:
         if t0.get("mut"):
             kpis.append((f"{round(100 * (t0['mut'].get('score') or 0))}%", "broken answers caught"))
         kpis.append((mins(dur), "total time"))
+        if job.get("live"):
+            kpis.append((f"${cost:.2f}", "Claude cost"))
     else:
         verdict = ("The job was stopped before a task was finished." if job["status"] == "stopped"
                    else "No task passed every check in this job.")
         story = ("The factory only publishes a task when it passes every automated check. This job ended before "
                  "that point, so nothing from it was published; the steps it completed are listed below.")
-        kpis = [(mins(dur), "time before it ended")]
+        kpis = [(mins(dur), "time before it ended"), (f"${cost:.2f}", "Claude cost")]
 
     parts = [f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -420,6 +424,7 @@ def build(ctx, job: dict) -> str:
 <tr><th>Repository</th><td><b>pallets/click</b>, one of the three starter repositories allowed for Track 1 · release 8.5.1, commit <code>{ctx.COMMIT}</code></td></tr>
 <tr><th>Started → finished</th><td>{when(job.get('started'))} → {when(job.get('finished'))} ({mins(dur)})</td></tr>
 <tr><th>Model</th><td>{h(mode)}</td></tr>
+<tr><th>Claude cost of this job</th><td>${cost:.2f}</td></tr>
 <tr><th>Task format</th><td>Harbor 0.25, checked with the Harbor command line inside Docker</td></tr>
 <tr><th>Job id</th><td><code>{h(job['id'])}</code></td></tr>
 </table>"""]
