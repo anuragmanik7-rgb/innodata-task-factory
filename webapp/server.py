@@ -159,7 +159,8 @@ def committed_summary() -> dict:
 
 
 def all_ideas() -> list[dict]:
-    mined = read_json(BASE_RUN / "candidates.json") or read_json(REPO / "evidence" / "stages" / "mining.json", {}) or {}
+    # the committed run's full candidate list (both mining rounds); the base run's candidates.json holds only the first
+    mined = read_json(REPO / "evidence" / "stages" / "mining.json") or read_json(BASE_RUN / "candidates.json", {}) or {}
     out = []
     for c in mined.get("accepted", []):
         out.append({k: c.get(k) for k in ("id", "title", "axis", "change_kind", "mechanic", "summary")})
@@ -369,6 +370,9 @@ def prepare_workspace(job: dict) -> Path:
     subprocess.run(["git", "clone", "-q", str(REPO), str(ws)], check=True, capture_output=True, timeout=600)
     if BASE_RUN.exists():
         shutil.copytree(BASE_RUN, ws / "runs" / "current", dirs_exist_ok=True)
+        mining = REPO / "evidence" / "stages" / "mining.json"
+        if mining.exists() and job["kind"] in ("generate", "replay"):  # `build --id` looks the idea up here
+            shutil.copyfile(mining, ws / "runs" / "current" / "candidates.json")
     ref = job["params"].get("task", "")
     if ref.startswith("j:"):
         src, _ = task_path(ref)
