@@ -95,8 +95,60 @@ $SITE {
 }
 EOF
 
+# Keep the site up: systemd restarts Caddy, the app and Docker whenever they exit and never gives up, and a
+# watchdog timer restarts a process that is still running but no longer answers.
+for svc in caddy tfactory-web docker; do mkdir -p "/etc/systemd/system/$svc.service.d"; done
+printf '[Unit]\nStartLimitIntervalSec=0\n\n[Service]\nRestart=always\nRestartSec=5\n' >/etc/systemd/system/caddy.service.d/restart.conf
+printf '[Unit]\nStartLimitIntervalSec=0\n' >/etc/systemd/system/tfactory-web.service.d/nolimit.conf
+printf '[Unit]\nStartLimitIntervalSec=0\n' >/etc/systemd/system/docker.service.d/nolimit.conf
+echo "DOMAIN=$DOMAIN" >/etc/default/tfactory-watchdog
+cat >/usr/local/bin/tfactory-watchdog.sh <<'WD'
+#!/bin/sh
+# Keeps the live site answering. Runs every minute from tfactory-watchdog.timer.
+# App hung for 3 checks in a row -> restart tfactory-web. App fine but the Caddy front failing twice -> restart caddy.
+[ -f /etc/default/tfactory-watchdog ] && . /etc/default/tfactory-watchdog
+STATE=/run/tfactory-watchdog
+mkdir -p "$STATE"
+bump() { n=$(( $(cat "$STATE/$1" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$STATE/$1"; echo "$n"; }
+if [ -n "$DOMAIN" ]; then front="--resolve $DOMAIN:443:127.0.0.1 https://$DOMAIN/"; else front="http://127.0.0.1/"; fi
+if curl -fsS -m 15 -o /dev/null http://127.0.0.1:8080/; then
+  echo 0 > "$STATE/app"
+  if curl -fsS -m 15 -o /dev/null $front; then
+    echo 0 > "$STATE/front"
+  elif [ "$(bump front)" -ge 2 ]; then
+    logger -t tfactory-watchdog "site front not answering, restarting caddy"
+    systemctl restart caddy; echo 0 > "$STATE/front"
+  fi
+elif [ "$(bump app)" -ge 3 ]; then
+  logger -t tfactory-watchdog "web app not answering for 3 checks, restarting tfactory-web"
+  systemctl restart tfactory-web; echo 0 > "$STATE/app"
+fi
+WD
+chmod 755 /usr/local/bin/tfactory-watchdog.sh
+cat >/etc/systemd/system/tfactory-watchdog.service <<'WD'
+[Unit]
+Description=tfactory live site health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tfactory-watchdog.sh
+WD
+cat >/etc/systemd/system/tfactory-watchdog.timer <<'WD'
+[Unit]
+Description=Run the tfactory live site health check every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
+WD
+
 systemctl daemon-reload
 systemctl enable docker caddy tfactory-web >/dev/null
+systemctl enable --now tfactory-watchdog.timer >/dev/null
 systemctl restart tfactory-web
 systemctl reload caddy || systemctl restart caddy
 echo "=== bootstrap done $(date -Is)"
