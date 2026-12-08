@@ -167,6 +167,17 @@ async function viewHome() {
   </div>
   </section>
 
+  <section class="demo" id="demo">
+    <div class="demo-text">
+      <p class="eyebrow">Demo video</p>
+      <h2>See the factory in 2 minutes</h2>
+      <p>A short walkthrough of the complete pipeline: how a feature idea becomes a new task, how the hidden tests and
+      the reference solution are written, and how every task is validated with Harbor in Docker.</p>
+      <a class="btn ghost" href="https://drive.google.com/file/d/1qCOtNy8tXPoT_q0Wqc6y67ethZB79zDq/view" target="_blank" rel="noopener">Watch on Google Drive ↗</a>
+    </div>
+    <video controls preload="metadata" src="/api/video"></video>
+  </section>
+
   <div class="how">
     <div><span>1</span><b>Pick an idea</b><small>a new feature the project does not have yet</small></div>
     <div><span>2</span><b>Write the task</b><small>a clear description for the AI, plus hidden tests</small></div>
@@ -180,8 +191,6 @@ async function viewHome() {
       <em>${t.nop === 0 && t.oracle === 1 ? "✓ passed the Harbor checks" : ""}${t.origin !== "submitted" ? " · made live on this site" : ""}</em></a>`).join("")}</div>
 
   <div class="row" style="margin-top:1.6rem;gap:1.2rem;align-items:flex-start">
-    <div style="flex:1 1 420px"><video controls preload="metadata" src="/api/video" style="width:100%;border-radius:12px;border:1px solid var(--line);background:#000"></video>
-      <div class="meta">2-minute video: how the factory works</div></div>
     <div style="flex:1 1 300px" class="facts">
       <span class="chip g">5 submitted tasks · all pass the Harbor checks</span>
       <span class="chip b">tests caught 355 of 382 deliberately broken answers</span>

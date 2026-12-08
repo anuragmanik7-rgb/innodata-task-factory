@@ -119,3 +119,13 @@ details.expert .grid{margin-top:1rem}
   border-radius: 14px; padding: 1rem 1.1rem 1.2rem; scroll-margin-top: 1rem; }
 .detailed h2 { margin: 0 0 .9rem; }
 .detailed h2 small { display: block; font-size: .9rem; font-weight: 500; color: var(--muted); margin-top: .2rem; }
+
+/* demo video section near the top */
+.demo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.4rem; align-items: center;
+  background: #0b1220; color: #e2e8f0; border-radius: 16px; padding: 1.3rem 1.4rem; margin: .6rem 0 1.4rem; }
+.demo video { width: 100%; border-radius: 12px; background: #000; display: block; }
+.demo h2 { color: #fff; margin: .2rem 0 .5rem; }
+.demo p { color: #cbd5e1; margin: 0 0 1rem; }
+.demo .eyebrow { color: #f59e0b; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.demo .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .35); background: transparent; }
+@media (max-width: 860px) { .demo { grid-template-columns: 1fr; } }
