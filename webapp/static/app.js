@@ -88,7 +88,7 @@ async function viewHome() {
     <h1>Make a coding test for AI, in one click</h1>
     <p class="big">Press the button. Our factory takes a real open-source project (<b>click</b>, a Python library used by
     millions of programs), invents a <b>new feature</b>, writes the <b>task</b>, the <b>hidden tests</b> and a
-    <b>working answer</b>, and then <b>checks everything</b> the same way the judges do.</p>
+    <b>working answer</b>, and then <b>checks everything</b> automatically in Docker.</p>
     ${mine ? `<a class="bigbtn" href="/job/${mine.id}" data-link>▶ Watch your task being made</a>`
       : liveOff ? `<button class="bigbtn" id="one-click-replay">▶ Watch the factory rebuild a task</button>`
       : `<button class="bigbtn" id="one-click">▶ Make a new task</button>`}
@@ -103,19 +103,19 @@ async function viewHome() {
     <div><span>1</span><b>Pick an idea</b><small>a new feature the project does not have yet</small></div>
     <div><span>2</span><b>Write the task</b><small>a clear description for the AI, plus hidden tests</small></div>
     <div><span>3</span><b>Write a working answer</b><small>fixed again and again until every test passes</small></div>
-    <div><span>4</span><b>Check it like the judges</b><small>no change must fail (0.0), the answer must pass (1.0)</small></div>
+    <div><span>4</span><b>Check it automatically</b><small>no change must fail (0.0), the answer must pass (1.0)</small></div>
   </div>
 
   <h2>Tasks the factory has made</h2>
   <div class="tiles">${lib.tasks.map((t) => `<a class="tile" href="/task/${encodeURIComponent(t.ref)}" data-link>
       <b>${esc(niceName(t.id))}</b><span>${esc(t.description || "")}</span>
-      <em>${t.nop === 0 && t.oracle === 1 ? "✓ passed the judges' checks" : ""}${t.origin !== "submitted" ? " · made live on this site" : ""}</em></a>`).join("")}</div>
+      <em>${t.nop === 0 && t.oracle === 1 ? "✓ passed the Harbor checks" : ""}${t.origin !== "submitted" ? " · made live on this site" : ""}</em></a>`).join("")}</div>
 
   <div class="row" style="margin-top:1.6rem;gap:1.2rem;align-items:flex-start">
     <div style="flex:1 1 420px"><video controls preload="metadata" src="/api/video" style="width:100%;border-radius:12px;border:1px solid var(--line);background:#000"></video>
       <div class="meta">2-minute video: how the factory works</div></div>
     <div style="flex:1 1 300px" class="facts">
-      <span class="chip g">5 submitted tasks · all passed the judges' checks</span>
+      <span class="chip g">5 submitted tasks · all pass the Harbor checks</span>
       <span class="chip b">tests caught 355 of 382 deliberately broken answers</span>
       <span class="chip b">our full run can be repeated exactly, without any API key</span>
       <span class="chip">${ideas.untried.length} new feature ideas still waiting to be built</span>
@@ -144,7 +144,7 @@ async function viewHome() {
 
     <div class="card action" id="a-val">
       <span class="chip b tag">No model calls</span>
-      <h3>2 · Validate a task like the judges</h3>
+      <h3>2 · Validate a task with Harbor</h3>
       <p>Runs <code>harbor lint</code>, then <code>harbor run -a nop</code> (nothing changed: must score 0.0) and
       <code>harbor run -a oracle</code> (reference solution: must score 1.0) in Docker.</p>
       <div class="meta"><span>⏱ about 3–5 min</span><span>💲 free</span></div>
@@ -241,9 +241,9 @@ async function viewJobs() {
 const STEPS = {
   generate: [["mine", "Find ideas"], ["select", "Pick the best idea"], ["gate", "Make sure it is new"], ["contract", "Plan the feature"],
     ["tests", "Write hidden tests"], ["reference solution", "Write a working answer"], ["mutation-guided", "Make tests stricter"],
-    ["instruction", "Write the task"], ["package", "Pack the task"], ["validate", "Check like the judges"],
+    ["instruction", "Write the task"], ["package", "Pack the task"], ["validate", "Run the Harbor checks"],
     ["offline check", "Check offline"], ["mutation testing", "Try to fool the tests"]],
-  validate: [["clone", "Get a fresh copy"], ["validate", "Check like the judges"]],
+  validate: [["clone", "Get a fresh copy"], ["validate", "Run the Harbor checks"]],
   solve: [["clone", "Get a fresh copy"], ["agent run", "AI works on the task"]],
   setup: [["build verifier image", "Build the test machine"], ["baseline", "Run the existing tests"]],
 };
@@ -257,7 +257,7 @@ const EXPLAIN = {
   "mutation-guided": "We break the answer on purpose. If the tests don't notice, the tests get stricter.",
   "instruction": "The task is written for the AI that will solve it, and checked: everything the tests check must be in it.",
   "package": "Everything is packed into a standard Harbor task folder.",
-  "validate": "The judges' check: with no change the tests must fail (score 0.0); with our answer they must pass (score 1.0).",
+  "validate": "The Harbor check: with no change the tests must fail (score 0.0); with our answer they must pass (score 1.0).",
   "offline check": "The tests run again with the internet switched off, to prove they need no network.",
   "mutation testing": "Many slightly broken answers are tried. Good tests catch most of them.",
   "agent run": "An AI coding agent (Claude Code) tries to solve the task. The hidden tests then give it a score.",
@@ -382,7 +382,7 @@ function resultsHtml(job) {
   if (tasks.length) {
     for (const t of tasks) {
       const good = t.nop === 0 && t.oracle === 1;
-      html += `<div class="win ${good ? "" : "lose"}"><h2>${good ? "🎉 " : ""}${job.kind === "validate" ? (good ? "This task passed the judges' check" : "This task did not pass the check")
+      html += `<div class="win ${good ? "" : "lose"}"><h2>${good ? "🎉 " : ""}${job.kind === "validate" ? (good ? "This task passed the Harbor check" : "This task did not pass the check")
         : good ? "Your new task is ready: " + esc(niceName(t.id)) : esc(niceName(t.id)) + " was built but did not pass"}</h2>
         <ul>
           <li>${t.nop === 0 ? "✅" : "❌"} With <b>no change</b> to the code, the hidden tests <b>fail</b> (score ${reward(t.nop)}, must be 0.0)</li>
@@ -556,7 +556,7 @@ function viewAbout() {
     <tr><td>Feature tasks from a starter repository at a release commit</td><td>Task library: pallets/click 8.5.1, <code>base_commit</code> in every task.toml</td></tr>
     <tr><td>Five distinct tasks</td><td>Five submitted tasks in five feature areas with five kinds of change; "Generate" adds new ones</td></tr>
     <tr><td>Harbor 0.25 task format</td><td>Open any task, or download its package</td></tr>
-    <tr><td>nop = 0.0 and oracle = 1.0</td><td>"Validate a task like the judges" runs both, live</td></tr>
+    <tr><td>nop = 0.0 and oracle = 1.0</td><td>"Validate a task with Harbor" runs both, live</td></tr>
     <tr><td>Automation over manual fixes, repeatability</td><td>"Reproduce our submitted run": strict replay rebuilds the tasks with no API key</td></tr>
     <tr><td>Mutation testing (recommended)</td><td>Evidence tab of every task; generated tasks are mutation-tested live</td></tr>
     <tr><td>No network or credentials in tests</td><td>Offline re-run with Docker networking disabled</td></tr>
