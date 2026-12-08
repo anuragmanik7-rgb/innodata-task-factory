@@ -57,6 +57,7 @@ Evidence for each `done` line is in `evidence/` and `report/index.html` (figures
 - A prepared CI workflow (`.github/workflows/verify-fresh-clone.yml`) that runs the strict replay check on a Linux host (GitHub's ubuntu-latest); it ran once on commit `08224f8` and passed (run 47677496449, 23 minutes; `evidence/replay-check/verify-native-linux.json`).
 - Selection gate model checks (behaviour-level novelty, pairwise mechanic) and model triage of surviving mutants.
 - Strict replay with a fresh-clone check script.
+- Reuse on a second repository (asked for in the organizers' explainer session, not in the written guide): the unchanged `prepare` and `mine` stages ran on `tkem/cachetools` `v8.0.5` (500 existing tests passed 3 times; 8 of 8 proposed features new upstream; 0.07 USD; replays with no key). Later stages were not run there; zod and jsoncpp would need a runner adapter that is not built (`evidence/reuse-check/README.md`, `docs/TECHNICAL.md` section 10).
 
 ## F. Consistency with our submitted idea (`Innodata _ IDEA SUBMISSION.pdf`)
 

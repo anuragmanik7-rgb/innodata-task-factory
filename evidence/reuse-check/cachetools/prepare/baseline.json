@@ -1,0 +1,9 @@
+{
+ "commit": "b8a9bd911937cfaa590fd9d5c768bcff72ccd4ae",
+ "tag": "v8.0.5",
+ "runs": 3,
+ "stable_passing": 500,
+ "skipped": 0,
+ "unstable_ids": [],
+ "image_dockerfile": "tests/Dockerfile of every task"
+}

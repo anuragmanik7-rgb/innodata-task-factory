@@ -1,0 +1,383 @@
+{
+ "commit": "b8a9bd911937cfaa590fd9d5c768bcff72ccd4ae",
+ "upstream_ref": "origin/master",
+ "areas": [
+  "cache-policies",
+  "eviction-hooks",
+  "time-expiry",
+  "cache-keys",
+  "function-decorators",
+  "method-decorators",
+  "cache-statistics",
+  "cache-persistence",
+  "func-shortcuts",
+  "cache-composition"
+ ],
+ "proposed": 8,
+ "accepted": [
+  {
+   "id": "eviction-callback-keyword",
+   "title": "on_evict callback for cache eviction",
+   "axis": "eviction-hooks",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "invoke a user-supplied callable whenever an item is removed by capacity pressure rather than by explicit deletion",
+   "extension_point": "cachetools.Cache",
+   "closest_existing": "TTLCache.expire() returns the expired pairs, but only for time expiry and only to the caller; this candidate pushes capacity evictions to a registered callback.",
+   "summary": "Users can register a callback that is told about every item evicted to make room, e.g. to close resources or log. Explicit del, pop and clear do not trigger it.",
+   "interface": "Cache(maxsize, getsizeof=None, *, on_evict=None) and the same keyword on FIFOCache, LFUCache, LRUCache, RRCache (TTLCache and TLRUCache also accept it after their existing parameters). on_evict(key, value) is called after the item is removed. Property Cache.on_evict returns the callable or None.",
+   "behaviors": [
+    "Default on_evict=None keeps behaviour unchanged",
+    "Inserting into a full LRUCache calls on_evict(key, value) with the least recently used pair",
+    "Several evictions needed for one large item (getsizeof) call the callback once per evicted item in eviction order",
+    "del cache[key] does not call the callback",
+    "cache.pop(key) does not call the callback",
+    "cache.clear() does not call the callback",
+    "Overwriting an existing key does not call the callback for the replaced value",
+    "Direct popitem() calls the callback",
+    "If the value is too large (ValueError) no callback is invoked for the new item",
+    "An exception raised in the callback propagates after the item has been removed",
+    "The callback is retained by copy.copy",
+    "on_evict property returns the configured callable"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "on_evict",
+    "EvictionRecorder"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "on_evict",
+     "EvictionRecorder"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "cache-peek-method",
+   "title": "peek without recency update",
+   "axis": "cache-policies",
+   "kind": "feature",
+   "change_kind": "new-class",
+   "mechanic": "read a value from an ordered cache without altering its eviction ordering or frequency counters",
+   "extension_point": "cachetools.Cache",
+   "closest_existing": "Cache.get() reads values but LRU/LFU caches update their ordering on it; peek never does, and TTL expiry is still respected.",
+   "summary": "Adds a side-effect-free lookup so monitoring code can inspect entries without affecting eviction.",
+   "interface": "Cache.peek(key, default=None) returning the stored value or default. Does not call __missing__.",
+   "behaviors": [
+    "peek on a missing key returns default",
+    "peek on LRUCache does not change which key is evicted next",
+    "peek on LFUCache does not increment the use count",
+    "peek on TTLCache for an expired key returns default",
+    "peek on TLRUCache for an expired key returns default",
+    "peek does not call __missing__ of subclasses",
+    "peek on plain Cache returns the value",
+    "peek default is None",
+    "peek works for keys whose value is falsy",
+    "peek on a TTLCache does not move the key to the end of the order"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "peek_item",
+    "PeekMissing"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "peek_item",
+     "PeekMissing"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "cached-negative-ttl",
+   "title": "cache exceptions with negative caching",
+   "axis": "function-decorators",
+   "kind": "feature",
+   "change_kind": "new-keyword",
+   "mechanic": "store raised exceptions of selected types as cached results and re-raise them on later calls",
+   "extension_point": "cachetools.cached",
+   "closest_existing": "cached() only stores return values and lets exceptions propagate uncached; this stores selected exceptions.",
+   "summary": "Failing calls such as lookups of absent resources are memoized, avoiding repeated expensive failures.",
+   "interface": "cached(cache, key=..., lock=None, condition=None, info=False, cache_exceptions=()) where cache_exceptions is a tuple of exception classes. The decorated function gains no new attributes.",
+   "behaviors": [
+    "Empty default tuple leaves behaviour unchanged",
+    "Matching exception on first call is raised to the caller",
+    "Second call with same key re-raises the same exception instance without calling the function",
+    "Non-matching exceptions are not cached",
+    "Subclasses of listed classes are cached",
+    "Successful results are cached as before",
+    "cache_clear removes cached exceptions",
+    "info=True counts a cached exception replay as a hit",
+    "Cache stored value is distinguishable from a normal result, so a function returning an exception object is not re-raised",
+    "Works with a lock",
+    "Passing a non-tuple raises TypeError('cache_exceptions must be a tuple')"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "src/cachetools/_cached.py",
+    "src/cachetools/_decorator.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "cache_exceptions",
+    "_CachedFailure"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "cache_exceptions",
+     "_CachedFailure"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "keys-ignorekey",
+   "title": "key function that ignores selected arguments",
+   "axis": "cache-keys",
+   "kind": "feature",
+   "change_kind": "new-function",
+   "mechanic": "build a key factory that drops named or positional arguments before hashing",
+   "extension_point": "cachetools.keys.hashkey",
+   "closest_existing": "hashkey includes all arguments; this factory excludes chosen ones.",
+   "summary": "Lets users exclude arguments like loggers or connections from the cache key.",
+   "interface": "cachetools.keys.excludekey(*names, positions=()) returns a key function with the signature of hashkey. Names refer to keyword arguments; positions are zero-based positional indexes.",
+   "behaviors": [
+    "Named keyword arguments are removed from the key",
+    "Positional indexes in positions are removed",
+    "Result is a hashkey-compatible object that is hashable",
+    "Calls differing only in excluded arguments produce equal keys",
+    "Calls differing in kept arguments produce different keys",
+    "Keyword order does not matter",
+    "No exclusions equals hashkey",
+    "Excluded index beyond the number of arguments is ignored",
+    "Non-integer position raises TypeError",
+    "Empty string name raises ValueError",
+    "Works as key= for cached",
+    "Works for methods when position 0 is excluded"
+   ],
+   "affected_files": [
+    "src/cachetools/keys.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "excludekey",
+    "ExcludedKeyError"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "excludekey",
+     "ExcludedKeyError"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "cache-snapshot-stats",
+   "title": "cache snapshot dictionary",
+   "axis": "cache-statistics",
+   "kind": "feature",
+   "change_kind": "rendering",
+   "mechanic": "render cache contents and metadata as a plain JSON-friendly dict in eviction order",
+   "extension_point": "cachetools.Cache",
+   "closest_existing": "Cache.__repr__ renders a string; this returns structured data in eviction order.",
+   "summary": "A describe() method for dashboards and debugging.",
+   "interface": "Cache.describe(limit=None) returns dict with keys 'type','maxsize','currsize','items' where items is a list of [repr(key), repr(value)] pairs in iteration order, truncated to limit items; adds 'ttl' for TTLCache.",
+   "behaviors": [
+    "Dict has exactly the documented keys for plain caches",
+    "type is the class name",
+    "items strings are repr of key and value",
+    "limit=None returns all items",
+    "limit=0 returns an empty items list",
+    "negative limit raises ValueError('limit must be non-negative')",
+    "TTLCache adds ttl",
+    "TLRUCache expired items are omitted",
+    "Empty cache gives empty list",
+    "Subclass name is reported",
+    "currsize reflects getsizeof",
+    "Order follows iteration order"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "describe_cache",
+    "DescribeLimit"
+   ],
+   "difficulty": "easy",
+   "novelty": {
+    "terms": [
+     "describe_cache",
+     "DescribeLimit"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "func-cache-warm",
+   "title": "warm and invalidate helpers on cachedmethod",
+   "axis": "method-decorators",
+   "kind": "feature",
+   "change_kind": "new-decorator",
+   "mechanic": "attach per-call invalidation and preload operations to a memoized callable",
+   "extension_point": "cachetools.cachedmethod",
+   "closest_existing": "cache_clear removes everything; this removes or presets a single call's entry.",
+   "summary": "Adds cache_discard and cache_prime for individual argument sets.",
+   "interface": "Decorated methods gain cache_discard(self, *args, **kwargs)->bool and cache_prime(self, value, *args, **kwargs) when cachedmethod(..., granular=True).",
+   "behaviors": [
+    "granular=False default adds nothing",
+    "cache_discard removes the entry for the given args and returns True",
+    "cache_discard returns False if absent",
+    "cache_prime stores value so the next call does not invoke the method",
+    "cache_prime overwrites existing entries",
+    "Both use the configured key function",
+    "Both honor the lock",
+    "Both work with different instances using different caches",
+    "cache_discard of a prime key then call recomputes",
+    "Works together with info=True without altering stats",
+    "cache_prime on a too-large value raises ValueError as cache would"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "src/cachetools/_cachedmethod.py",
+    "src/cachetools/_descriptor.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "cache_discard",
+    "cache_prime",
+    "granular"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "cache_discard",
+     "cache_prime",
+     "granular"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "tiered-cache",
+   "title": "two-level cache",
+   "axis": "cache-composition",
+   "kind": "feature",
+   "change_kind": "new-class",
+   "mechanic": "layer a small fast cache over a larger one with promotion on hit",
+   "extension_point": "new",
+   "closest_existing": "Cache subclasses are single stores; this wraps two caches with promotion and demotion.",
+   "summary": "A TieredCache composes a front cache and a back cache so hot items stay in the front.",
+   "interface": "cachetools.TieredCache(front, back) as a MutableMapping.",
+   "behaviors": [
+    "Set writes to front",
+    "Evicted front items are demoted to back",
+    "Get hit in front returns directly",
+    "Get hit in back promotes to front",
+    "Miss raises KeyError",
+    "Delete removes from both",
+    "len counts the union of keys",
+    "Iteration yields front keys then back-only keys",
+    "currsize and maxsize are the sums",
+    "clear clears both",
+    "front is back raises ValueError",
+    "Works with cached()",
+    "Overwrite removes stale back copy"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "TieredCache",
+    "_promote_hit"
+   ],
+   "difficulty": "hard",
+   "novelty": {
+    "terms": [
+     "TieredCache",
+     "_promote_hit"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  },
+  {
+   "id": "ttl-refresh-on-access",
+   "title": "sliding TTL option",
+   "axis": "time-expiry",
+   "kind": "behavior_change",
+   "change_kind": "behaviour-change",
+   "mechanic": "extend an item's lifetime each time it is read",
+   "extension_point": "cachetools.TTLCache",
+   "closest_existing": "TTLCache fixes expiry at set time; this opt-in renews it on read.",
+   "summary": "Adds a sliding-expiration mode for session-like caches.",
+   "interface": "TTLCache(maxsize, ttl, timer=time.monotonic, getsizeof=None, sliding=False); property TTLCache.sliding.",
+   "behaviors": [
+    "Default False keeps behaviour",
+    "With sliding, reading before expiry moves expiry to now+ttl",
+    "Reading expired item still misses",
+    "__contains__ does not renew",
+    "get() renews",
+    "peek-style iteration does not renew",
+    "Setting resets expiry as before",
+    "expire() order stays correct after renewal",
+    "sliding property reflects value",
+    "copy preserves mode",
+    "Non-bool sliding raises TypeError"
+   ],
+   "affected_files": [
+    "src/cachetools/__init__.py",
+    "docs/index.rst",
+    "CHANGELOG.rst"
+   ],
+   "check_terms": [
+    "sliding",
+    "SlidingTTLError"
+   ],
+   "difficulty": "medium",
+   "novelty": {
+    "terms": [
+     "sliding",
+     "SlidingTTLError"
+    ],
+    "novel": true,
+    "clashes": [],
+    "upstream_ref": "origin/master"
+   }
+  }
+ ],
+ "dropped_not_novel": [],
+ "malformed": []
+}

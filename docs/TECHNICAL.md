@@ -458,3 +458,27 @@ because `scripts/docker-run.sh` gave `docker build` a path the Windows Docker cl
 the r3 native log is incomplete because a file watcher held it open, and its full console output is kept. A native
 attempt on the r2 set did not finish: the host ran out of virtual memory (Windows error 1455) and the run then stopped
 on a missing recorded answer.
+
+## 10. Reuse on another repository
+
+The organizers' explainer session asked for a factory that can switch repositories, not a pipeline fixed to one. Nothing
+in the prompts or stages names click (`tests/test_determinism.py` checks this). Everything the prompts need is read
+from the repository at the commit: package, public API outline, test modules, docs and changelog (`tfactory/repo.py`).
+
+**Trial (2026-12-08, `evidence/reuse-check/`).** The unchanged pipeline ran `prepare` and `mine` on `tkem/cachetools`
+`v8.0.5`, a pure-Python caching library from another organization.
+* `prepare` built the verifier image from the same template and ran the existing suite three times: 500 tests passed
+  every time, none unstable.
+* `mine` made one model call (0.07 USD). The model divided the library into ten feature areas of its own and proposed
+  eight features, each in a different area. The upstream filter kept all eight.
+* A strict replay of `mine` gave identical candidates with no live call.
+
+The later stages were not run there, so no cachetools task was built or validated. The trial is not part of the
+submitted task set, which comes only from click, as the guide requires.
+
+**Assumptions about a repository.**
+* **Python-specific parts:** the task image (`python:3.12-slim`, `pip install -e .`, pinned pytest), test outcomes
+  from a pytest plugin, AST-based mutation operators, and a `src/` or top-level package with tests under `tests/`.
+* **zod and jsoncpp:** the other two starter repositories (TypeScript with vitest, C++ with ctest) would need a runner
+  adapter. That means a Dockerfile template, outcome capture, grading and mutation operators for that language. No
+  such adapter has been built.
