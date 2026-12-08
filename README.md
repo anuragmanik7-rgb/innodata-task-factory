@@ -203,9 +203,12 @@ harbor run -p tasks/click-cf19179/<task-id> -a oracle -k 1 -o out/oracle --no-de
 The pipeline is not fixed to click: nothing in the prompts or stages names it, and every project fact is read from the
 repository at the commit. As a check, the unchanged `prepare` and `mine` stages were run on `tkem/cachetools` `v8.0.5`
 (a different Python library from another organization). The existing suite passed 3 times (500 tests), and one model call
-(0.07 USD) proposed eight new features in eight different areas of that library. The trial replays with no key.
-Details, limits (the later stages were not run there; zod and jsoncpp would need a runner adapter that is not built)
-and the commands are in `evidence/reuse-check/README.md` and `docs/TECHNICAL.md` section 10.
+(0.07 USD) proposed eight new features in eight different areas of that library. Two of those features were then
+built with `tfactory build`. Contract, hidden tests, a reference solution repaired in Docker until all tests passed,
+and mutation-guided strengthening all ran unchanged. Both were then rejected by the pipeline's own description checks,
+as most discarded click candidates were, so no cachetools task was finished (1.45 USD in all). Details, limits (zod and
+jsoncpp would need a runner adapter that is not built) and the commands are in `evidence/reuse-check/README.md` and
+`docs/TECHNICAL.md` section 10.
 
 ## Pipeline unit tests
 
@@ -226,7 +229,7 @@ a scan that the prompts and code hold no click-specific constants.
 | `docs/MANUAL_FIXES.md` | manual interventions (none on task files) |
 | `docs/PRIOR_ART.md` | hand-checked note: which task features already exist in third-party click extensions |
 | `docs/PORTABILITY.md` | per-OS steps for the verification and what was actually tested |
-| `evidence/reuse-check/` | the unchanged pipeline run on a second repository (`tkem/cachetools`): `prepare` and `mine` passed; not part of the submitted tasks |
+| `evidence/reuse-check/` | the unchanged pipeline run on a second repository (`tkem/cachetools`): `prepare` and `mine` passed; two full builds reached the description review and were rejected there; not part of the submitted tasks |
 | `golden/click-duration/` | a hand-built probe task used only to learn the Harbor format before the generator existed; not a submitted task |
 | `demo-video/` | two videos of the same recording, made from a fresh clone of the round-6 commit: `final/tfactory-walkthrough-2min.mp4` (107 s, narrated, `short/narration.txt`) and `final/tfactory-walkthrough.mp4` (8.1 min, captions, no voice). They are not one live run of all five tasks: one task is rebuilt on screen from the recorded model answers, the other steps print the committed run's evidence (the full run is `scripts/docker-run.ps1 all`); see `docs/DEMO_SCRIPT.md`; plus the recording scripts |
 | `CLAUDE.md` | working rules for the coding assistant used to build this repository |

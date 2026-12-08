@@ -473,8 +473,19 @@ from the repository at the commit: package, public API outline, test modules, do
   eight features, each in a different area. The upstream filter kept all eight.
 * A strict replay of `mine` gave identical candidates with no live call.
 
-The later stages were not run there, so no cachetools task was built or validated. The trial is not part of the
-submitted task set, which comes only from click, as the guide requires.
+Two candidates were then built end to end with `tfactory build`. In both, these stages ran unchanged on cachetools:
+* the contract and the hidden tests;
+* a reference solution repaired in Docker until every test passed (3 and 2 rounds);
+* mutation-guided test strengthening (30 of 34 and 42 of 47 mutants killed before strengthening).
+
+Both were then rejected by the pipeline's own description checks and replaced, not edited by hand:
+* `ttl-refresh-on-access`: the fairness review found an assertion the description did not pin.
+* `keys-ignorekey`: the spec-style lint found implementation detail in the description.
+
+The trial stopped there. Packaging and the nop/oracle runs were never reached on cachetools, so no cachetools task
+exists. The click run discarded eight candidates on its way to five tasks, most at the same review, so two rejections
+are within the pipeline's normal yield. The trial cost 1.45 USD in 30 calls, recorded in its own ledger. It is not
+part of the submitted task set, which comes only from click, as the guide requires.
 
 **Assumptions about a repository.**
 * **Python-specific parts:** the task image (`python:3.12-slim`, `pip install -e .`, pinned pytest), test outcomes

@@ -1,0 +1,1 @@
+{"purpose": "patch-review-ttl-refresh-on-access-3", "model": "claude-sonnet-5-5", "text": "{\"verdict\": \"ok\", \"issues\": []}", "input_tokens": 4990, "output_tokens": 1099}

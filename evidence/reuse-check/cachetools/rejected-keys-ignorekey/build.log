@@ -1,0 +1,40 @@
+[tfactory   0:00] contract ...
+[tfactory   0:35] contract done in 35s
+[tfactory   0:35] tests: written from the contract only, behavioural lint ...
+[tfactory   0:48] tests done in 14s
+[tfactory   0:48] reference solution: repair loop, up to 5 rounds ...
+[tfactory   0:48]   solve round 1
+[tfactory   1:24]   solve round 2
+[tfactory   1:51] reference solution done in 63s
+[tfactory   1:51] mutation-guided test strengthening ...
+[tfactory   2:23]   47 mutants (47 eligible), 42 killed, 5 survived
+[tfactory   2:48]   stronger tests accepted (attempt 1)
+[tfactory   2:48] mutation-guided test strengthening done in 57s
+[tfactory   2:48] instruction + fairness review: up to 3 revisions ...
+[tfactory   3:25] instruction + fairness review stopped after 37s (Rejected)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<home>/innodata-task-factory\tfactory\__main__.py", line 7, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<home>/innodata-task-factory\tfactory\cli.py", line 214, in main
+    return args.fn(args)
+           ~~~~~~~^^^^^^
+  File "<home>/innodata-task-factory\tfactory\cli.py", line 77, in cmd_build
+    result = orchestrate.build_one(cand, state, Path(args.repo), run, Path(args.out),
+                                   instruction_style="issue" if args.issue_style else "spec")
+  File "<home>/innodata-task-factory\tfactory\stages\orchestrate.py", line 44, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "<home>/innodata-task-factory\tfactory\stages\synthesize.py", line 524, in synthesize
+    instruction, reviews, dropped, lint_log, tests = _instruction_loop(
+                                                     ~~~~~~~~~~~~~~~~~^
+        cand, contract, view, facts, state, tests, test_path, patch, instruction_style=instruction_style)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/innodata-task-factory\tfactory\stages\synthesize.py", line 648, in _instruction_loop
+    raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
+                   + (leak or json.dumps(verdict["gaps"])[:300]))
+tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: the description reads like an implementation spec or a test list in these places:
+- pins parameter order or position: "- The result is the same plain tuple `hashkey` gives for the kept arguments. Calls differing only in keyword order give equal keys, `1` and `1.0` give equal key"
+Rewrite those parts as user-visible behaviour (what a user calls and observes), or remove them.
+exit 1

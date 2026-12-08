@@ -1,0 +1,82 @@
+.........................F.F..........                                   [100%]
+=================================== FAILURES ===================================
+___________________ test_timer_backwards_takes_max_of_others ___________________
+
+self = TTLCache({'b': 2, 'c': 3}, maxsize=10, currsize=2), key = 'a'
+cache_getitem = <function Cache.__getitem__ at 0x723c2ad79080>
+
+    def __getitem__(self, key, cache_getitem=Cache.__getitem__):
+        links = self.__links
+        try:
+>           link = links[key]
+                   ^^^^^^^^^^
+E           KeyError: 'a'
+
+src/cachetools/__init__.py:575: KeyError
+
+During handling of the above exception, another exception occurred:
+
+self = TTLCache({'b': 2, 'c': 3}, maxsize=10, currsize=2), key = 'a'
+
+    def __getitem__(self, key):
+        try:
+>           return self.__data[key]
+                   ^^^^^^^^^^^^^^^^
+E           KeyError: 'a'
+
+src/cachetools/__init__.py:56: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_timer_backwards_takes_max_of_others():
+        c, t = make(True)
+        t.now = 100
+        c["a"] = 1
+        t.now = 105
+        c["b"] = 2
+        t.now = 110
+        c["c"] = 3
+        t.now = 50
+>       assert c["a"] == 1
+               ^^^^^^
+
+tests/test_ttl_refresh_on_access.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/cachetools/__init__.py:577: in __getitem__
+    return cache_getitem(self, key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+src/cachetools/__init__.py:58: in __getitem__
+    return self.__missing__(key)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TTLCache({'b': 2, 'c': 3}, maxsize=10, currsize=2), key = 'a'
+
+    def __missing__(self, key):
+>       raise KeyError(key)
+E       KeyError: 'a'
+
+src/cachetools/__init__.py:108: KeyError
+___________________ test_timer_backwards_between_items_order ___________________
+
+    def test_timer_backwards_between_items_order():
+        c, t = make(True)
+        t.now = 100
+        c["a"] = 1
+        t.now = 101
+        c["b"] = 2
+        t.now = 105
+        c["c"] = 3
+        t.now = 102
+        assert c["a"] == 1
+>       assert c.expire(112) == [("b", 2), ("a", 1)]
+E       AssertionError: assert [('b', 2)] == [('b', 2), ('a', 1)]
+E         
+E         Right contains one more item: ('a', 1)
+E         Use -v to get more diff
+
+tests/test_ttl_refresh_on_access.py:272: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ttl_refresh_on_access.py::test_timer_backwards_takes_max_of_others
+FAILED tests/test_ttl_refresh_on_access.py::test_timer_backwards_between_items_order
+2 failed, 36 passed in 0.26s

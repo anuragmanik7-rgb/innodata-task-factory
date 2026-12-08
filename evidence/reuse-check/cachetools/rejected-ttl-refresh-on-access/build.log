@@ -1,0 +1,39 @@
+[tfactory   0:00] contract ...
+[tfactory   0:42] contract done in 42s
+[tfactory   0:42] tests: written from the contract only, behavioural lint ...
+[tfactory   1:00] tests done in 18s
+[tfactory   1:00] reference solution: repair loop, up to 5 rounds ...
+[tfactory   1:00]   solve round 1
+[tfactory   1:38]   solve round 2
+[tfactory   2:30]   solve round 3
+[tfactory   3:12] reference solution done in 132s
+[tfactory   3:12] mutation-guided test strengthening ...
+[tfactory   3:41]   34 mutants (34 eligible), 30 killed, 4 survived
+[tfactory   4:46]   stronger tests accepted (attempt 2)
+[tfactory   4:46] mutation-guided test strengthening done in 95s
+[tfactory   4:46] instruction + fairness review: up to 3 revisions ...
+[tfactory   6:39] instruction + fairness review stopped after 112s (Rejected)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<home>/innodata-task-factory\tfactory\__main__.py", line 7, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<home>/innodata-task-factory\tfactory\cli.py", line 214, in main
+    return args.fn(args)
+           ~~~~~~~^^^^^^
+  File "<home>/innodata-task-factory\tfactory\cli.py", line 77, in cmd_build
+    result = orchestrate.build_one(cand, state, Path(args.repo), run, Path(args.out),
+                                   instruction_style="issue" if args.issue_style else "spec")
+  File "<home>/innodata-task-factory\tfactory\stages\orchestrate.py", line 44, in build_one
+    spec = synthesize.synthesize(cand, state, repo, evidence, baseline)
+  File "<home>/innodata-task-factory\tfactory\stages\synthesize.py", line 524, in synthesize
+    instruction, reviews, dropped, lint_log, tests = _instruction_loop(
+                                                     ~~~~~~~~~~~~~~~~~^
+        cand, contract, view, facts, state, tests, test_path, patch, instruction_style=instruction_style)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/innodata-task-factory\tfactory\stages\synthesize.py", line 648, in _instruction_loop
+    raise Rejected("instruction still leaves test assertions unpinned or reads like a spec after revisions: "
+                   + (leak or json.dumps(verdict["gaps"])[:300]))
+tfactory.stages.synthesize.Rejected: instruction still leaves test assertions unpinned or reads like a spec after revisions: [{"test": "test_non_renewing_operations", "asserts": "`len(c)` and `c.currsize` are 1 at t=5 with an item set at t=0 and ttl=10, and `c.expire()` returns [] at that time", "missing_or_conflicting": "The description does not say whether len() and currsize count live items only; this holds under both 
+exit 1

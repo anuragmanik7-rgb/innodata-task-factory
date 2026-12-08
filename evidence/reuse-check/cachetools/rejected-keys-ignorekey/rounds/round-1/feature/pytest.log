@@ -1,0 +1,9 @@
+
+==================================== ERRORS ====================================
+________________ ERROR collecting tests/test_keys_ignorekey.py _________________
+tests/test_keys_ignorekey.py:202: in <module>
+    EOF_MARK
+E   NameError: name 'EOF_MARK' is not defined
+=========================== short test summary info ============================
+ERROR tests/test_keys_ignorekey.py - NameError: name 'EOF_MARK' is not defined
+1 error in 0.12s

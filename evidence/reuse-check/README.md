@@ -18,7 +18,7 @@ from a different organization and a different domain than click. The trial ran a
 |---|---|---|
 | `prepare` (verify the commit, build the verifier image from the same Dockerfile template, run the existing suite 3 times in Docker) | 40-character hash and tag resolved; clean tree; image built in 44 s; **500 existing tests passed in all 3 runs**, 0 skipped, 0 unstable | `prepare/baseline.json`, `prepare/logs/`, `state.json`, `baseline_passing.json` |
 | `mine` (the model divides the library into its own feature areas, then proposes features; a deterministic filter drops any whose new names already exist at the commit, on `origin/master` or in later commits) | **8 of 8 proposed features accepted**, each in a different area; 0 dropped as already upstream; 0 malformed | `candidates.json` |
-| Model use | 1 live call (Claude Sonnet 5.5, 12,456 input and 4,038 output tokens, 29 s, 0.07 USD) | `llm_ledger.jsonl` |
+| Model use (mining) | 1 live call (Claude Sonnet 5.5, 12,456 input and 4,038 output tokens, 29 s, 0.07 USD) | `cachetools/llm_ledger.jsonl` (first line) |
 | Replay | `TFACTORY_LLM_MODE=replay` re-ran `mine` with no live call and produced an **identical** `candidates.json` | recorded answer in `llm_cache/` |
 
 The areas the model found for cachetools were cache-policies, eviction-hooks, time-expiry, cache-keys,
@@ -42,9 +42,32 @@ are the 8 proposed features:
   click. Everything the prompts need (package, public API outline, test modules, docs, changelog) is read from the
   repository at the commit (`tfactory/repo.py`). The pipeline's unit tests include a scan that the prompts and code
   hold no click-specific constants.
-* **Not shown:** the later stages (gate, synthesis, packaging, nop/oracle, mutation testing) were not run on
-  cachetools. No cachetools task was built, so this trial does not prove that a valid cachetools task comes out. A full
-  build costs about 2 USD per task in model calls.
+* **Also shown (full builds, below):** the synthesis stages also run unchanged on cachetools. Contract, hidden tests,
+  a reference solution repaired in Docker until every test passed, and mutation-guided test strengthening all worked.
+* **Not shown:** no cachetools task was finished. Both full build attempts were stopped by the pipeline's own
+  description checks before packaging, so packaging and the nop/oracle runs were never reached on cachetools.
+
+## Full build attempts (`tfactory build`, 2026-12-08)
+
+Two candidates were built end to end with `tfactory build --id <candidate>`. That command skips the five-task selection
+gate. Following the pipeline's rule, a rejected candidate was not edited by hand; the next one was tried instead. The
+trial was stopped after two attempts to keep within the spending agreed for it.
+
+| Candidate | Contract and tests | Reference solution (Docker) | Mutation-guided strengthening | Description review | Cost |
+|---|---|---|---|---|---|
+| `ttl-refresh-on-access` (sliding TTL, behaviour change) | written | passed all tests after 3 repair rounds | 34 mutants, 30 killed; stronger tests accepted | **rejected** by the fairness review after 3 revisions: a test checks that `len()` and `currsize` count live items only, and the description never said so | 0.90 USD, 18 calls |
+| `keys-ignorekey` (key function that leaves chosen arguments out) | written | passed all tests after 2 repair rounds | 47 mutants, 42 killed; stronger tests accepted | **rejected** by the spec-style lint: the description pinned the key's tuple layout and `1 == 1.0` equality, which are implementation detail rather than user-visible behaviour | 0.48 USD, 11 calls |
+
+Evidence for each attempt is in `rejected-<candidate>/`: the contract, every repair round, the strengthening rounds,
+and the build log with local paths removed.
+
+**How this compares with click.** The committed click run discarded eight candidates on its way to five tasks, most
+of them at this same description review (`docs/TECHNICAL.md` section 9). `usage-error-hints` alone needed three builds.
+Two rejections in a row are within the pipeline's normal yield. They do not show a defect specific to the repository.
+They also do not prove that a cachetools candidate would pass; that would need more attempts or a full `tfactory run`.
+
+**Total model use of this trial:** 30 live calls, 1.45 USD (mining 0.07, the two builds 1.38). All of it is in
+`cachetools/llm_ledger.jsonl`. The click ledger (`evidence/llm_ledger.jsonl`) is unchanged.
 
 ## What the pipeline assumes about a repository
 
