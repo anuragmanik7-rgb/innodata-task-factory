@@ -89,9 +89,14 @@ async function viewHome() {
     <p class="big">Press the button. Our factory takes a real open-source project (<b>click</b>, a Python library used by
     millions of programs), invents a <b>new feature</b>, writes the <b>task</b>, the <b>hidden tests</b> and a
     <b>working answer</b>, and then <b>checks everything</b> automatically in Docker.</p>
-    ${mine ? `<a class="bigbtn" href="/job/${mine.id}" data-link>▶ Watch your task being made</a>`
-      : liveOff ? `<button class="bigbtn" id="one-click-replay">▶ Watch the factory rebuild a task</button>`
-      : `<button class="bigbtn" id="one-click">▶ Make a new task</button>`}
+    <div class="btnpair">
+      <div class="choice">${mine ? `<a class="bigbtn" href="/job/${mine.id}" data-link>▶ Watch your task being made</a>`
+        : liveOff ? `<button class="bigbtn" id="one-click-replay">▶ Watch the factory rebuild a task</button>`
+        : `<button class="bigbtn" id="one-click">▶ Make a new task</button>`}
+        <small>In one click</small></div>
+      <div class="choice"><button class="bigbtn blue" id="detailed" aria-expanded="false" aria-controls="detailed-panel">⚙ Detailed run</button>
+        <small>Configure the parameters</small></div>
+    </div>
     <p class="reportnote">📄 Upon completion of each ${liveOff ? "" : "live "}run, a comprehensive, downloadable report is
     generated, documenting every stage of the pipeline, all validation checks performed and the results achieved.</p>
     <p class="small">${liveOff
@@ -99,6 +104,67 @@ async function viewHome() {
       : "About 20 minutes. Nothing to fill in, no sign-in. You can watch every step, and leave the page and come back."}
       ${running && !mine ? `<br>The machine is busy with another job, so yours will wait in line and start by itself.` : ""}</p>
     <div class="err" id="one-err"></div>
+  </section>
+  <section class="detailed" id="detailed-panel" hidden>
+    <h2>Detailed run <small>choose what to run and set its parameters · every run ends with a downloadable report</small></h2>
+  <div class="grid">
+    <div class="card action" id="a-gen">
+      <span class="chip g tag">Live · calls Claude</span>
+      <h3>1 · Generate a new task</h3>
+      <p>The factory takes a feature idea it has <b>not built before</b>, writes the contract, tests, reference solution and
+      description, then validates the result in Docker. You watch every step.</p>
+      <div class="meta"><span>📄 detailed report</span><span>⏱ about 15–30 min per task</span></div>
+      <label class="f" for="g-idea">Feature idea</label>
+      <select id="g-idea"><option value="auto">Let the factory choose the next idea (recommended)</option>${ideaOptions}</select>
+      <div class="row" id="g-count-row">
+        <label class="f" for="g-count" style="margin:0">How many tasks</label>
+        <select id="g-count" style="width:auto"><option>1</option><option>2</option><option>3</option></select>
+      </div>
+      <label class="check"><input type="checkbox" id="g-issue"> Write the description as a GitHub-style issue</label>
+      ${liveOff ? `<div class="note">${STATUS?.key ? "Live AI runs are paused right now." : "The Claude API key is not connected yet."} Validation and replay still work.</div>` : ""}
+      <div class="row"><button id="g-go" ${liveOff ? "disabled" : ""}>Generate task</button></div>
+      <div class="err" id="g-err"></div>
+    </div>
+
+    <div class="card action" id="a-val">
+      <span class="chip b tag">No model calls</span>
+      <h3>2 · Validate a task with Harbor</h3>
+      <p>Runs <code>harbor lint</code>, then <code>harbor run -a nop</code> (nothing changed: must score 0.0) and
+      <code>harbor run -a oracle</code> (reference solution: must score 1.0) in Docker.</p>
+      <div class="meta"><span>📄 detailed report</span><span>⏱ about 3–5 min</span></div>
+      <label class="f" for="v-task">Task</label>
+      <select id="v-task">${taskOptions}</select>
+      <div class="row"><button id="v-go">Validate</button></div>
+      <div class="err" id="v-err"></div>
+    </div>
+
+    <div class="card action" id="a-sol">
+      <span class="chip g tag">Live · calls Claude</span>
+      <h3>3 · Let an AI agent solve a task</h3>
+      <p>Hands the task to <b>Claude Code</b> (Sonnet 5.5) through <code>harbor run -a claude-code</code>. The agent sees only
+      <code>instruction.md</code>; the hidden tests decide the reward.</p>
+      <div class="meta"><span>📄 detailed report</span><span>⏱ about 8–15 min</span></div>
+      <label class="f" for="s-task">Task</label>
+      <select id="s-task">${taskOptions}</select>
+      <div class="row"><button id="s-go" ${liveOff ? "disabled" : ""}>Start the agent</button></div>
+      <div class="err" id="s-err"></div>
+    </div>
+
+    <div class="card action" id="a-rep">
+      <span class="chip b tag">No API key at all</span>
+      <h3>4 · Reproduce our submitted run</h3>
+      <p>Re-runs the real pipeline from the <b>recorded model answers</b> (strict replay) and rebuilds the submitted tasks,
+      with every Docker check run for real.</p>
+      <div class="meta"><span>📄 detailed report</span><span>⏱ one task 10–15 min · all five 30–50 min</span></div>
+      <label class="f" for="r-scope">What to rebuild</label>
+      <select id="r-scope">
+        ${committed.map((t) => `<option value="one:${esc(t.id)}">One task: ${esc(t.id)}</option>`).join("")}
+        <option value="all">All five tasks (the full submitted run)</option>
+      </select>
+      <div class="row"><button id="r-go">Reproduce</button></div>
+      <div class="err" id="r-err"></div>
+    </div>
+  </div>
   </section>
 
   <div class="how">
@@ -124,70 +190,17 @@ async function viewHome() {
     </div>
   </div>
 
-  <details class="expert"><summary>More options (for experts)</summary>
-  <div class="grid">
-    <div class="card action" id="a-gen">
-      <span class="chip g tag">Live · calls Claude</span>
-      <h3>1 · Generate a new task</h3>
-      <p>The factory takes a feature idea it has <b>not built before</b>, writes the contract, tests, reference solution and
-      description, then validates the result in Docker. You watch every step.</p>
-      <div class="meta"><span>⏱ about 15–30 min per task</span></div>
-      <label class="f" for="g-idea">Feature idea</label>
-      <select id="g-idea"><option value="auto">Let the factory choose the next idea (recommended)</option>${ideaOptions}</select>
-      <div class="row" id="g-count-row">
-        <label class="f" for="g-count" style="margin:0">How many tasks</label>
-        <select id="g-count" style="width:auto"><option>1</option><option>2</option><option>3</option></select>
-      </div>
-      <label class="check"><input type="checkbox" id="g-issue"> Write the description as a GitHub-style issue</label>
-      ${liveOff ? `<div class="note">${STATUS?.key ? "Live AI runs are paused right now." : "The Claude API key is not connected yet."} Validation and replay still work.</div>` : ""}
-      <div class="row"><button id="g-go" ${liveOff ? "disabled" : ""}>Generate task</button></div>
-      <div class="err" id="g-err"></div>
-    </div>
-
-    <div class="card action" id="a-val">
-      <span class="chip b tag">No model calls</span>
-      <h3>2 · Validate a task with Harbor</h3>
-      <p>Runs <code>harbor lint</code>, then <code>harbor run -a nop</code> (nothing changed: must score 0.0) and
-      <code>harbor run -a oracle</code> (reference solution: must score 1.0) in Docker.</p>
-      <div class="meta"><span>⏱ about 3–5 min</span></div>
-      <label class="f" for="v-task">Task</label>
-      <select id="v-task">${taskOptions}</select>
-      <div class="row"><button id="v-go">Validate</button></div>
-      <div class="err" id="v-err"></div>
-    </div>
-
-    <div class="card action" id="a-sol">
-      <span class="chip g tag">Live · calls Claude</span>
-      <h3>3 · Let an AI agent solve a task</h3>
-      <p>Hands the task to <b>Claude Code</b> (Sonnet 5.5) through <code>harbor run -a claude-code</code>. The agent sees only
-      <code>instruction.md</code>; the hidden tests decide the reward.</p>
-      <div class="meta"><span>⏱ about 8–15 min</span></div>
-      <label class="f" for="s-task">Task</label>
-      <select id="s-task">${taskOptions}</select>
-      <div class="row"><button id="s-go" ${liveOff ? "disabled" : ""}>Start the agent</button></div>
-      <div class="err" id="s-err"></div>
-    </div>
-
-    <div class="card action" id="a-rep">
-      <span class="chip b tag">No API key at all</span>
-      <h3>4 · Reproduce our submitted run</h3>
-      <p>Re-runs the real pipeline from the <b>recorded model answers</b> (strict replay) and rebuilds the submitted tasks,
-      with every Docker check run for real.</p>
-      <div class="meta"><span>⏱ one task 10–15 min · all five 30–50 min</span></div>
-      <label class="f" for="r-scope">What to rebuild</label>
-      <select id="r-scope">
-        ${committed.map((t) => `<option value="one:${esc(t.id)}">One task: ${esc(t.id)}</option>`).join("")}
-        <option value="all">All five tasks (the full submitted run)</option>
-      </select>
-      <div class="row"><button id="r-go">Reproduce</button></div>
-      <div class="err" id="r-err"></div>
-    </div>
-  </div>
-  </details>
 
   <h2>Latest jobs <a href="/jobs" data-link style="font-size:.9rem;font-weight:500">all jobs →</a></h2>
   <div class="card">${jobsTable(jobs.jobs.slice(0, 6))}</div>`;
 
+  const det = $("#detailed"), panel = $("#detailed-panel");
+  det.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    det.setAttribute("aria-expanded", String(!panel.hidden));
+    det.classList.toggle("on", !panel.hidden);
+    if (!panel.hidden) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   bindStart("#one-click", "#one-err", () => ({ kind: "generate", idea: "auto", count: 1, issue: false }));
   bindStart("#one-click-replay", "#one-err", () => ({ kind: "replay", scope: "one", task_id: "usage-error-hints" }));
   const idea = $("#g-idea");

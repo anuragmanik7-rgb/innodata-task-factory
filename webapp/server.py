@@ -531,6 +531,11 @@ def job_env(job: dict, ws: Path) -> dict:
     return env
 
 
+def n_failed(v) -> int:
+    """fail_to_pass_failed is a list of test ids in some summaries and a plain count in others."""
+    return len(v) if isinstance(v, list) else int(v or 0)
+
+
 def collect_results(job: dict, ws: Path) -> dict:
     res: dict = {"tasks": [], "failed": [], "attempted": []}
     kind, p = job["kind"], job["params"]
@@ -581,7 +586,7 @@ def collect_results(job: dict, ws: Path) -> dict:
             entry = {"id": tid, "ref": p.get("task"), "agent": sm.get("agent"), "model": sm.get("model"),
                      "reward": trials[0].get("reward") if trials else None,
                      "cost_usd": ((trials[0].get("usage") or {}).get("cost_usd") if trials else None),
-                     "f2p_failed": len(trials[0].get("fail_to_pass_failed") or []) if trials else None,
+                     "f2p_failed": n_failed(trials[0].get("fail_to_pass_failed")) if trials else None,
                      "f2p_total": trials[0].get("fail_to_pass_total") if trials else None,
                      "seconds": sm.get("seconds")}
         res["tasks"].append(entry)

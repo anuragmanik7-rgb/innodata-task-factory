@@ -169,14 +169,22 @@ def section_task(n: int, d: dict, kind: str) -> str:
     out = [f'<h2><span class="num">{n}</span>The task: {h(d["name"])}</h2>']
     if d["desc"]:
         out.append(f'<p class="lead">{h(d["desc"])}</p>')
-    out.append(wha(
-        f"Produced a new feature-development task for pallets/click: a real feature the library does not have yet, "
-        f"{made}.",
-        "The factory starts from the real click repository at release 8.5.1, writes a precise plan for the feature, "
-        "then writes the task text that a solving AI receives. A fairness review makes sure the text states every "
-        "behaviour the hidden tests check.",
-        "The result is a realistic coding assignment, the kind an engineer would get, with a clear and fair "
-        "description, ready to measure how well an AI coding agent builds new features."))
+    if kind in ("generate", "replay"):
+        out.append(wha(
+            f"Produced a new feature-development task for pallets/click: a real feature the library does not have "
+            f"yet, {made}.",
+            "The factory starts from the real click repository at release 8.5.1, writes a precise plan for the "
+            "feature, then writes the task text that a solving AI receives. A fairness review makes sure the text "
+            "states every behaviour the hidden tests check.",
+            "The result is a realistic coding assignment, the kind an engineer would get, with a clear and fair "
+            "description, ready to measure how well an AI coding agent builds new features."))
+    else:
+        out.append(wha(
+            f"Took a task the factory produced earlier and {made}.",
+            "The task is a complete Harbor package: the task text, hidden tests, a reference solution and a Docker "
+            "environment pinned to click release 8.5.1. This job ran on a fresh copy of it on this server.",
+            "Re-using a finished task shows it is a stable, self-contained asset: anyone can check it or use it to "
+            "measure an AI agent, with the same result every time."))
     if d["instr"]:
         out.append("<details><summary>Show the task text the solving AI receives (instruction.md)</summary>"
                    f"<pre>{h(d['instr'])}</pre></details>")
@@ -262,7 +270,8 @@ def section_strength(n: int, d: dict) -> str:
 def section_solve(n: int, d: dict) -> str:
     sm = d.get("solve") or {}
     tr = (sm.get("trials") or [{}])[0]
-    failed = tr.get("fail_to_pass_failed") or []
+    raw = tr.get("fail_to_pass_failed")
+    failed = raw if isinstance(raw, list) else [None] * int(raw or 0)
     total = tr.get("fail_to_pass_total")
     rew = tr.get("reward")
     cost = (tr.get("usage") or {}).get("cost_usd") or 0
@@ -327,11 +336,17 @@ def section_steps(n: int, ctx, lines: list[str], dur: float) -> str:
             rows.append(row)
             open_[k] = row
     steps = [r for r in rows if "key" in r]
-    out = [f'<h2><span class="num">{n}</span>How the factory worked, step by step</h2>',
-           wha("Ran the full automated pipeline, from idea to validated task, with no human edits.",
-               "Each step is a separate stage of the tfactory command line, run in its own fresh copy of the "
-               "repository on this server. Model steps use Claude; checks run in Docker with Harbor.",
-               "Every step is logged with its time, so the whole run is transparent and can be repeated.")]
+    out = [f'<h2><span class="num">{n}</span>How the factory worked, step by step</h2>']
+    if steps:
+        out.append(wha("Ran the full automated pipeline, from idea to validated task, with no human edits.",
+                       "Each step is a separate stage of the tfactory command line, run in its own fresh copy of "
+                       "the repository on this server. Model steps use Claude; checks run in Docker with Harbor.",
+                       "Every step is logged with its time, so the whole run is transparent and can be repeated."))
+    else:
+        out.append(wha("Ran one automated Harbor job on a fresh copy of the project, with no human steps.",
+                       "The site made a clean copy of the repository for this job and ran the Harbor command line "
+                       "inside Docker; the results above were read straight from Harbor's output.",
+                       "The job is fully automatic and repeatable: running it again gives the same verdict."))
     if steps:
         out.append("<table><tr><th>At</th><th>Step</th><th>What it does</th><th>Time</th><th>Result</th></tr>")
         for r in rows:
