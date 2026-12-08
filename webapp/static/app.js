@@ -22,6 +22,7 @@ const dur = (a, b) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 const reward = (r) => (r == null ? "–" : Number(r).toFixed(1));
+const niceName = (id) => { const s = String(id || "").replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 async function api(path, body) {
   const opt = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
@@ -62,11 +63,10 @@ async function refreshStatus() {
     const b = STATUS.budget;
     const run = STATUS.running.map((j) => `<a href="/job/${j.id}" data-link>${esc(j.title)}</a>`).join(", ");
     $("#statusbar").innerHTML = `
-      <span><span class="dot ${STATUS.docker ? "ok" : "bad"}"></span>Docker ${STATUS.docker ? "<b>running</b>" : "<b>down</b>"}</span>
-      <span><span class="dot ${STATUS.key ? "ok" : "warn"}"></span>Claude API ${STATUS.key ? "<b>connected</b> (key in Secret Manager)" : "<b>not connected</b> (replay and validation still work)"}</span>
-      <span><span class="dot ${b.left > 4 ? "ok" : "warn"}"></span>Live budget left <b>${usd(b.left)}</b> of ${usd(b.cap)}</span>
-      <span><span class="dot ${STATUS.ready ? "ok" : "warn"}"></span>${STATUS.ready ? "Factory <b>ready</b>" : "Factory <b>warming up</b> (first start: baseline in Docker)"}</span>
-      <span>${STATUS.running.length ? `Running: ${run}` : "No job running"}${STATUS.queued ? ` · ${STATUS.queued} waiting` : ""}</span>`;
+      <span><span class="dot ${STATUS.docker ? "ok" : "bad"}"></span>Factory <b>${STATUS.docker ? (STATUS.ready ? "online" : "warming up") : "offline"}</b></span>
+      <span><span class="dot ${STATUS.key ? "ok" : "warn"}"></span>AI <b>${STATUS.key ? "connected" : "paused"}</b></span>
+      <span><span class="dot ${b.left > 4 ? "ok" : "warn"}"></span><b>${usd(b.left)}</b> left for live AI</span>
+      <span>${STATUS.running.length ? `Busy: ${run}` : "Free right now"}${STATUS.queued ? ` · ${STATUS.queued} waiting` : ""}</span>`;
   } catch (e) {
     $("#statusbar").innerHTML = `<span><span class="dot bad"></span>Server not reachable: ${esc(e.message)}</span>`;
   }
@@ -81,26 +81,48 @@ async function viewHome() {
   const committed = lib.tasks.filter((t) => t.origin === "submitted");
   const ideaOptions = ideas.untried.map((i) => `<option value="${esc(i.id)}">${esc(i.title || i.id)} · ${esc(i.axis || "")}</option>`).join("");
   const liveOff = !STATUS?.key || (STATUS?.budget?.left ?? 0) < 4;
+  const running = (STATUS?.running || [])[0];
+  const mine = jobs.jobs.find((j) => tokens()[j.id] && (j.status === "running" || j.status === "queued"));
   app.innerHTML = `
-  <section class="hero">
-    <div>
-      <h1>Turn a real repository into validated coding tasks for AI agents</h1>
-      <p class="lead">This is the <b>tfactory</b> pipeline running live on a Google Cloud machine with Docker and Harbor 0.25.
-      It reads <b>pallets/click 8.5.1</b>, invents a new feature, writes the task description, the tests and a reference
-      solution with <b>Claude Sonnet 5.5</b>, packages it as a <b>Harbor task</b> and checks it with the organizers' own runs:
-      <code>nop</code> must score <b>0.0</b> and <code>oracle</code> <b>1.0</b>. Pick an action below; every button starts a real job.</p>
-      <div class="facts">
-        <span class="chip g">5 submitted tasks · nop 0.0 / oracle 1.0</span>
-        <span class="chip b">355 of 382 broken versions caught</span>
-        <span class="chip b">replay: 194 of 194 recorded answers</span>
-        <span class="chip">${ideas.untried.length} untried feature ideas left of ${ideas.all}</span>
-      </div>
-    </div>
-    <div><video controls preload="metadata" src="/api/video"></video>
-      <div class="meta" style="margin-top:.3rem">2-minute walkthrough of the pipeline</div></div>
+  <section class="simple">
+    <h1>Make a coding test for AI, in one click</h1>
+    <p class="big">Press the button. Our factory takes a real open-source project (<b>click</b>, a Python library used by
+    millions of programs), invents a <b>new feature</b>, writes the <b>task</b>, the <b>hidden tests</b> and a
+    <b>working answer</b>, and then <b>checks everything</b> the same way the judges do.</p>
+    ${mine ? `<a class="bigbtn" href="/job/${mine.id}" data-link>▶ Watch your task being made</a>`
+      : liveOff ? `<button class="bigbtn" id="one-click-replay">▶ Watch the factory rebuild a task</button>`
+      : `<button class="bigbtn" id="one-click">▶ Make a new task</button>`}
+    <p class="small">${liveOff
+      ? "Live AI is paused right now, so this rebuilds one of our tasks step by step from recorded answers (about 15 minutes, free)."
+      : "About 20 minutes. Nothing to fill in, no sign-in. You can watch every step, and leave the page and come back."}
+      ${running && !mine ? `<br>The machine is busy with another job, so yours will wait in line and start by itself.` : ""}</p>
+    <div class="err" id="one-err"></div>
   </section>
 
-  <h2>What do you want to do?</h2>
+  <div class="how">
+    <div><span>1</span><b>Pick an idea</b><small>a new feature the project does not have yet</small></div>
+    <div><span>2</span><b>Write the task</b><small>a clear description for the AI, plus hidden tests</small></div>
+    <div><span>3</span><b>Write a working answer</b><small>fixed again and again until every test passes</small></div>
+    <div><span>4</span><b>Check it like the judges</b><small>no change must fail (0.0), the answer must pass (1.0)</small></div>
+  </div>
+
+  <h2>Tasks the factory has made</h2>
+  <div class="tiles">${lib.tasks.map((t) => `<a class="tile" href="/task/${encodeURIComponent(t.ref)}" data-link>
+      <b>${esc(niceName(t.id))}</b><span>${esc(t.description || "")}</span>
+      <em>${t.nop === 0 && t.oracle === 1 ? "✓ passed the judges' checks" : ""}${t.origin !== "submitted" ? " · made live on this site" : ""}</em></a>`).join("")}</div>
+
+  <div class="row" style="margin-top:1.6rem;gap:1.2rem;align-items:flex-start">
+    <div style="flex:1 1 420px"><video controls preload="metadata" src="/api/video" style="width:100%;border-radius:12px;border:1px solid var(--line);background:#000"></video>
+      <div class="meta">2-minute video: how the factory works</div></div>
+    <div style="flex:1 1 300px" class="facts">
+      <span class="chip g">5 submitted tasks · all passed the judges' checks</span>
+      <span class="chip b">tests caught 355 of 382 deliberately broken answers</span>
+      <span class="chip b">our full run can be repeated exactly, without any API key</span>
+      <span class="chip">${ideas.untried.length} new feature ideas still waiting to be built</span>
+    </div>
+  </div>
+
+  <details class="expert"><summary>More options (for experts)</summary>
   <div class="grid">
     <div class="card action" id="a-gen">
       <span class="chip g tag">Live · calls Claude</span>
@@ -159,10 +181,13 @@ async function viewHome() {
       <div class="err" id="r-err"></div>
     </div>
   </div>
+  </details>
 
   <h2>Latest jobs <a href="/jobs" data-link style="font-size:.9rem;font-weight:500">all jobs →</a></h2>
   <div class="card">${jobsTable(jobs.jobs.slice(0, 6))}</div>`;
 
+  bindStart("#one-click", "#one-err", () => ({ kind: "generate", idea: "auto", count: 1, issue: false }));
+  bindStart("#one-click-replay", "#one-err", () => ({ kind: "replay", scope: "one", task_id: "usage-error-hints" }));
   const idea = $("#g-idea");
   idea.addEventListener("change", () => { $("#g-count-row").style.display = idea.value === "auto" ? "" : "none"; });
   $("#r-scope").value = committed.find((t) => t.id === "usage-error-hints") ? "one:usage-error-hints" : $("#r-scope").value;
@@ -214,31 +239,31 @@ async function viewJobs() {
 
 /* ------------------------------------------------------------------ job view */
 const STEPS = {
-  generate: [["mine", "Find feature ideas"], ["select", "Rank ideas"], ["gate", "Novelty gate"], ["contract", "Interface contract"],
-    ["tests", "Write tests"], ["reference solution", "Reference solution"], ["mutation-guided", "Strengthen tests"],
-    ["instruction", "Write task description"], ["package", "Package Harbor task"], ["validate", "harbor nop / oracle"],
-    ["offline check", "Offline check"], ["mutation testing", "Mutation testing"]],
-  validate: [["clone", "Fresh clone"], ["validate", "harbor lint · nop · oracle"]],
-  solve: [["clone", "Fresh clone"], ["agent run", "Claude Code works on the task"]],
-  setup: [["build verifier image", "Build Docker image"], ["baseline", "Baseline test suite (3 runs)"]],
+  generate: [["mine", "Find ideas"], ["select", "Pick the best idea"], ["gate", "Make sure it is new"], ["contract", "Plan the feature"],
+    ["tests", "Write hidden tests"], ["reference solution", "Write a working answer"], ["mutation-guided", "Make tests stricter"],
+    ["instruction", "Write the task"], ["package", "Pack the task"], ["validate", "Check like the judges"],
+    ["offline check", "Check offline"], ["mutation testing", "Try to fool the tests"]],
+  validate: [["clone", "Get a fresh copy"], ["validate", "Check like the judges"]],
+  solve: [["clone", "Get a fresh copy"], ["agent run", "AI works on the task"]],
+  setup: [["build verifier image", "Build the test machine"], ["baseline", "Run the existing tests"]],
 };
 const EXPLAIN = {
-  "mine": "Claude proposes new features for click, and names that already exist upstream are dropped.",
-  "select": "Candidates are ranked; the ones already built or tried are skipped.",
-  "gate": "The selection gate checks that the idea is new and differs from the tasks already chosen.",
-  "contract": "Claude writes the exact public interface of the feature (names, arguments, errors).",
-  "tests": "Behavioural tests are written from the contract only, then linted for fairness.",
-  "reference solution": "Claude writes the reference patch; it is repaired until every new test passes and no old test breaks.",
-  "mutation-guided": "The reference patch is broken on purpose; tests are strengthened until they catch it.",
-  "instruction": "The task description is written and reviewed: every tested behaviour must be stated in it.",
-  "package": "The Harbor task folder is written: instruction.md, tests, solution, Dockerfile, task.toml.",
-  "validate": "Harbor runs in Docker: lint, nop (must be 0.0) and oracle (must be 1.0).",
-  "offline check": "The feature tests run again with networking disabled.",
-  "mutation testing": "Up to 150 broken versions of the solution are tested; the score shows how many the tests catch.",
-  "agent run": "Claude Code edits the repository in a container; then the hidden tests grade its patch.",
-  "build verifier image": "Docker builds click 8.5.1 with its test dependencies.",
-  "baseline": "The existing test suite runs three times to find stable tests.",
-  "clone": "A fresh clone of the repository is made for this job.",
+  "mine": "The AI suggests new features for the click project. Ideas that already exist are thrown away.",
+  "select": "The ideas are ranked, and ones that were already built are skipped.",
+  "gate": "We check that the idea is really new and different from the tasks we already have.",
+  "contract": "The AI writes down exactly how the new feature should look and behave.",
+  "tests": "Hidden tests are written from that plan. They decide later whether a solution is right.",
+  "reference solution": "The AI writes a working answer. Every time a test fails, it gets fixed and tried again.",
+  "mutation-guided": "We break the answer on purpose. If the tests don't notice, the tests get stricter.",
+  "instruction": "The task is written for the AI that will solve it, and checked: everything the tests check must be in it.",
+  "package": "Everything is packed into a standard Harbor task folder.",
+  "validate": "The judges' check: with no change the tests must fail (score 0.0); with our answer they must pass (score 1.0).",
+  "offline check": "The tests run again with the internet switched off, to prove they need no network.",
+  "mutation testing": "Many slightly broken answers are tried. Good tests catch most of them.",
+  "agent run": "An AI coding agent (Claude Code) tries to solve the task. The hidden tests then give it a score.",
+  "build verifier image": "The test machine for the click project is built.",
+  "baseline": "The project's own tests run three times so we know which ones are stable.",
+  "clone": "A fresh copy of our factory is made just for this job.",
 };
 
 function parseProgress(text, kind) {
@@ -303,14 +328,23 @@ async function viewJob(id) {
         ${job.started ? `<span class="chip">⏱ ${dur(job.started, job.finished)}</span>` : ""}
         ${job.live ? `<span class="chip">Claude cost so far ${usd(job.cost_usd)}</span>` : ""}
       </div>
-      ${job.status === "queued" ? `<div class="info" style="margin-top:1rem">Waiting for the machine: ${job.position || 0} job(s) ahead. This page updates by itself.</div>` : ""}
+      ${job.status === "queued" ? `<div class="bignow"><span class="spin"></span> Waiting in line: ${job.position || 0} job(s) ahead of yours. It starts by itself; you can leave this page open.</div>` : ""}
+      ${running && job.status === "running" && steps.length ? (() => {
+        const done = steps.filter((s) => s.state === "done").length;
+        const idx = prog.current ? steps.indexOf(prog.current) + 1 : done + 1;
+        const pct = Math.max(4, Math.round((done / steps.length) * 100));
+        return `<div class="bignow"><span class="spin"></span> <span>Step ${Math.min(idx, steps.length)} of ${steps.length}: <b>${esc(prog.current ? prog.current.label : "Getting started")}</b>
+          <small>${esc(prog.current ? EXPLAIN[prog.current.k] || "" : "Preparing a fresh copy of the factory for your job.")}</small></span></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>`;
+      })() : ""}
       ${steps.length ? `<ul class="steps">${steps.map((s) => `<li class="${s.state}">${s.state === "now" && running ? '<span class="spin"></span>' : s.state === "done" ? "✓" : s.state === "fail" ? "✗" : "○"} ${esc(s.label)}</li>`).join("")}</ul>` : ""}
-      ${prog.current && running ? `<div class="info"><b>Now:</b> ${esc(EXPLAIN[prog.current.k] || prog.current.label)}</div>` : ""}
       <div id="results">${resultsHtml(job)}</div>
-      <h2>Live log <button class="ghost" id="tog" style="font-size:.8rem;padding:.3rem .6rem;margin-left:.5rem">${full ? "Show progress only" : "Show full output"}</button></h2>
-      <pre class="log" id="log">${colorLog(logText, full) || (running ? "Waiting for output…" : "No output.")}</pre>`;
+      <details class="expert" ${full ? "open" : ""} id="logbox"><summary>Show the technical log</summary>
+      <p><button class="ghost" id="tog" style="font-size:.8rem;padding:.3rem .6rem">${full ? "Show progress lines only" : "Show every line"}</button></p>
+      <pre class="log" id="log">${colorLog(logText, full) || (running ? "Waiting for output…" : "No output.")}</pre></details>`;
     const lg = $("#log"); lg.scrollTop = lg.scrollHeight;
-    $("#tog").onclick = () => { full = !full; render(); };
+    $("#tog").onclick = (e) => { e.preventDefault(); full = !full; render(); $("#logbox").open = true; };
+    bindStart("#again", "#again-err", () => ({ kind: "generate", idea: "auto", count: 1, issue: false }));
     const st = $("#stop");
     if (st) st.onclick = async () => { if (!confirm("Stop this job?")) return; st.disabled = true; try { await api(`/api/jobs/${job.id}/stop`, { token: tok }); } catch (e) { alert(e.message); } };
   };
@@ -335,7 +369,9 @@ function resultsHtml(job) {
   const tasks = r.tasks || [];
   if (job.kind === "solve") {
     const t = tasks[0];
-    if (t) html += `<h2>Result</h2><div class="kv">
+    if (t) html += `<div class="win ${t.reward === 1 ? "" : "lose"}"><h2>${t.reward === 1 ? "The AI solved the task" : "The AI did not fully solve the task"}</h2>
+      <p>The AI only saw the task description. The hidden tests gave it a score of <b>${reward(t.reward)}</b> out of 1.0.</p></div>
+      <div class="kv">
       <div><small>Reward (hidden tests)</small><b class="${t.reward === 1 ? "ok" : "bad"}">${reward(t.reward)}</b></div>
       <div><small>New tests failed</small><b>${t.f2p_failed ?? "–"} of ${t.f2p_total ?? "–"}</b></div>
       <div><small>Agent cost</small><b>${usd(t.cost_usd)}</b></div>
@@ -344,7 +380,21 @@ function resultsHtml(job) {
     return html;
   }
   if (tasks.length) {
-    html += `<h2>${job.kind === "validate" ? "Validation result" : "Tasks built"}</h2>`;
+    for (const t of tasks) {
+      const good = t.nop === 0 && t.oracle === 1;
+      html += `<div class="win ${good ? "" : "lose"}"><h2>${good ? "🎉 " : ""}${job.kind === "validate" ? (good ? "This task passed the judges' check" : "This task did not pass the check")
+        : good ? "Your new task is ready: " + esc(niceName(t.id)) : esc(niceName(t.id)) + " was built but did not pass"}</h2>
+        <ul>
+          <li>${t.nop === 0 ? "✅" : "❌"} With <b>no change</b> to the code, the hidden tests <b>fail</b> (score ${reward(t.nop)}, must be 0.0)</li>
+          <li>${t.oracle === 1 ? "✅" : "❌"} With <b>our answer</b>, every hidden test <b>passes</b> (score ${reward(t.oracle)}, must be 1.0)</li>
+          ${t.lint != null ? `<li>${t.lint ? "✅" : "❌"} The task folder follows the official Harbor format</li>` : ""}
+          ${t.mutation ? `<li>✅ The tests caught <b>${t.mutation.killed} of ${t.mutation.total}</b> deliberately broken answers</li>` : ""}
+          ${t.offline != null ? `<li>${t.offline ? "✅" : "❌"} The tests also work with the internet switched off</li>` : ""}
+        </ul>
+        <div class="row"><a class="btn" href="/task/${encodeURIComponent(t.ref)}" data-link>See the task</a>
+        <a class="btn ghost" href="/api/task.zip?ref=${encodeURIComponent(t.ref)}">Download it</a></div></div>`;
+    }
+    html += `<details class="expert"><summary>Technical numbers</summary>`;
     for (const t of tasks) {
       html += `<div class="card" style="margin-bottom:.8rem"><div class="row" style="justify-content:space-between">
         <h3>${esc(t.id)}</h3>
@@ -358,6 +408,12 @@ function resultsHtml(job) {
           ${t.offline != null ? `<div><small>Offline re-run</small><b class="${t.offline ? "ok" : "bad"}">${t.offline ? "pass" : "fail"}</b></div>` : ""}
         </div></div>`;
     }
+    html += `</details>`;
+  } else if (job.kind === "generate" && job.status !== "done") {
+    html += `<div class="win lose"><h2>This idea did not make it</h2>
+      <p>The factory throws an idea away when it cannot pass every quality check, instead of fixing it by hand. That is how
+      it keeps the tasks honest. Press the button to try again; it will pick the next idea.</p>
+      <div class="row"><button id="again">▶ Try again with the next idea</button></div><div class="err" id="again-err"></div></div>`;
   } else if (job.status === "done" && job.kind === "setup") {
     html += `<div class="info" style="margin:1rem 0">The factory is warmed up and ready.</div>`;
   }

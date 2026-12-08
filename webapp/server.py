@@ -289,24 +289,24 @@ def create_job(body: dict, ip: str) -> dict:
                 raise Refused("every feature idea in the queue has been tried")
         params = {"idea": idea, "count": count, "issue": bool(body.get("issue"))}
         reserve = ALLOWANCE["generate-one"] if idea != "auto" else ALLOWANCE["generate-auto-per-task"] * count + 2.0
-        title = f"Generate {'1 new task' if count == 1 else f'{count} new tasks'}" + (f" ({idea})" if idea != "auto" else "")
+        title = f"Make {'a new task' if count == 1 else f'{count} new tasks'}" + (f" ({idea})" if idea != "auto" else "")
     elif kind in ("validate", "solve"):
         ref = str(body.get("task") or "")
         task_path(ref)
         params = {"task": ref}
         reserve = ALLOWANCE["solve"] if kind == "solve" else 0.0
-        title = ("Validate " if kind == "validate" else "AI agent solves ") + ref.split(":")[-1]
+        title = ("Check " if kind == "validate" else "AI tries to solve ") + ref.split(":")[-1]
     else:
         scope = body.get("scope") or "one"
         if scope == "all":
             params = {"scope": "all"}
-            title = "Reproduce the submitted run (all five tasks, recorded answers)"
+            title = "Rebuild all five submitted tasks from the recorded answers"
         else:
             tid = body.get("task_id") or "usage-error-hints"
             if tid not in committed_ids():
                 raise Refused("unknown task")
             params = {"scope": "one", "task_id": tid}
-            title = f"Reproduce {tid} from the recorded answers"
+            title = f"Rebuild {tid} from the recorded answers"
     ih = ip_hash(ip)
     with LOCK:
         mine = [j for j in JOBS_MEM.values() if j.get("ip") == ih]
@@ -639,12 +639,21 @@ def task_zip(ref: str) -> bytes:
     return buf.getvalue()
 
 
+def toml_description(tdir: Path) -> str:
+    try:
+        m = re.search(r'^description\s*=\s*"(.*)"', (tdir / "task.toml").read_text(encoding="utf-8"), re.M)
+        return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
 def library() -> list[dict]:
     out = []
     built = {b["id"]: b for b in committed_summary().get("built", [])}
     for tid in committed_ids():
         b = built.get(tid, {})
         out.append({"ref": f"c:{tid}", "id": tid, "origin": "submitted", "axis": b.get("axis"),
+                    "description": toml_description(REPO / TASKS_SUB / tid),
                     "change_kind": b.get("change_kind"), "nop": b.get("nop"), "oracle": b.get("oracle"),
                     "mutation": b.get("mutation"), "created": None})
     with LOCK:
@@ -654,6 +663,7 @@ def library() -> list[dict]:
             for t in job["result"].get("tasks", []):
                 if t.get("passed"):
                     out.append({"ref": t["ref"], "id": t["id"], "origin": "made on this site", "nop": t.get("nop"),
+                                "description": toml_description(job_dir(job["id"]) / "ws" / TASKS_SUB / t["id"]),
                                 "oracle": t.get("oracle"), "mutation": t.get("mutation"), "created": job["finished"]})
     return out
 
