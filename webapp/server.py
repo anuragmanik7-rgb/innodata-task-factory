@@ -882,7 +882,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/video":
                 f = REPO / "demo-video" / "final" / "tfactory-walkthrough-2min.mp4"
                 return self.send_bytes(f.read_bytes(), "video/mp4", cache="public, max-age=86400")
-            if path == "/" or path.startswith("/job/") or path.startswith("/task/") or path in ("/tasks", "/jobs", "/about"):
+            if path == "/" or path.startswith("/job/") or path.startswith("/task/") or path in ("/tasks", "/jobs", "/about", "/demo"):
                 path = "/index.html"
             f = (STATIC / path.lstrip("/")).resolve()
             if STATIC in f.parents and f.is_file():

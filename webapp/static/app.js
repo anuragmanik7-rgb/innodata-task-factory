@@ -54,6 +54,7 @@ function route() {
   if (p === "/tasks") return viewTasks();
   if (p === "/jobs") return viewJobs();
   if (p === "/about") return viewAbout();
+  if (p === "/demo") return viewDemo();
   return viewHome();
 }
 
@@ -167,16 +168,6 @@ async function viewHome() {
   </div>
   </section>
 
-  <section class="demo" id="demo">
-    <div class="demo-text">
-      <p class="eyebrow">Demo video</p>
-      <h2>See the factory in 2 minutes</h2>
-      <p>A short walkthrough of the complete pipeline: how a feature idea becomes a new task, how the hidden tests and
-      the reference solution are written, and how every task is validated with Harbor in Docker.</p>
-      <a class="btn ghost" href="https://drive.google.com/file/d/1qCOtNy8tXPoT_q0Wqc6y67ethZB79zDq/view" target="_blank" rel="noopener">Watch on Google Drive ↗</a>
-    </div>
-    <video controls preload="metadata" src="/api/video"></video>
-  </section>
 
   <div class="how">
     <div><span>1</span><b>Pick an idea</b><small>a new feature the project does not have yet</small></div>
@@ -560,6 +551,19 @@ function evidenceHtml(t) {
 }
 
 /* ------------------------------------------------------------------ about */
+function viewDemo() {
+  app.innerHTML = `
+  <section class="demo">
+    <div class="demo-text">
+      <p class="eyebrow">Demo video</p>
+      <h1>See the factory in 2 minutes</h1>
+      <p>A short walkthrough of the complete pipeline: how a feature idea becomes a new task, how the hidden tests and
+      the reference solution are written, and how every task is validated with Harbor in Docker.</p>
+    </div>
+    <video controls preload="metadata" src="/api/video"></video>
+  </section>`;
+}
+
 function viewAbout() {
   app.innerHTML = `<h1>How the factory works</h1>
   <p class="lead">tfactory is an automated pipeline. Nothing in a task folder is written by hand: when a review finds a problem,

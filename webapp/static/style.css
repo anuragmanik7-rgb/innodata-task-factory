@@ -129,3 +129,4 @@ details.expert .grid{margin-top:1rem}
 .demo .eyebrow { color: #f59e0b; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
 .demo .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .35); background: transparent; }
 @media (max-width: 860px) { .demo { grid-template-columns: 1fr; } }
+.demo h1 { color: #fff; margin: .2rem 0 .6rem; }
