@@ -16,6 +16,25 @@ other four task folders are again unchanged. What the tasks are not: they are no
 of the five descriptions still read like specifications, and two of the five features already exist in third-party
 click extensions (`docs/TECHNICAL.md` section 8, `docs/PRIOR_ART.md`).
 
+## Live prototype
+
+**https://34-100-187-21.sslip.io**: the pipeline running live on a Google Compute Engine machine (e2-standard-4, Docker,
+Harbor 0.25). From the browser you can:
+
+1. **Generate a new task**: the factory takes a feature idea from the mined queue that it has not built before and runs
+   the whole chain with Claude Sonnet 5.5 (contract, tests, reference solution, test strengthening, description, Harbor
+   package, lint, nop, oracle, offline re-run, mutation testing). You watch every stage; the finished task can be opened,
+   validated, handed to an agent or downloaded as a Harbor package.
+2. **Validate a task like the judges**: `harbor lint`, `harbor run -a nop` (expect 0.0) and `-a oracle` (expect 1.0).
+3. **Let an AI agent solve a task**: Claude Code with Sonnet 5.5 through `harbor run -a claude-code`.
+4. **Reproduce the submitted run**: strict replay from the recorded model answers, no API key.
+
+Every job runs the unchanged `tfactory` command line in its own fresh clone of this repository. The site is
+`webapp/server.py` (Python standard library only, no web framework) with a plain HTML/JS page; `webapp/deploy/bootstrap.sh`
+sets up the machine (Docker, Caddy for HTTPS, the click clone pinned to 8.5.1). The API key is stored in Google Secret
+Manager and read by the machine's service account; it is not in this repository or on the page. Limits: a hard spend
+cap for live Claude calls, three live jobs per visitor per day, one build at a time (others wait in a queue).
+
 ## What you need
 
 | Tool | Version | Why |
